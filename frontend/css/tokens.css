@@ -1,0 +1,61 @@
+/* Generated from DESIGN.md — do not hardcode values already defined here. */
+:root {
+  --color-primary: #0066cc;
+  --color-primary-focus: #0071e3;
+  --color-ink: #1d1d1f;
+  --color-ink-muted-80: #333333;
+  --color-ink-muted-48: #7a7a7a;
+  --color-hairline: #e0e0e0;
+  --color-canvas: #ffffff;
+  --color-canvas-parchment: #f5f5f7;
+  --color-surface-black: #000000;
+  --color-on-dark: #ffffff;
+
+  --font-family-display: "SF Pro Display", system-ui, -apple-system, sans-serif;
+  --font-family-text: "SF Pro Text", system-ui, -apple-system, sans-serif;
+
+  --type-display-lg-size: 40px;
+  --type-display-lg-weight: 600;
+  --type-display-lg-line: 1.1;
+
+  --type-tagline-size: 21px;
+  --type-tagline-weight: 600;
+  --type-tagline-line: 1.19;
+  --type-tagline-tracking: 0.231px;
+
+  --type-body-strong-size: 17px;
+  --type-body-strong-weight: 600;
+  --type-body-strong-line: 1.24;
+  --type-body-strong-tracking: -0.374px;
+
+  --type-body-size: 17px;
+  --type-body-weight: 400;
+  --type-body-line: 1.47;
+  --type-body-tracking: -0.374px;
+
+  --type-caption-size: 14px;
+  --type-caption-weight: 400;
+  --type-caption-line: 1.43;
+  --type-caption-tracking: -0.224px;
+
+  --type-caption-strong-size: 14px;
+  --type-caption-strong-weight: 600;
+  --type-caption-strong-line: 1.29;
+  --type-caption-strong-tracking: -0.224px;
+
+  --type-nav-link-size: 12px;
+  --type-nav-link-line: 1;
+  --type-nav-link-tracking: -0.12px;
+
+  --rounded-sm: 8px;
+  --rounded-lg: 18px;
+  --rounded-pill: 9999px;
+
+  --spacing-xxs: 4px;
+  --spacing-xs: 8px;
+  --spacing-sm: 12px;
+  --spacing-md: 17px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+}

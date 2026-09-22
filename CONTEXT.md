@@ -1,0 +1,54 @@
+# Craft Store Website
+
+A full-stack retail website for a craft store: a public storefront for customer browsing/purchasing, an internal point-of-sale and inventory system for staff, and an AI chat assistant.
+
+## Language
+
+**Storefront**:
+The public-facing part of the site where customers browse the catalog, filter products, and check out.
+_Avoid_: Shop, site (when meaning specifically the customer-facing part)
+
+**Product**:
+An item the craft store sells, with a price and a category, shown in the storefront catalog.
+_Avoid_: Item (when referring to the catalog entry itself, as opposed to a line within a Cart or Order)
+
+**Category**:
+A grouping used to organize and filter Products in the storefront (e.g. "Yarn", "Paint").
+
+**Cart**:
+A customer's in-progress selection of Products, held before Checkout.
+
+**Checkout**:
+The process of turning a Cart into a completed purchase. Currently a demo flow with no real payment processing — no payment gateway is charged.
+_Avoid_: Purchase (as a verb for this flow)
+
+**Point of Sale (POS)**:
+The staff-facing tool for recording an in-person sale at checkout, using manually-entered tender (e.g. staff marks "Cash" or "Card") rather than a real payment gateway.
+_Avoid_: Register, terminal
+
+**AI Chat Assistant**:
+A small chat icon on the edge of the storefront that opens a chat panel. The backend proxies chat requests to an AI model — currently a local Ollama instance, with a planned future swap to a hosted API-key-based model.
+_Avoid_: Chatbot, AI agent
+
+**Inventory Reporting**:
+Staff-facing reporting on stock levels. Scope not yet finalized.
+
+**Order**:
+A completed purchase, created either through storefront Checkout or through POS. Carries a Channel.
+_Avoid_: Transaction, sale, POS transaction (as a separate concept from Order)
+
+**Channel**:
+Where an Order originated — Online (via storefront Checkout) or In-Store (via POS). Distinguishes the two without splitting them into separate entities.
+
+**Aisle**:
+The physical in-store location of a Product (e.g. "Aisle 5"), used by the AI Chat Assistant to answer "where do I find X" questions.
+
+**Order Confirmation Code**:
+The identifier given to a guest customer at storefront Checkout, used to look up an Order's status later (including via the AI Chat Assistant). The sole lookup key for guest order status — no email or account needed.
+
+**Staff**:
+An employee with a login to the staff-only POS/inventory/admin area. Has a Role.
+_Avoid_: Employee, user, admin (as the generic term)
+
+**Role**:
+A Staff member's permission level: Cashier (can run POS) or Manager (can run POS and view Inventory Reporting).

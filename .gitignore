@@ -1,0 +1,13 @@
+# .NET
+backend/**/bin/
+backend/**/obj/
+*.user
+
+# Editor / OS
+.vs/
+.vscode/
+*.swp
+.DS_Store
+
+# Logs
+*.log

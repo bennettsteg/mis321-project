@@ -1,0 +1,11 @@
+@CraftStore.Api_HostAddress = http://localhost:5215
+
+GET {{CraftStore.Api_HostAddress}}/api/products/categories
+Accept: application/json
+
+###
+
+GET {{CraftStore.Api_HostAddress}}/api/products?categoryId=1&inStockOnly=true
+Accept: application/json
+
+###
