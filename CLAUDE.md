@@ -13,7 +13,7 @@ Online and in-person sales are the same `Order` entity, distinguished by a `Chan
 See `CONTEXT.md` for the domain glossary (Order, Channel, Cart, Checkout, Staff, Role, Aisle, Order Confirmation Code, etc.) and `docs/adr/` for why key architectural decisions were made.
 
 ### Deliberately out of scope for now
-Real payment gateway integration, customer accounts/login, and detailed inventory report types (low-stock alerts, sales dashboards, etc.) are deferred — don't build these unless asked.
+Real payment gateway integration and detailed inventory report types (low-stock alerts, sales dashboards, etc.) are deferred — don't build these unless asked. Customer accounts/login shipped (see [issue #1](https://github.com/bennettsteg/mis321-project/issues/1)); the Staff/POS login area and Cashier role remain deferred.
 
 ## Tech Stack
 
@@ -26,3 +26,13 @@ Real payment gateway integration, customer accounts/login, and detailed inventor
 ## Design & Styling
 
 `DESIGN.md` is the single source of truth for all visual styling — colors, typography, spacing, component specs, and responsive breakpoints. Use its tokens directly (e.g. `{colors.primary}`, `{typography.body}`); never hardcode a hex value, font size, or spacing value that `DESIGN.md` already defines. When a component isn't yet documented there, follow its stated Do's/Don'ts and token grammar rather than improvising a new visual pattern.
+
+## Agent skills
+
+### Issue tracker
+
+Issues and specs are tracked as GitHub issues in `bennettsteg/mis321-project`, via the `gh` CLI. See `docs/agents/issue-tracker.md`.
+
+### Domain docs
+
+Single-context: `CONTEXT.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.

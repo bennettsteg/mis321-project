@@ -60,6 +60,74 @@ namespace CraftStore.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("CraftStore.Api.Models.Customer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Customers");
+                });
+
+            modelBuilder.Entity("CraftStore.Api.Models.PolicyDocument", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<string>("Key")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Key")
+                        .IsUnique();
+
+                    b.ToTable("PolicyDocuments");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Content = "Items may be returned within 30 days of purchase with a receipt or order confirmation code, for a full refund to the original payment method. Cut fabric, opened paint, and clearance items are final sale.",
+                            Key = "returns",
+                            Title = "Return Policy"
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Content = "Unopened, unused items may be exchanged within 30 days of purchase with a receipt or order confirmation code. No restocking fee applies to exchanges.",
+                            Key = "exchanges",
+                            Title = "Exchange Policy"
+                        });
+                });
+
             modelBuilder.Entity("CraftStore.Api.Models.Product", b =>
                 {
                     b.Property<int>("Id")
@@ -182,6 +250,42 @@ namespace CraftStore.Api.Data.Migrations
                             Name = "Jewelry Wire Spool",
                             Price = 7.00m,
                             StockQuantity = 0
+                        });
+                });
+
+            modelBuilder.Entity("CraftStore.Api.Models.Staff", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("int");
+
+                    MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Email")
+                        .IsRequired()
+                        .HasColumnType("varchar(255)");
+
+                    b.Property<string>("PasswordHash")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<int>("Role")
+                        .HasColumnType("int");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Email")
+                        .IsUnique();
+
+                    b.ToTable("Staff");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Email = "manager@craftstore.test",
+                            PasswordHash = "$2a$11$oyhC50Ge5x8J1IcB9gbIKeBxSVP/my/8rr1.EDASPoacpBEY0DK8y",
+                            Role = 1
                         });
                 });
 

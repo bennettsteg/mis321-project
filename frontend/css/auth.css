@@ -1,0 +1,106 @@
+.auth {
+  display: flex;
+  justify-content: center;
+  padding: var(--spacing-xxl) var(--spacing-lg);
+}
+
+/* {component.store-utility-card}-derived */
+.auth__card {
+  width: 100%;
+  max-width: 380px;
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.auth__card h1 {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--type-tagline-size);
+  font-weight: var(--type-tagline-weight);
+  line-height: var(--type-tagline-line);
+  letter-spacing: var(--type-tagline-tracking);
+}
+
+.auth__card > p {
+  margin: var(--spacing-xs) 0 0;
+  font-size: var(--type-caption-size);
+  color: var(--color-ink-muted-48);
+}
+
+.auth__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-lg);
+}
+
+.auth__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.auth__field label {
+  font-size: var(--type-caption-size);
+  font-weight: 600;
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-ink-muted-80);
+}
+
+.auth__field input {
+  height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-pill);
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-size);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.auth__field input:focus {
+  outline: none;
+  border-color: var(--color-primary-focus);
+}
+
+/* {component.button-primary} */
+.auth__submit {
+  height: 44px;
+  background: var(--color-primary);
+  color: var(--color-on-dark);
+  border: none;
+  border-radius: var(--rounded-pill);
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-size);
+  cursor: pointer;
+}
+
+.auth__submit:active {
+  transform: scale(0.95);
+}
+
+.auth__submit:disabled {
+  background: var(--color-ink-muted-48);
+  cursor: not-allowed;
+}
+
+.auth__error {
+  margin: 0;
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  color: var(--color-ink-muted-80);
+}
+
+.auth__switch {
+  margin: var(--spacing-lg) 0 0;
+  font-size: var(--type-caption-size);
+  color: var(--color-ink-muted-48);
+  text-align: center;
+}
+
+.auth__switch a {
+  color: var(--color-primary);
+  text-decoration: none;
+}

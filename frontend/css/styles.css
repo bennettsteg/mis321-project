@@ -38,6 +38,31 @@ body {
   letter-spacing: var(--type-caption-strong-tracking);
 }
 
+.global-nav__auth {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-md);
+}
+
+.global-nav__auth-email {
+  color: var(--color-ink-muted-48);
+}
+
+.global-nav__auth a,
+.global-nav__auth-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-on-dark);
+  font-family: var(--font-family-text);
+  font-size: var(--type-nav-link-size);
+  line-height: var(--type-nav-link-line);
+  letter-spacing: var(--type-nav-link-tracking);
+  text-decoration: none;
+  cursor: pointer;
+}
+
 /* {component.sub-nav-frosted} */
 .catalog-header {
   background: var(--color-canvas-parchment);

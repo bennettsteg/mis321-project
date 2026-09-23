@@ -27,5 +27,33 @@ public static class SeedData
             new { Id = 9, Name = "Glass Bead Assortment", Price = 11.25m, CategoryId = 4, Aisle = "Aisle 11", StockQuantity = 33 },
             new { Id = 10, Name = "Jewelry Wire Spool", Price = 7.00m, CategoryId = 4, Aisle = "Aisle 11", StockQuantity = 0 }
         );
+
+        // Password "Manager123!" - dev/test-only seeded account for exercising Manager-tier auth (see issue #1).
+        modelBuilder.Entity<Staff>().HasData(
+            new Staff
+            {
+                Id = 1,
+                Email = "manager@craftstore.test",
+                PasswordHash = "$2a$11$oyhC50Ge5x8J1IcB9gbIKeBxSVP/my/8rr1.EDASPoacpBEY0DK8y",
+                Role = StaffRole.Manager
+            }
+        );
+
+        modelBuilder.Entity<PolicyDocument>().HasData(
+            new PolicyDocument
+            {
+                Id = 1,
+                Key = "returns",
+                Title = "Return Policy",
+                Content = "Items may be returned within 30 days of purchase with a receipt or order confirmation code, for a full refund to the original payment method. Cut fabric, opened paint, and clearance items are final sale."
+            },
+            new PolicyDocument
+            {
+                Id = 2,
+                Key = "exchanges",
+                Title = "Exchange Policy",
+                Content = "Unopened, unused items may be exchanged within 30 days of purchase with a receipt or order confirmation code. No restocking fee applies to exchanges."
+            }
+        );
     }
 }
