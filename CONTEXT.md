@@ -46,6 +46,13 @@ The physical in-store location of a Product (e.g. "Aisle 5"), used by the AI Cha
 **Order Confirmation Code**:
 The identifier given to a guest customer at storefront Checkout, used to look up an Order's status later (including via the AI Chat Assistant). The sole lookup key for guest order status — no email or account needed.
 
+**Customer**:
+A storefront visitor with a registered account (email + password), distinct from a Guest. Logging in is optional — Checkout does not require an account.
+_Avoid_: User (as the generic term — see Staff)
+
+**Guest**:
+A storefront visitor with no account, identified by nothing more than their current browser session. The default state for any storefront visitor; becoming a Customer is opt-in.
+
 **Staff**:
 An employee with a login to the staff-only POS/inventory/admin area. Has a Role.
 _Avoid_: Employee, user, admin (as the generic term)
