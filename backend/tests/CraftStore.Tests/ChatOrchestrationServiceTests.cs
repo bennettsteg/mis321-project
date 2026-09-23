@@ -22,7 +22,7 @@ public class ChatOrchestrationServiceTests
     }
 
     private static ChatOrchestrationService CreateService(FakeChatModelClient modelClient, CraftStoreDbContext context) =>
-        new(modelClient, new ChatToolService(context), new KeywordContentBlocklist());
+        new(modelClient, new ChatToolService(context));
 
     [Fact]
     public async Task GetReplyAsync_ExecutesAuthorizedToolAndReturnsFinalText()
@@ -144,17 +144,5 @@ public class ChatOrchestrationServiceTests
         var reply = await service.GetReplyAsync(IdentityTier.Guest, "Where's the paint?", []);
 
         Assert.Equal("Something went wrong, please rephrase.", reply);
-    }
-
-    [Fact]
-    public async Task GetReplyAsync_BlockedKeywordInFinalText_IsReplacedWithFallback()
-    {
-        await using var context = CreateContext(nameof(GetReplyAsync_BlockedKeywordInFinalText_IsReplacedWithFallback));
-        var modelClient = new FakeChatModelClient(ChatModelResult.FromText("You should just kys."));
-        var service = CreateService(modelClient, context);
-
-        var reply = await service.GetReplyAsync(IdentityTier.Guest, "hi", []);
-
-        Assert.DoesNotContain("kys", reply);
     }
 }

@@ -96,4 +96,25 @@ CraftStoreDbContext.cs is used for migrations as well
 
 Any files which are added to /models need to be mentioned in CraftStoreDbContext.cs in order for them to be added during migrations add
 
+# AI Feature
 
+Currently has an AI chatbot feature 
+
+For local testing purposes runs 
+    Location: http://localhost:11434
+    Model: qwen2.5:7b-instruct
+    Found under /backend/src/appsettings.Development.json
+
+User never directly interacts with AI only ever the backend
+
+Flow goes - 
+
+1. User types question 
+2. Prompt is sent to backend  
+3. ChatController resolves the role of the user via AuthHeader (guest,customer,admin)
+4. ChatOrchestrationService builds the prompt the AI will get (limitations, available tools, user message/question)
+5. OllamaChatModelClient sends first call to the model which should respond with plain text answer or one or more tool calls
+6. If a tool was called, tool permissions are checked again via ChatOrchestrationService
+    If user is authorized to use requested tool calls ChatToolService which queries CraftStoreDbContext (Data) and returns a JSON 
+    Goes back to step 5 sending a call to ollama again, can do this up to 3 times before it throws an error to prevent infinite tool calling loops
+7. ChatController sends final response back to user/browser 

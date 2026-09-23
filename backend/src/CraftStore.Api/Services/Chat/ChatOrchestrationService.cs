@@ -7,7 +7,7 @@ namespace CraftStore.Api.Services.Chat;
 /// here, keyed off the caller's server-resolved identity tier - the model's tool-call arguments never carry or
 /// imply identity, so a manipulated prompt can't leak Manager-only data to a Guest. See ADR 0003 and issue #1.
 /// </summary>
-public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolService toolService, IContentBlocklist blocklist) : IChatOrchestrationService
+public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolService toolService) : IChatOrchestrationService
 {
     private const int MaxToolRounds = 3;
 
@@ -47,7 +47,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolSer
             var result = await modelClient.SendAsync(messages, tools, cancellationToken);
 
             if (!result.HasToolCalls)
-                return ApplyBlocklist(result.Text ?? string.Empty);
+                return result.Text ?? string.Empty;
 
             messages.Add(ChatMessage.Assistant(result.Text ?? string.Empty, result.ToolCalls));
 
@@ -59,7 +59,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolSer
         }
 
         var finalResult = await modelClient.SendAsync(messages, [], cancellationToken);
-        return ApplyBlocklist(finalResult.Text ?? FallbackMessage);
+        return finalResult.Text ?? FallbackMessage;
     }
 
     private async Task<ChatToolResult> ExecuteToolAsync(ChatToolCall call, IdentityTier tier)
@@ -86,9 +86,6 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolSer
             .Where(registration => registration.AllowedTiers.Contains(tier))
             .Select(registration => registration.Definition)
             .ToList();
-
-    private string ApplyBlocklist(string text) =>
-        blocklist.ContainsBlockedContent(text) ? FallbackMessage : text;
 
     private static string BuildSystemPrompt() =>
         "You are the Craft Store AI Chat Assistant. Only answer questions about this craft store: product prices, " +

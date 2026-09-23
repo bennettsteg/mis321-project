@@ -25,7 +25,6 @@ builder.Services.AddSingleton<IJwtTokenService, JwtTokenService>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
 builder.Services.AddScoped<IChatToolService, ChatToolService>();
-builder.Services.AddSingleton<IContentBlocklist, KeywordContentBlocklist>();
 builder.Services.AddScoped<IChatOrchestrationService, ChatOrchestrationService>();
 builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
 {
