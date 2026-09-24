@@ -133,9 +133,11 @@ Currently has an AI chatbot feature
 
 For local testing purposes runs 
 
--Location: http://localhost:11434
--Model: qwen2.5:7b-instruct
--Found at: /backend/src/appsettings.Development.json
+Location: http://localhost:11434
+
+Model: qwen2.5:7b-instruct
+
+Found at: /backend/src/appsettings.Development.json
 
 User never directly interacts with AI only ever the backend
 
