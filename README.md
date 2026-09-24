@@ -27,22 +27,23 @@ When working with claude, skills should be run in the following order for best r
 3. implement: This will be used to implement the changes that have just been agreed upon with you and claude via grill-with-docs. This creates test cases first, runs them and then once it finds a working version implements that. Will also automatically run code-review after it is done with implementation. 
     sub-skills: tdd, code-review
 
+These should be used in the order they are listed so
+grill-with-docs -> figure out what you want to build
+to-spec -> create a github issue to track what was discussed
+implement -> have the AI agent actually implement the changes discussed pulled from issues or current session
 
-Other skills available that can be run are:
-
-1. diagnosing-bugs: used for methodical debugging
-2. improve-codebase-architecture:
-
+When to use these skills:
+These skills are meant for bigger changes such as adding a new page, feature or data not making small changes like changing a page layout, widgets or text
 
 # Testing Codebase
 
-(ALL CREDENTIALS ARE FOR LOCAL TESTING PURPOSES ONLY NO SECRETS EXPOSED)
+(ALL CREDENTIALS ARE FOR LOCAL TESTING PURPOSES ONLY, NO SECRETS EXPOSED, DO NOT USE CREDENTIALS FOR PROD)
 
 PREREQUISITES: Docker Desktop, .NET, EF Core CLI
 
 Docker Desktop can be installed online
 
-EF Core CLI install: 
+Install EF Core CLI via command below: 
 
     dotnet tool install --global dotnet-ef
 
@@ -52,7 +53,7 @@ EF Core CLI install:
 
         docker run craftstore-mysql
 
-    Run following command for this:
+    Run following command when setting up for the first time:
         
         docker run --name craftstore-mysql -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore -p 3306:3306 -d mysql:8
         
@@ -113,6 +114,8 @@ To update database schema you will run:
         
 (stages changes, similar to git commit, creates new files in /data/migrations)
 
+then
+
         dotnet ef database update 
         
 (applies changes, similar to git push)
@@ -126,9 +129,10 @@ Any files which are added to /models need to be mentioned in CraftStoreDbContext
 Currently has an AI chatbot feature 
 
 For local testing purposes runs 
+
     Location: http://localhost:11434
     Model: qwen2.5:7b-instruct
-    Found under /backend/src/appsettings.Development.json
+    Found at: /backend/src/appsettings.Development.json
 
 User never directly interacts with AI only ever the backend
 
