@@ -50,34 +50,43 @@ EF Core CLI install: dotnet tool install --global dotnet-ef
         
 2. Set DB connection (Only needs to be done once per machine)
 
-    cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
 
-    dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3306;database=craftstore;user=root;password=devpassword"
+        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3306;database=craftstore;user=root;password=devpassword"
 
 3. Apply existing migrations
 
-    cd backend/src/CraftStore.Api (Can skip if still in same directory as step 2)
+        cd backend/src/CraftStore.Api (Can skip if still in same directory as step 2)
 
-    dotnet ef database update
+        dotnet ef database update
 
 4. Run API
 
-    cd backend/src/CraftStore.Api (Can skip if still in same directory as step 2)
+        cd backend/src/CraftStore.Api (Can skip if still in same directory as step 2)
 
-    dotnet run 
+        dotnet run 
 
     (Serves at http://localhost:5215)
 
 5. Serve frontend (seperate terminal)
 
     (REMEMBER TO RUN THIS AT ROOT OF REPO)
-    npx live-server frontend --port=5500 --host=localhost 
+        npx live-server frontend --port=5500 --host=localhost 
 
     (Application will be viewable at http://localhost:5000)
 
 6. Shutdown docker container
 
-    docker stop craftstore-mysql
+        docker stop craftstore-mysql
+
+Optional AI Chat feature: 
+In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
+
+In order to set this up
+1. Download ollama online
+2. Go to cmd and run
+    ollama pull qwen2.5:7b-instruct
+3. After this qwen should be installed and running everytime ollama is running/open
 
 # Database
 
@@ -88,9 +97,9 @@ Schema migration for the DB are done via EF Cli
 Create C# classes under /models which creates a blueprint for the MySQL database schema (Tables, Columns)
 
 To update database schema you will run:
-    dotnet ef migrations add <name_of_change> (stages changes, similar to git commit, creates new files in /data/migrations)
+        dotnet ef migrations add <name_of_change> (stages changes, similar to git commit, creates new files in /data/migrations)
 
-    dotnet ef database update (applies changes, similar to git push)
+        dotnet ef database update (applies changes, similar to git push)
 
 CraftStoreDbContext.cs is used for migrations as well 
 
