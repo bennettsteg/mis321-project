@@ -12,7 +12,7 @@ docs/adr - contains architecture decision records (ADR) which are important desi
 
 Issue Tracker: Tracks work in progress on GitHub  
 
-IMPORTANT - MUST INSTALL GITHUB CLI FOR to-spec SKILL TO WORK
+### IMPORTANT - MUST INSTALL GITHUB CLI FOR to-spec SKILL TO WORK
 Install via: 
 
     winget install --id GitHub.cli
