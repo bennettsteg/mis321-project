@@ -28,8 +28,11 @@ When working with claude, skills should be run in the following order for best r
     sub-skills: tdd, code-review
 
 These should be used in the order they are listed so
+
 grill-with-docs -> figure out what you want to build
+
 to-spec -> create a github issue to track what was discussed
+
 implement -> have the AI agent actually implement the changes discussed pulled from issues or current session
 
 When to use these skills:
