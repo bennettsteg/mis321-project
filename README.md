@@ -85,7 +85,7 @@ In order to test the AI Chat you currently need to have a running instance of qw
 In order to set this up
 1. Download ollama online
 2. Go to cmd and run
-    ollama pull qwen2.5:7b-instruct
+        ollama pull qwen2.5:7b-instruct
 3. After this qwen should be installed and running everytime ollama is running/open
 
 # Database
