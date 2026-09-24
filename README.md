@@ -103,9 +103,13 @@ Create C# classes under /models which creates a blueprint for the MySQL database
 
 To update database schema you will run:
 
-        dotnet ef migrations add <name_of_change> (stages changes, similar to git commit, creates new files in /data/migrations)
+        dotnet ef migrations add <name_of_change> 
+        
+(stages changes, similar to git commit, creates new files in /data/migrations)
 
-        dotnet ef database update (applies changes, similar to git push)
+        dotnet ef database update 
+        
+(applies changes, similar to git push)
 
 CraftStoreDbContext.cs is used for migrations as well 
 
