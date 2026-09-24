@@ -9,7 +9,9 @@ docs/adr - contains architecture decision records (ADR) which are important desi
 Issue Tracker: Tracks work in progress on GitHub  
 
 IMPORTANT - MUST INSTALL GITHUB CLI FOR to-spec SKILL TO WORK
-Install via: winget install --id GitHub.cli
+Install via: 
+
+    winget install --id GitHub.cli
 
 User claude workflow using skills
 
@@ -50,7 +52,7 @@ EF Core CLI install: dotnet tool install --global dotnet-ef
         
 2. Set DB connection (Only needs to be done once per machine)
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+       cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
 
         dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3306;database=craftstore;user=root;password=devpassword"
 
@@ -71,6 +73,7 @@ EF Core CLI install: dotnet tool install --global dotnet-ef
 5. Serve frontend (seperate terminal)
 
     (REMEMBER TO RUN THIS AT ROOT OF REPO)
+    
         npx live-server frontend --port=5500 --host=localhost 
 
     (Application will be viewable at http://localhost:5000)
@@ -85,8 +88,10 @@ In order to test the AI Chat you currently need to have a running instance of qw
 In order to set this up
 1. Download ollama online
 2. Go to cmd and run
+   
         ollama pull qwen2.5:7b-instruct
-3. After this qwen should be installed and running everytime ollama is running/open
+   
+5. After this qwen should be installed and running everytime ollama is running/open
 
 # Database
 
@@ -97,6 +102,7 @@ Schema migration for the DB are done via EF Cli
 Create C# classes under /models which creates a blueprint for the MySQL database schema (Tables, Columns)
 
 To update database schema you will run:
+
         dotnet ef migrations add <name_of_change> (stages changes, similar to git commit, creates new files in /data/migrations)
 
         dotnet ef database update (applies changes, similar to git push)
