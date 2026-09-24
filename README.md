@@ -42,7 +42,9 @@ PREREQUISITES: Docker Desktop, .NET, EF Core CLI
 
 Docker Desktop can be installed online
 
-EF Core CLI install: dotnet tool install --global dotnet-ef
+EF Core CLI install: 
+
+    dotnet tool install --global dotnet-ef
 
 1. Using docker desktop start up a MySQL container to use as a test database
 
