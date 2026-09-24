@@ -1,9 +1,13 @@
 # IMPORTANT FOR PROJECT DEVELOPERS:
 
 DESIGN.md - A markdown file that contains design elements to use for this project
+
 CONTEXT.md - Is a glossary claude keeps of project definitions (Important when using grill-with-docs etc.)
+
 CLAUDE.md - Contains what is being built, tech stack, design etc.
+
 .claude - contains actual skills, can read through markdown files here to understand skills better
+
 docs/adr - contains architecture decision records (ADR) which are important design choices
 
 Issue Tracker: Tracks work in progress on GitHub  
