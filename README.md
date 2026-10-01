@@ -22,17 +22,27 @@ Only needs to be done once per machine. Secrets are stored outside the repo and 
 
 2. Create the MySQL container
 
-        docker run --name craftstore-mysql -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore -p 3306:3306 -d mysql:8
+        docker run --name craftstore-mysql -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore -p 3307:3306 -d mysql:8
 
 3. Set DB connection and JWT signing secret
 
         cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
 
-        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3306;database=craftstore;user=root;password=devpassword" && dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)"
+        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3307;database=craftstore;user=root;password=devpassword" && dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)"
 
     (Re-running this generates a new JWT secret, which logs everyone out. Don't repeat it unless needed)
 
-4. Optional, AI Chat feature: install Ollama
+4. Create the database tables
+
+    **The MySQL container from step 2 must be created and running first**, and the connection string from step 3 must be set. Migrations are not applied automatically by `dotnet run`, so without this the API fails with `Table 'craftstore.Products' doesn't exist`. If you just created the container, wait about 20 seconds for MySQL to finish starting.
+
+        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+
+        dotnet ef database update
+
+    (Also re-run this after pulling new migrations, see General Testing step 2)
+
+5. Optional, AI Chat feature: install Ollama
 
     In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
 
