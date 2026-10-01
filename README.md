@@ -1,3 +1,9 @@
+# IMPORTANT FOR ALL PROJECT DEVELOPERS
+
+Please read through the Contributing.md file, this contains information on how to work on this repository including
+1. Git workflow
+2. AI workflow
+
 # Testing Codebase
 
 (ALL CREDENTIALS ARE FOR LOCAL TESTING PURPOSES ONLY, NO SECRETS EXPOSED, DO NOT USE CREDENTIALS FOR PROD)
