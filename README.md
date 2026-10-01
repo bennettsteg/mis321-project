@@ -1,4 +1,4 @@
-# IMPORTANT FOR PROJECT DEVELOPERS:
+# IMPORTANT FOR PROJECT DEVELOPERS
 
 DESIGN.md - A markdown file that contains design elements to use for this project
 
@@ -133,11 +133,9 @@ Currently has an AI chatbot feature
 
 For local testing purposes runs 
 
-Location: http://localhost:11434
-
-Model: qwen2.5:7b-instruct
-
-Found at: /backend/src/appsettings.Development.json
+    Location: http://localhost:11434
+    Model: qwen2.5:7b-instruct
+    Found at: /backend/src/appsettings.Development.json
 
 User never directly interacts with AI only ever the backend
 
@@ -152,3 +150,30 @@ Flow goes -
     If user is authorized to use requested tool calls ChatToolService which queries CraftStoreDbContext (Data) and returns a JSON 
     Goes back to step 5 sending a call to ollama again, can do this up to 3 times before it throws an error to prevent infinite tool calling loops
 7. ChatController sends final response back to user/browser 
+
+# Map of project backend directory
+
+/backend
+    /src
+        /Contracts                  (Determines shape of API data requests and responses that will be sent)
+            /Auth                       (Login, register, auth API responses)
+            /Chat                       (AI chat API responses)
+        /Controllers                (Actual API endpoint, where data gets received and sent back)
+        /Data                       (Provides database context)
+            /Migrations                 (Record of database schema changes)
+        /Models                     (Defines the actual database tables)
+        /Properties                 (Defines launch settings for ASP.NET server)
+        /Services                   (Where the business/website logic happens)
+            /Auth                       (Handles logins, hashing etc.)
+            /Chat                       (Handles prompt building, AI tools etc.)
+    /tests                      (Allows for testing of service connections without a running instance)
+
+# How Authentication is handled
+
+Website uses authentican to decide what a user may see and access
+
+The way it does this is when a user logs, it is checked what permission level the user has (admin/customer)
+
+After this initial sign in the frontend session is given a token which clarifies its role and that token is signed by the backend in order to avoid forgeries 
+
+This token can then be used for that session to authenticate rather than having to check user credentials everytime
