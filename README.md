@@ -153,20 +153,22 @@ Flow goes -
 
 # Map of project backend directory
 
+```
 /backend
-    /src
-        /Contracts                  (Determines shape of API data requests and responses that will be sent)
-            /Auth                       (Login, register, auth API responses)
-            /Chat                       (AI chat API responses)
-        /Controllers                (Actual API endpoint, where data gets received and sent back)
-        /Data                       (Provides database context)
-            /Migrations                 (Record of database schema changes)
-        /Models                     (Defines the actual database tables)
-        /Properties                 (Defines launch settings for ASP.NET server)
-        /Services                   (Where the business/website logic happens)
-            /Auth                       (Handles logins, hashing etc.)
-            /Chat                       (Handles prompt building, AI tools etc.)
-    /tests                      (Allows for testing of service connections without a running instance)
+├── src
+│   ├── Contracts          (Shape of API requests and responses)
+│   │   ├── Auth           (Login, register, auth API responses)
+│   │   └── Chat           (AI chat API responses)
+│   ├── Controllers        (API endpoints: receive and send back data)
+│   ├── Data               (Provides database context)
+│   │   └── Migrations     (Record of database schema changes)
+│   ├── Models             (Defines the actual database tables)
+│   ├── Properties         (Launch settings for the ASP.NET server)
+│   └── Services           (Business/website logic)
+│       ├── Auth           (Handles logins, hashing, etc.)
+│       └── Chat           (Handles prompt building, AI tools, etc.)
+└── tests                  (Test service connections without a running instance)
+```
 
 # How Authentication is handled
 
