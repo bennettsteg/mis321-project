@@ -62,6 +62,7 @@ Edit any files with `<<<<<<<` markers to keep the correct code, then `git add .`
 - Never commit passwords, API keys, or `.env` files.
 - Don't use `git push --force` unless the Git lead says to.
 
+
 # Agent workflow for Developers working on this project
 
 DESIGN.md - A markdown file that contains design elements to use for this project
