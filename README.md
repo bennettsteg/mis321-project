@@ -116,7 +116,7 @@ Flow goes -
 
 1. User types question 
 2. Prompt is sent to backend  
-3. ChatController resolves the role of the user via AuthHeader (guest,customer,admin)
+3. ChatController resolves the user's identity tier from their login token (Guest, Customer, or Manager). Cashiers are treated as Customer for chat
 4. ChatOrchestrationService builds the prompt the AI will get (limitations, available tools, user message/question)
 5. OllamaChatModelClient sends first call to the model which should respond with plain text answer or one or more tool calls
 6. If a tool was called, tool permissions are checked again via ChatOrchestrationService
@@ -145,10 +145,18 @@ Flow goes -
 
 # How Authentication is handled
 
-Website uses authentican to decide what a user may see and access
+The website uses authentication to decide what a user may see and access.
 
-The way it does this is when a user logs, it is checked what permission level the user has (admin/customer)
+There are three kinds of user:
+- Guest: not logged in
+- Customer: has a customer account
+- Staff: has a role of Cashier or Manager
 
-After this initial sign in the frontend session is given a token which clarifies its role and that token is signed by the backend in order to avoid forgeries 
+Login endpoints (all `POST`):
+- `/api/auth/register`: create a customer account
+- `/api/auth/login`: customer login
+- `/api/auth/staff/login`: staff login
 
-This token can then be used for that session to authenticate rather than having to check user credentials everytime
+On a successful login the backend returns a JWT (token). It contains the user's ID, email and tier (Customer or Staff). Staff tokens also contain their role. The backend signs it with `Jwt:Secret`, so it can't be forged.
+
+The frontend sends this token with each request, so credentials aren't checked every time. This is why re-running the `Jwt:Secret` setup command logs everyone out.
