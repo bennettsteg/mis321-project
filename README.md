@@ -12,62 +12,69 @@ PREREQUISITES: Docker Desktop, .NET, EF Core CLI
 
 Docker Desktop can be installed online
 
-Install EF Core CLI via command below: 
+## One-Time Setup
 
-    dotnet tool install --global dotnet-ef
+Only needs to be done once per machine. Secrets are stored outside the repo and persist after stopping the API.
 
-1. Using docker desktop start up a MySQL container to use as a test database
+1. Install EF Core CLI
 
-    If container has already been created, use this instead:
+        dotnet tool install --global dotnet-ef
 
-        docker run craftstore-mysql
+2. Create the MySQL container
 
-    Run following command when setting up for the first time:
-        
         docker run --name craftstore-mysql -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore -p 3306:3306 -d mysql:8
-        
-2. Set DB connection (Only needs to be done once per machine)
 
-       cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+3. Set DB connection and JWT signing secret
 
-        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3306;database=craftstore;user=root;password=devpassword"
+        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
 
-3. Apply existing migrations
+        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3306;database=craftstore;user=root;password=devpassword" && dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)"
 
-        cd backend/src/CraftStore.Api (Can skip if still in same directory as step 2)
+    (Re-running this generates a new JWT secret, which logs everyone out. Don't repeat it unless needed)
+
+4. Optional, AI Chat feature: install Ollama
+
+    In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
+
+    1. Download ollama online
+    2. Go to cmd and run
+
+            ollama pull qwen2.5:7b-instruct
+
+    3. After this qwen should be installed and running everytime ollama is running/open
+
+## General Testing
+
+Commands to run before every new test run.
+
+1. Start the MySQL container (if not already running)
+
+        docker start craftstore-mysql
+
+2. Apply existing migrations (needed after pulling new migrations, harmless otherwise)
+
+        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
 
         dotnet ef database update
 
-4. Run API
+3. Run API
 
-        cd backend/src/CraftStore.Api (Can skip if still in same directory as step 2)
-
-        dotnet run 
+        dotnet run
 
     (Serves at http://localhost:5215)
 
-5. Serve frontend (seperate terminal)
+4. Serve frontend (separate terminal)
 
     (REMEMBER TO RUN THIS AT ROOT OF REPO)
-    
-        npx live-server frontend --port=5500 --host=localhost 
 
-    (Application will be viewable at http://localhost:5000)
+        npx live-server frontend --port=5500 --host=localhost
 
-6. Shutdown docker container
+    (Application will be viewable at http://localhost:5500)
+
+5. Shutdown docker container when finished
 
         docker stop craftstore-mysql
 
-Optional AI Chat feature: 
-In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
-
-In order to set this up
-1. Download ollama online
-2. Go to cmd and run
-   
-        ollama pull qwen2.5:7b-instruct
-   
-5. After this qwen should be installed and running everytime ollama is running/open
 
 # Database
 
