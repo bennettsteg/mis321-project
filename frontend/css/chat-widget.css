@@ -45,6 +45,10 @@
   overflow: hidden;
 }
 
+.chat-widget__panel[hidden] {
+  display: none;
+}
+
 .chat-widget__header {
   background: var(--color-surface-black);
   color: var(--color-on-dark);
