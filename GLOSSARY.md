@@ -16,7 +16,7 @@ _Avoid_: Item (when referring to the catalog entry itself, as opposed to a line 
 A grouping used to organize and filter Products in the storefront (e.g. "Yarn", "Paint").
 
 **Cart**:
-A customer's in-progress selection of Products, held before Checkout.
+A customer's in-progress selection of Products, held before Checkout. Belongs to a Guest or a Customer, and a Guest's Cart is merged into their Customer Cart on login.
 
 **Checkout**:
 The process of turning a Cart into a completed purchase. Currently a demo flow with no real payment processing — no payment gateway is charged.
@@ -51,11 +51,15 @@ A storefront visitor with a registered account (email + password), distinct from
 _Avoid_: User (as the generic term — see Staff)
 
 **Guest**:
-A storefront visitor with no account, identified by nothing more than their current browser session. The default state for any storefront visitor; becoming a Customer is opt-in.
+A storefront visitor with no account, identified only by the token that links them to their Cart. The default state for any storefront visitor; becoming a Customer is opt-in.
 
 **Staff**:
-An employee with a login to the staff-only POS/inventory/admin area. Has a Role.
+An employee with a login to the Staff Portal. Has a Role.
 _Avoid_: Employee, user, admin (as the generic term)
+
+**Staff Portal**:
+The staff-only, login-gated area where Staff run POS and Inventory Reporting. Separate from the Storefront and not visible to Customers or Guests.
+_Avoid_: Admin panel, dashboard
 
 **Role**:
 A Staff member's permission level: Cashier (can run POS) or Manager (can run POS and view Inventory Reporting).
