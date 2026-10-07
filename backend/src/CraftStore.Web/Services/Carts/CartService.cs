@@ -71,15 +71,13 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         var stock = await StockOfAsync(productId);
         if (quantity <= 0)
         {
-            Remove(cart, item);
-            await db.SaveChangesAsync();
+            await RemoveLineAsync(cart, item);
             return CartChange.Removed;
         }
 
         if (stock is null or <= 0)
         {
-            Remove(cart, item);
-            await db.SaveChangesAsync();
+            await RemoveLineAsync(cart, item);
             return stock is null ? CartChange.ProductNotFound : CartChange.OutOfStock;
         }
 
@@ -96,8 +94,7 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         if (cart is null || item is null)
             return;
 
-        Remove(cart, item);
-        await db.SaveChangesAsync();
+        await RemoveLineAsync(cart, item);
     }
 
     public Task<bool> GuestCartExistsAsync(string guestToken) =>
@@ -151,17 +148,21 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
 
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
+    /// <summary>A Guest Cart last active before this moment is expired.</summary>
+    private DateTime StaleCutoff => Now - GuestCartLifetime;
+
     private bool IsStale(Cart cart) =>
-        cart.CustomerId is null && cart.LastActivityUtc < Now - GuestCartLifetime;
+        cart.CustomerId is null && cart.LastActivityUtc < StaleCutoff;
 
     private Task<int?> StockOfAsync(int productId) =>
         db.Products.Where(p => p.Id == productId).Select(p => (int?)p.StockQuantity).SingleOrDefaultAsync();
 
-    private void Remove(Cart cart, CartItem item)
+    private async Task RemoveLineAsync(Cart cart, CartItem item)
     {
         cart.Items.Remove(item);
         db.CartItems.Remove(item);
         cart.LastActivityUtc = Now;
+        await db.SaveChangesAsync();
     }
 
     /// <summary>Read path: the id of the owner's live Cart. An expired Guest Cart reads as no Cart (it is purged on a later write).</summary>
@@ -173,7 +174,7 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         if (string.IsNullOrEmpty(owner.GuestToken))
             return null;
 
-        var cutoff = Now - GuestCartLifetime;
+        var cutoff = StaleCutoff;
         return await db.Carts
             .Where(c => c.GuestToken == owner.GuestToken && c.CustomerId == null && c.LastActivityUtc >= cutoff)
             .Select(c => (int?)c.Id)
@@ -222,7 +223,7 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
     /// <summary>Lazy cleanup: each write also drops a batch of expired Guest Carts, so no scheduled job is needed.</summary>
     private async Task PurgeStaleGuestCartsAsync(Cart except)
     {
-        var cutoff = Now - GuestCartLifetime;
+        var cutoff = StaleCutoff;
         var stale = await db.Carts
             .Where(c => c.CustomerId == null && c.LastActivityUtc < cutoff && c.GuestToken != except.GuestToken)
             .OrderBy(c => c.LastActivityUtc)

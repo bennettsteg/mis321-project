@@ -46,8 +46,8 @@ public static class StaffAuth
         options.AccessDeniedPath = LoginPath;
 
         // API paths answer with status codes; only page requests are redirected to the login page.
-        options.Events.OnRedirectToLogin = context => CustomerAuth.RedirectOrStatus(context, StatusCodes.Status401Unauthorized);
-        options.Events.OnRedirectToAccessDenied = context => CustomerAuth.RedirectOrStatus(context, StatusCodes.Status403Forbidden);
+        options.Events.OnRedirectToLogin = context => CookieRedirects.RedirectOrStatus(context, StatusCodes.Status401Unauthorized);
+        options.Events.OnRedirectToAccessDenied = context => CookieRedirects.RedirectOrStatus(context, StatusCodes.Status403Forbidden);
         options.Events.OnValidatePrincipal = EnforceAbsoluteLifetimeAsync;
     }
 

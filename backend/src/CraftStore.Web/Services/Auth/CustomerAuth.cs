@@ -25,8 +25,8 @@ public static class CustomerAuth
         options.AccessDeniedPath = LoginPath;
 
         // API paths answer with status codes; only page requests are redirected to the login page.
-        options.Events.OnRedirectToLogin = context => RedirectOrStatus(context, StatusCodes.Status401Unauthorized);
-        options.Events.OnRedirectToAccessDenied = context => RedirectOrStatus(context, StatusCodes.Status403Forbidden);
+        options.Events.OnRedirectToLogin = context => CookieRedirects.RedirectOrStatus(context, StatusCodes.Status401Unauthorized);
+        options.Events.OnRedirectToAccessDenied = context => CookieRedirects.RedirectOrStatus(context, StatusCodes.Status403Forbidden);
     }
 
     public static Task SignInAsync(HttpContext httpContext, Customer customer)
@@ -45,14 +45,4 @@ public static class CustomerAuth
     }
 
     public static Task SignOutAsync(HttpContext httpContext) => httpContext.SignOutAsync(Scheme);
-
-    internal static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
-    {
-        if (context.Request.Path.StartsWithSegments("/api"))
-            context.Response.StatusCode = statusCode;
-        else
-            context.Response.Redirect(context.RedirectUri);
-
-        return Task.CompletedTask;
-    }
 }
