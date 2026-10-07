@@ -55,7 +55,7 @@ public class AuthServiceTests
         var result = await service.LoginCustomerAsync("shopper@example.com", "correct-password");
 
         Assert.True(result.Success);
-        Assert.NotNull(result.Response);
+        Assert.Equal("shopper@example.com", result.Customer?.Email);
     }
 
     [Fact]
@@ -100,7 +100,6 @@ public class AuthServiceTests
 
     private class FakeJwtTokenService : IJwtTokenService
     {
-        public string CreateCustomerToken(Customer customer) => $"fake-customer-token:{customer.Email}";
         public string CreateStaffToken(Staff staff) => $"fake-staff-token:{staff.Email}";
     }
 }

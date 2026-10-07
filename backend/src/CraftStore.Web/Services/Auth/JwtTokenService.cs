@@ -18,18 +18,6 @@ public class JwtTokenService(IConfiguration configuration) : IJwtTokenService
             configuration["Jwt:Secret"] ?? throw new InvalidOperationException("Missing Jwt:Secret configuration."))),
         SecurityAlgorithms.HmacSha256);
 
-    public string CreateCustomerToken(Customer customer)
-    {
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, customer.Id.ToString()),
-            new(ClaimTypes.Email, customer.Email),
-            new(ChatIdentityClaims.Tier, ChatIdentityClaims.TierCustomer)
-        };
-
-        return CreateToken(claims);
-    }
-
     public string CreateStaffToken(Staff staff)
     {
         var claims = new List<Claim>

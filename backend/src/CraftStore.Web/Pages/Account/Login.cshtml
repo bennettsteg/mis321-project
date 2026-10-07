@@ -1,0 +1,34 @@
+@page
+@model LoginModel
+@{
+    ViewData["Title"] = "Log in";
+}
+
+@section Head {
+  <link rel="stylesheet" href="~/css/auth.css" />
+}
+
+<main class="auth">
+  <div class="auth__card">
+    <h1>Log in</h1>
+    <p>Access your account to pick up where you left off.</p>
+
+    <form method="post" class="auth__form" novalidate>
+      <input type="hidden" asp-for="ReturnUrl" />
+      <div class="auth__field">
+        <label asp-for="Input.Email">Email</label>
+        <input asp-for="Input.Email" type="email" autocomplete="email" required />
+        <span asp-validation-for="Input.Email" class="auth__error"></span>
+      </div>
+      <div class="auth__field">
+        <label asp-for="Input.Password">Password</label>
+        <input asp-for="Input.Password" type="password" autocomplete="current-password" required />
+        <span asp-validation-for="Input.Password" class="auth__error"></span>
+      </div>
+      <div asp-validation-summary="ModelOnly" class="auth__error"></div>
+      <button type="submit" class="auth__submit">Log in</button>
+    </form>
+
+    <p class="auth__switch">Don't have an account? <a asp-page="/Account/Register" asp-route-returnUrl="@Model.ReturnUrl">Create one</a></p>
+  </div>
+</main>

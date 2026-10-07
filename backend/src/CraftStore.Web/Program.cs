@@ -39,7 +39,10 @@ var jwtSecret = builder.Configuration["Jwt:Secret"]
 var jwtIssuer = builder.Configuration["Jwt:Issuer"] ?? "CraftStore.Web";
 var jwtAudience = builder.Configuration["Jwt:Audience"] ?? "CraftStore.Frontend";
 
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+// Customers authenticate with the cookie scheme (the default, used by the storefront). The JWT bearer scheme
+// remains only for the staff login JSON endpoint until the Staff cookie scheme replaces it.
+builder.Services.AddAuthentication(CustomerAuth.Scheme)
+    .AddCookie(CustomerAuth.Scheme, CustomerAuth.ConfigureCookie)
     .AddJwtBearer(options =>
     {
         options.TokenValidationParameters = new TokenValidationParameters

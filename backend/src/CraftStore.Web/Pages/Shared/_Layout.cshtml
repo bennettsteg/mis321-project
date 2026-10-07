@@ -7,12 +7,27 @@
   <link rel="stylesheet" href="~/css/tokens.css" />
   <link rel="stylesheet" href="~/css/styles.css" />
   <link rel="stylesheet" href="~/css/chat-widget.css" />
+  @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
   <header class="global-nav">
     <a class="global-nav__title" asp-page="/Index">Craft Store</a>
     <nav class="global-nav__links" aria-label="Primary">
       <a asp-page="/Catalog">Shop</a>
+    </nav>
+    <nav class="global-nav__auth" aria-label="Account">
+      @if (User.Identity?.IsAuthenticated == true)
+      {
+        <span class="global-nav__auth-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
+        <form method="post" asp-page="/Account/Logout" class="global-nav__auth-form">
+          <button type="submit" class="global-nav__auth-button">Log out</button>
+        </form>
+      }
+      else
+      {
+        <a asp-page="/Account/Login">Log in</a>
+        <a asp-page="/Account/Register">Register</a>
+      }
     </nav>
   </header>
 
