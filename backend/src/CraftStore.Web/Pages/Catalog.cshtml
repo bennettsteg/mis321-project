@@ -1,0 +1,64 @@
+@page
+@model CatalogModel
+@{
+    ViewData["Title"] = "Shop";
+}
+
+<section class="catalog-header">
+  <h1>Shop the catalog</h1>
+  <p>Browse and filter everything in stock at the store.</p>
+</section>
+
+<main class="catalog">
+  <form class="filters" method="get" asp-page="/Catalog">
+    <div class="filters__group">
+      <label for="category-filter">Category</label>
+      <select id="category-filter" name="categoryId">
+        <option value="">All categories</option>
+        @foreach (var category in Model.Categories)
+        {
+          <option value="@category.Id" selected="@(Model.CategoryId == category.Id)">@category.Name</option>
+        }
+      </select>
+    </div>
+
+    <div class="filters__group">
+      <label for="min-price-filter">Price range</label>
+      <div class="filters__price-range">
+        <input id="min-price-filter" name="minPrice" type="number" min="0" step="0.01" placeholder="Min" value="@Model.MinPrice" aria-label="Minimum price" />
+        <input id="max-price-filter" name="maxPrice" type="number" min="0" step="0.01" placeholder="Max" value="@Model.MaxPrice" aria-label="Maximum price" />
+      </div>
+    </div>
+
+    <div class="filters__checkbox">
+      <input id="in-stock-filter" name="inStockOnly" type="checkbox" value="true" checked="@Model.InStockOnly" />
+      <label for="in-stock-filter">In stock only</label>
+    </div>
+
+    <div class="filters__actions">
+      <button class="filters__apply" type="submit">Apply filters</button>
+      <a class="filters__reset" asp-page="/Catalog">Reset filters</a>
+    </div>
+  </form>
+
+  <section class="product-grid">
+    @if (Model.Products.Count == 0)
+    {
+      <p class="catalog__empty">No products match those filters.</p>
+    }
+    @foreach (var product in Model.Products)
+    {
+      <article class="product-card@(product.InStock ? "" : " product-card--out-of-stock")">
+        <div class="product-card__image-placeholder"></div>
+        <span class="product-card__category">@product.CategoryName</span>
+        <span class="product-card__name">@product.Name</span>
+        <span class="product-card__price">@product.Price.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</span>
+        <span class="product-card__aisle">@product.Aisle</span>
+        @if (!product.InStock)
+        {
+          <span class="product-card__stock-badge">Out of stock</span>
+        }
+      </article>
+    }
+  </section>
+</main>

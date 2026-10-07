@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@(ViewData["Title"] is string title ? $"{title} - Craft Store" : "Craft Store")</title>
+  <link rel="stylesheet" href="~/css/tokens.css" />
+  <link rel="stylesheet" href="~/css/styles.css" />
+  <link rel="stylesheet" href="~/css/chat-widget.css" />
+</head>
+<body>
+  <header class="global-nav">
+    <a class="global-nav__title" asp-page="/Index">Craft Store</a>
+    <nav class="global-nav__links" aria-label="Primary">
+      <a asp-page="/Catalog">Shop</a>
+    </nav>
+  </header>
+
+  @RenderBody()
+
+  <footer class="site-footer">
+    <p>&copy; Craft Store. Demo checkout only &mdash; no real payments are processed.</p>
+  </footer>
+
+  <script src="~/js/chat-widget.js"></script>
+</body>
+</html>
