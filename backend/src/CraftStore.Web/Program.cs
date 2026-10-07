@@ -54,6 +54,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.MapControllers();
 app.MapRazorPages();
+app.MapStaffPortal();
 
 app.Run();
 

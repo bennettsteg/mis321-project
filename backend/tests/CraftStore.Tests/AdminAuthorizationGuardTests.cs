@@ -18,7 +18,8 @@ public class AdminAuthorizationGuardTests : IClassFixture<CraftStoreWebApplicati
         ["GET /api/admin/me"] = ExpectedAccess.StaffOnly,
         ["GET /api/admin/test-support/staff"] = ExpectedAccess.StaffOnly,
         ["GET /api/admin/test-support/manager"] = ExpectedAccess.ManagerOnly,
-        ["POST /api/admin/test-support/change"] = ExpectedAccess.StaffOnly
+        ["POST /api/admin/test-support/change"] = ExpectedAccess.StaffOnly,
+        ["POST /api/admin/logout"] = ExpectedAccess.StaffOnly
     };
 
     private readonly CraftStoreWebApplicationFactory _factory;
