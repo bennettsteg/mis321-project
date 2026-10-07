@@ -21,7 +21,7 @@ public class CartModel(ICartService cartService) : PageModel
     /// <summary>Add-to-cart from any page; <paramref name="returnUrl"/> (a local URL, e.g. the filtered catalog) is where the shopper lands next.</summary>
     public async Task<IActionResult> OnPostAddAsync(int productId, string? returnUrl)
     {
-        var owner = CartCookie.OwnerForWrite(HttpContext);
+        var owner = await CartCookie.OwnerForWriteAsync(HttpContext, cartService);
         var change = await cartService.AddAsync(owner, productId);
 
         switch (change)

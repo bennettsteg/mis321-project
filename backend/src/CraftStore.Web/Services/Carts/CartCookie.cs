@@ -32,14 +32,20 @@ public static partial class CartCookie
     public static string? ReadToken(HttpRequest request) =>
         request.Cookies.TryGetValue(Name, out var value) && value is not null && TokenShape().IsMatch(value) ? value : null;
 
-    /// <summary>The owner for a write: a Guest without a cookie gets a fresh token, and the cookie's 30 days restart.</summary>
-    public static CartOwner OwnerForWrite(HttpContext httpContext)
+    /// <summary>
+    /// The owner for a write, and the cookie's 30 days restart. A Guest keeps a cookie token only if it names a Cart
+    /// the server created; any other token (absent, or well-formed but planted by someone else) is replaced by a
+    /// fresh server-generated one, so an attacker cannot choose the token a victim's Cart will live under.
+    /// </summary>
+    public static async Task<CartOwner> OwnerForWriteAsync(HttpContext httpContext, ICartService cartService)
     {
         var owner = OwnerOf(httpContext);
         if (owner.CustomerId is not null)
             return owner;
 
-        var token = owner.GuestToken ?? WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(TokenBytes));
+        var token = owner.GuestToken is { } presented && await cartService.GuestCartExistsAsync(presented)
+            ? presented
+            : WebEncoders.Base64UrlEncode(RandomNumberGenerator.GetBytes(TokenBytes));
         httpContext.Response.Cookies.Append(Name, token, Options());
         return CartOwner.Guest(token);
     }

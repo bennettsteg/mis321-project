@@ -100,6 +100,9 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         await db.SaveChangesAsync();
     }
 
+    public Task<bool> GuestCartExistsAsync(string guestToken) =>
+        db.Carts.AnyAsync(c => c.GuestToken == guestToken && c.CustomerId == null);
+
     public async Task MergeGuestCartAsync(string guestToken, int customerId)
     {
         var guestCart = await db.Carts

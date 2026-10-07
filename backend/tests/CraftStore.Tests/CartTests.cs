@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.RegularExpressions;
 using CraftStore.Web.Models;
+using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Tests;
 
@@ -117,5 +118,55 @@ public class CartTests : CartTestBase
             new FormUrlEncodedContent([KeyValuePair.Create("productId", id.ToString())]));
 
         Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+    }
+
+    private const string PlantedToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"; // well-formed, but no Cart has it
+
+    /// <summary>An add-to-cart POST from a browser whose jar was seeded with <paramref name="plantedToken"/> by an attacker.</summary>
+    private static async Task<HttpResponseMessage> AddWithPlantedCookieAsync(HttpClient browser, int productId, string plantedToken)
+    {
+        var antiforgery = await browser.GetAntiforgeryTokenAsync("/Catalog");
+        var request = new HttpRequestMessage(HttpMethod.Post, "/Cart?handler=Add")
+        {
+            Content = new FormUrlEncodedContent(
+            [
+                KeyValuePair.Create("productId", productId.ToString()),
+                KeyValuePair.Create("__RequestVerificationToken", antiforgery)
+            ])
+        };
+        request.Headers.Add("Cookie", $"{CartCookieName}={plantedToken}");
+        return await browser.SendAsync(request);
+    }
+
+    [Fact]
+    public async Task Guest_AddingWithAPlantedWellFormedToken_GetsAFreshServerSideToken()
+    {
+        var id = await SeedProductAsync("Fixation Pen", 2m, stock: 20);
+
+        var response = await AddWithPlantedCookieAsync(_factory.CreateBrowser(), id, PlantedToken);
+
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        var issued = CartToken(response);
+        Assert.NotEqual(PlantedToken, issued);
+        await _factory.SeedAsync(async db =>
+        {
+            Assert.False(await db.Carts.AnyAsync(c => c.GuestToken == PlantedToken));
+            Assert.True(await db.Carts.AnyAsync(c => c.GuestToken == issued));
+        });
+    }
+
+    [Fact]
+    public async Task PlantedToken_NeverLeadsToTheVictimsCart_EvenAfterTheyLogIn()
+    {
+        var id = await SeedProductAsync("Fixation Victim Pen", 2m, stock: 20);
+        var email = $"victim-{Guid.NewGuid():N}@example.com";
+        await _factory.SeedCustomerAsync(email, "correct-horse-battery");
+        var victim = _factory.CreateBrowser();
+
+        await AddWithPlantedCookieAsync(victim, id, PlantedToken);
+        Assert.Empty(Quantities(await CartPageWithTokenAsync(PlantedToken))); // the attacker's token opens nothing
+        await victim.LoginCustomerAsync(email, "correct-horse-battery");
+
+        Assert.Equal(1, Quantities(await CartPageAsync(victim))[id]); // the cart followed the account
     }
 }

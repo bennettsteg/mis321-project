@@ -17,6 +17,9 @@ public interface ICartService
 
     Task RemoveAsync(CartOwner owner, int productId);
 
+    /// <summary>Whether a Guest Cart (live or expired) exists for this token: how a client-supplied token is told apart from one the server issued.</summary>
+    Task<bool> GuestCartExistsAsync(string guestToken);
+
     /// <summary>Moves the Guest Cart into the Customer's Cart (quantities add, capped at stock) and deletes the Guest Cart.</summary>
     Task MergeGuestCartAsync(string guestToken, int customerId);
 }
