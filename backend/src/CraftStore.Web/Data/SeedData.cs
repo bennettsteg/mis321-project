@@ -28,23 +28,8 @@ public static class SeedData
             new { Id = 10, Name = "Jewelry Wire Spool", Price = 7.00m, CategoryId = 4, Aisle = "Aisle 11", StockQuantity = 0 }
         );
 
-        // Dev/test-only Staff accounts (Staff have no registration flow): a Manager ("Manager123!") and a Cashier ("Cashier123!").
-        modelBuilder.Entity<Staff>().HasData(
-            new Staff
-            {
-                Id = 1,
-                Email = "manager@craftstore.test",
-                PasswordHash = "$2a$11$oyhC50Ge5x8J1IcB9gbIKeBxSVP/my/8rr1.EDASPoacpBEY0DK8y",
-                Role = StaffRole.Manager
-            },
-            new Staff
-            {
-                Id = 2,
-                Email = "cashier@craftstore.test",
-                PasswordHash = "$2a$11$5dioioBf8yupp6Z0tuWhW.GBIF3NgCQFpqOpPGxjrIODiqXMKHifi",
-                Role = StaffRole.Cashier
-            }
-        );
+        // Staff are deliberately NOT seeded here: HasData lands in migrations, and the dev accounts carry public
+        // passwords. See DevStaffSeeder, which runs only in Development.
 
         modelBuilder.Entity<PolicyDocument>().HasData(
             new PolicyDocument

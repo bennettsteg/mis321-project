@@ -50,6 +50,13 @@ var app = builder.Build();
 if (app.Environment.IsDevelopment())
 {
     app.MapOpenApi();
+
+    // The published dev Manager and Cashier exist only in Development; they are never in a migration.
+    using var scope = app.Services.CreateScope();
+    await DevStaffSeeder.EnsureSeededAsync(
+        scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher>(),
+        scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(DevStaffSeeder)));
 }
 
 app.UseHttpsRedirection();

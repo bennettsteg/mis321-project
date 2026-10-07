@@ -97,14 +97,14 @@ Commands to run before every new test run.
 
 **Customers** create their own account at `/Account/Register`, then log in at `/Account/Login`. Customer accounts are optional: a Guest can browse and fill a Cart without one.
 
-**Staff** have no registration flow. Two dev-only Staff accounts are seeded by the migrations (`SeedData` and the `SeedDevCashier` migration), so they exist after `dotnet ef database update`:
+**Staff** have no registration flow. Two dev-only Staff accounts are created at startup, and only when the app runs in the Development environment (`DevStaffSeeder`; run `dotnet ef database update` first, then start the app). They are never part of a migration, so they cannot reach a production database:
 
 | Role | Email | Password |
 | --- | --- | --- |
 | Manager | `manager@craftstore.test` | `Manager123!` |
 | Cashier | `cashier@craftstore.test` | `Cashier123!` |
 
-These credentials are public in this repo and are for local development only. Never run these migrations against a production database without removing the seeded Staff first. Visiting `/admin` while logged out redirects to `/admin/login`. The Staff Portal currently shows role-based placeholder screens (the POS and Inventory Reporting screens are not built yet), so the Cashier and Manager see different menus.
+These credentials are public in this repo and are for local development only. Earlier migrations (`AddAuthAndChatEntities`, `SeedDevCashier`) did insert them; the `RemoveDevStaffSeed` migration deletes those rows, so run `dotnet ef database update` through to it before going to production, and create real Staff accounts directly. Visiting `/admin` while logged out redirects to `/admin/login`. The Staff Portal currently shows role-based placeholder screens (the POS and Inventory Reporting screens are not built yet), so the Cashier and Manager see different menus.
 
 ## Automated tests
 

@@ -337,22 +337,6 @@ namespace CraftStore.Web.Data.Migrations
                         .IsUnique();
 
                     b.ToTable("Staff");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Email = "manager@craftstore.test",
-                            PasswordHash = "$2a$11$oyhC50Ge5x8J1IcB9gbIKeBxSVP/my/8rr1.EDASPoacpBEY0DK8y",
-                            Role = 1
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Email = "cashier@craftstore.test",
-                            PasswordHash = "$2a$11$5dioioBf8yupp6Z0tuWhW.GBIF3NgCQFpqOpPGxjrIODiqXMKHifi",
-                            Role = 0
-                        });
                 });
 
             modelBuilder.Entity("CraftStore.Web.Models.Cart", b =>

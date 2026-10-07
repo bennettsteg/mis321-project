@@ -28,9 +28,12 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 
     public string DatabaseName => _databaseName;
 
+    /// <summary>The hosting environment the app boots in; Development unless a derived factory says otherwise.</summary>
+    protected virtual string EnvironmentName => "Development";
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
-        builder.UseEnvironment("Development");
+        builder.UseEnvironment(EnvironmentName);
 
         // Program.cs requires this at startup; the value only needs to be well-formed.
         builder.UseSetting("ConnectionStrings:CraftStoreDb", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
@@ -73,7 +76,7 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     {
         var host = base.CreateHost(builder);
 
-        // Creates the schema and applies the model's HasData seed (categories, products, policies).
+        // Creates the schema and applies the model's HasData seed (categories, products, policies); dev Staff are seeded by the host itself.
         using var scope = host.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>().Database.EnsureCreated();
 
