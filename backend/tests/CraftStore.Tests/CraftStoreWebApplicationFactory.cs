@@ -1,0 +1,87 @@
+using CraftStore.Web.Data;
+using CraftStore.Web.Models;
+using CraftStore.Web.Services.Auth;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Hosting;
+
+namespace CraftStore.Tests;
+
+/// <summary>
+/// Boots the real CraftStore.Web host in-process for HTTP-level tests. MySQL is swapped for the
+/// EF Core InMemory provider (one isolated database per factory instance), required configuration
+/// is supplied so startup succeeds, and users can be seeded through the Seed* helpers.
+/// </summary>
+public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
+{
+    private static readonly IPasswordHasher Hasher = new BCryptPasswordHasher();
+    private readonly string _databaseName = $"CraftStoreTests-{Guid.NewGuid():N}";
+
+    protected override void ConfigureWebHost(IWebHostBuilder builder)
+    {
+        builder.UseEnvironment("Development");
+
+        // Program.cs requires these at startup; the values only need to be well-formed.
+        builder.UseSetting("ConnectionStrings:CraftStoreDb", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
+        builder.UseSetting("Jwt:Secret", "integration-test-signing-key-at-least-32-bytes-long");
+
+        builder.ConfigureServices(services =>
+        {
+            // Drop the MySQL registration (EF Core 9 keeps it in several descriptors).
+            var efDescriptors = services
+                .Where(d => d.ServiceType == typeof(DbContextOptions<CraftStoreDbContext>)
+                    || d.ServiceType == typeof(DbContextOptions)
+                    || IsOptionsConfigurationFor<CraftStoreDbContext>(d.ServiceType))
+                .ToList();
+            foreach (var descriptor in efDescriptors)
+            {
+                services.Remove(descriptor);
+            }
+
+            services.AddDbContext<CraftStoreDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+        });
+    }
+
+    // EF Core 9 registers the provider via IDbContextOptionsConfiguration<TContext>, which is not
+    // publicly nameable, so match it by its generic shape.
+    private static bool IsOptionsConfigurationFor<TContext>(Type serviceType) =>
+        serviceType.IsGenericType
+        && serviceType.Name.StartsWith("IDbContextOptionsConfiguration", StringComparison.Ordinal)
+        && serviceType.GenericTypeArguments.Contains(typeof(TContext));
+
+    protected override IHost CreateHost(IHostBuilder builder)
+    {
+        var host = base.CreateHost(builder);
+
+        // Creates the schema and applies the model's HasData seed (categories, products, policies).
+        using var scope = host.Services.CreateScope();
+        scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>().Database.EnsureCreated();
+
+        return host;
+    }
+
+    /// <summary>Runs arbitrary arrange logic against the test database.</summary>
+    public async Task SeedAsync(Func<CraftStoreDbContext, Task> seed)
+    {
+        using var scope = Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>();
+        await seed(db);
+        await db.SaveChangesAsync();
+    }
+
+    public Task SeedCustomerAsync(string email, string password) =>
+        SeedAsync(db =>
+        {
+            db.Customers.Add(new Customer { Email = email, PasswordHash = Hasher.Hash(password) });
+            return Task.CompletedTask;
+        });
+
+    public Task SeedStaffAsync(string email, string password, StaffRole role) =>
+        SeedAsync(db =>
+        {
+            db.Staff.Add(new Staff { Email = email, PasswordHash = Hasher.Hash(password), Role = role });
+            return Task.CompletedTask;
+        });
+}
