@@ -1,0 +1,62 @@
+@page
+@using System.Globalization
+@model CartModel
+@{
+    ViewData["Title"] = "Your cart";
+    var us = CultureInfo.GetCultureInfo("en-US");
+}
+
+<section class="catalog-header">
+  <h1>Your cart</h1>
+  <p>Prices and availability are always shown as they are right now.</p>
+</section>
+
+<main class="cart">
+  @if (Model.Cart.Lines.Count == 0)
+  {
+    <p class="cart__empty">Your cart is empty. <a asp-page="/Catalog">Browse the shop</a> to add something.</p>
+  }
+  else
+  {
+    <ul class="cart__lines">
+      @foreach (var line in Model.Cart.Lines)
+      {
+        <li class="cart-line@(line.OutOfStock ? " cart-line--out-of-stock" : "")" data-product-id="@line.ProductId" data-quantity="@line.Quantity">
+          <div class="cart-line__details">
+            <span class="cart-line__name">@line.Name</span>
+            <span class="cart-line__meta">@line.Aisle</span>
+            <span class="cart-line__price">@line.UnitPrice.ToString("C2", us) each</span>
+            @if (line.OutOfStock)
+            {
+              <span class="cart-line__note">Out of stock. Remove it to continue.</span>
+            }
+            else if (line.LimitedByStock)
+            {
+              <span class="cart-line__note">Only @line.Stock in stock, so the quantity was reduced.</span>
+            }
+          </div>
+
+          @if (!line.OutOfStock)
+          {
+            <form class="cart-line__quantity" method="post" asp-page-handler="Update">
+              <input type="hidden" name="productId" value="@line.ProductId" />
+              <label for="quantity-@line.ProductId">Quantity</label>
+              <input id="quantity-@line.ProductId" name="quantity" type="number" min="0" max="@line.Stock" step="1" value="@line.Quantity" />
+              <button class="cart__button-secondary" type="submit">Update</button>
+            </form>
+          }
+
+          <span class="cart-line__total">@line.LineTotal.ToString("C2", us)</span>
+
+          <form class="cart-line__remove" method="post" asp-page-handler="Remove">
+            <input type="hidden" name="productId" value="@line.ProductId" />
+            <button class="cart__button-secondary" type="submit">Remove</button>
+          </form>
+        </li>
+      }
+    </ul>
+
+    <p class="cart__subtotal">Subtotal <strong>@Model.Cart.Subtotal.ToString("C2", us)</strong></p>
+    <p class="cart__note">Checkout is a demo: no real payment is processed.</p>
+  }
+</main>

@@ -1,3 +1,7 @@
+@inject CraftStore.Web.Services.Carts.ICartService CartService
+@{
+    var cartItemCount = (await CartService.GetCartAsync(CraftStore.Web.Services.Carts.CartCookie.OwnerOf(Context))).ItemCount;
+}
 <!doctype html>
 <html lang="en">
 <head>
@@ -7,6 +11,7 @@
   <link rel="stylesheet" href="~/css/tokens.css" />
   <link rel="stylesheet" href="~/css/styles.css" />
   <link rel="stylesheet" href="~/css/chat-widget.css" />
+  <link rel="stylesheet" href="~/css/cart.css" />
   @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
@@ -16,6 +21,7 @@
       <a asp-page="/Catalog">Shop</a>
     </nav>
     <nav class="global-nav__auth" aria-label="Account">
+      <a class="global-nav__cart" asp-page="/Cart">Cart (@cartItemCount)</a>
       @if (User.Identity?.IsAuthenticated == true)
       {
         <span class="global-nav__auth-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
@@ -30,6 +36,11 @@
       }
     </nav>
   </header>
+
+  @if (ViewContext.TempData[CraftStore.Web.Pages.CartModel.NoticeKey] is string cartNotice)
+  {
+    <p class="cart-notice" role="status">@cartNotice</p>
+  }
 
   @RenderBody()
 

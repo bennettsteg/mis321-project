@@ -2,6 +2,7 @@ using CraftStore.Web.Controllers.Admin;
 using CraftStore.Web.Data;
 using CraftStore.Web.Services;
 using CraftStore.Web.Services.Auth;
+using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
 using Microsoft.EntityFrameworkCore;
 
@@ -18,6 +19,9 @@ builder.Services.AddDbContext<CraftStoreDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICartService, CartService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();

@@ -58,6 +58,15 @@
         {
           <span class="product-card__stock-badge">Out of stock</span>
         }
+        else
+        {
+          @* A plain POST form (no JS); returnUrl keeps the shopper on the same filtered view. *@
+          <form class="product-card__add" method="post" asp-page="/Cart" asp-page-handler="Add">
+            <input type="hidden" name="productId" value="@product.Id" />
+            <input type="hidden" name="returnUrl" value="@(Request.Path + Request.QueryString)" />
+            <button class="product-card__add-button" type="submit">Add to cart</button>
+          </form>
+        }
       </article>
     }
   </section>
