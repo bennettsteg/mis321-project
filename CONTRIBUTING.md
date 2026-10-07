@@ -67,7 +67,7 @@ Edit any files with `<<<<<<<` markers to keep the correct code, then `git add .`
 
 DESIGN.md - A markdown file that contains design elements to use for this project
 
-CONTEXT.md - Is a glossary claude keeps of project definitions (Important when using grill-with-docs etc.)
+GLOSSARY.md - Is a glossary claude keeps of project definitions (Important when using grill-with-docs etc.)
 
 CLAUDE.md - Contains what is being built, tech stack, design etc.
 
@@ -86,7 +86,7 @@ User claude workflow using skills
 
 When working with claude, skills should be run in the following order for best results
 
-1. grill-with-docs: This will be used to gather needed clarification and documenting vocabulary, it will also store information in a glossary CONTEXT.md for future reference.
+1. grill-with-docs: This will be used to gather needed clarification and documenting vocabulary, it will also store information in a glossary (GLOSSARY.md) for future reference.
     sub-skills: grilling, domain-modeling
 2. to-spec: currently configured to create GitHub issues for the context of the conversation you just had with AI. This makes it so conversation decisions are not lost across sessions. Rather you have a trackable trace of what you and the AI decided on and can get these done. 
 3. implement: This will be used to implement the changes that have just been agreed upon with you and claude via grill-with-docs. This creates test cases first, runs them and then once it finds a working version implements that. Will also automatically run code-review after it is done with implementation. 
