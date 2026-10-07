@@ -116,7 +116,7 @@
 
 .cart-line__quantity label {
   font-size: var(--type-caption-size);
-  font-weight: 600;
+  font-weight: var(--type-caption-strong-weight);
   color: var(--color-ink-muted-80);
 }
 

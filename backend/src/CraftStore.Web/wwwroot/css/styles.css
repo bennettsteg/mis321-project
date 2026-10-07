@@ -291,15 +291,6 @@ body {
   .catalog {
     grid-template-columns: 1fr;
   }
-
-  .hero {
-    padding: var(--spacing-xxl) var(--spacing-lg);
-  }
-
-  .hero h1 {
-    font-size: var(--type-display-lg-size);
-    line-height: var(--type-display-lg-line);
-  }
 }
 
 
@@ -328,6 +319,17 @@ body {
   line-height: var(--type-tagline-line);
   letter-spacing: var(--type-tagline-tracking);
   color: var(--color-ink-muted-80);
+}
+
+@media (max-width: 833px) {
+  .hero {
+    padding: var(--spacing-xxl) var(--spacing-lg);
+  }
+
+  .hero h1 {
+    font-size: var(--type-display-lg-size);
+    line-height: var(--type-display-lg-line);
+  }
 }
 
 .button-store-hero {
