@@ -1,6 +1,6 @@
-using CraftStore.Api.Data;
-using CraftStore.Api.Models;
-using CraftStore.Api.Services.Chat;
+using CraftStore.Web.Data;
+using CraftStore.Web.Models;
+using CraftStore.Web.Services.Chat;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Tests;

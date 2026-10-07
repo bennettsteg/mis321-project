@@ -1,7 +1,7 @@
-using CraftStore.Api.Contracts;
-using CraftStore.Api.Data;
-using CraftStore.Api.Models;
-using CraftStore.Api.Services;
+using CraftStore.Web.Contracts;
+using CraftStore.Web.Data;
+using CraftStore.Web.Models;
+using CraftStore.Web.Services;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Tests;

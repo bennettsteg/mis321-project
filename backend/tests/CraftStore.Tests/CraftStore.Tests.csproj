@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\..\src\CraftStore.Api\CraftStore.Api.csproj" />
+    <ProjectReference Include="..\..\src\CraftStore.Web\CraftStore.Web.csproj" />
   </ItemGroup>
 
 </Project>

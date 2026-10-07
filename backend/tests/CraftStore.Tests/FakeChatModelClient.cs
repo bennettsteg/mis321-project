@@ -1,4 +1,4 @@
-using CraftStore.Api.Services.Chat;
+using CraftStore.Web.Services.Chat;
 
 namespace CraftStore.Tests;
 

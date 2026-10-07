@@ -26,7 +26,7 @@ Only needs to be done once per machine. Secrets are stored outside the repo and 
 
 3. Set DB connection and JWT signing secret
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd backend/src/CraftStore.Web (Assumes you start at the root of the repo)
 
         dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3307;database=craftstore;user=root;password=devpassword" && dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)"
 
@@ -36,7 +36,7 @@ Only needs to be done once per machine. Secrets are stored outside the repo and 
 
     **The MySQL container from step 2 must be created and running first**, and the connection string from step 3 must be set. Migrations are not applied automatically by `dotnet run`, so without this the API fails with `Table 'craftstore.Products' doesn't exist`. If you just created the container, wait about 20 seconds for MySQL to finish starting.
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd backend/src/CraftStore.Web (Assumes you start at the root of the repo)
 
         dotnet ef database update
 
@@ -63,7 +63,7 @@ Commands to run before every new test run.
 
 2. Apply existing migrations (needed after pulling new migrations, harmless otherwise)
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd backend/src/CraftStore.Web (Assumes you start at the root of the repo)
 
         dotnet ef database update
 
