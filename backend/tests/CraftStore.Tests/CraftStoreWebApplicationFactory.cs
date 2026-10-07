@@ -17,7 +17,16 @@ namespace CraftStore.Tests;
 public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 {
     private static readonly IPasswordHasher Hasher = new BCryptPasswordHasher();
-    private readonly string _databaseName = $"CraftStoreTests-{Guid.NewGuid():N}";
+    private readonly string _databaseName;
+
+    public CraftStoreWebApplicationFactory() : this($"CraftStoreTests-{Guid.NewGuid():N}")
+    {
+    }
+
+    /// <summary>Lets a second host attach to the same in-memory database, as a restarted server would.</summary>
+    protected CraftStoreWebApplicationFactory(string databaseName) => _databaseName = databaseName;
+
+    public string DatabaseName => _databaseName;
 
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

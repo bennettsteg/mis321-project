@@ -1,11 +1,12 @@
 using System.ComponentModel.DataAnnotations;
 using CraftStore.Web.Services.Auth;
+using CraftStore.Web.Services.Carts;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CraftStore.Web.Pages.Account;
 
-public class RegisterModel(IAuthService authService) : PageModel
+public class RegisterModel(IAuthService authService, ICartService cartService) : PageModel
 {
     [BindProperty] public InputModel Input { get; set; } = new();
 
@@ -28,6 +29,7 @@ public class RegisterModel(IAuthService authService) : PageModel
         }
 
         await CustomerAuth.SignInAsync(HttpContext, result.Customer!);
+        await CartCookie.MergeGuestCartIntoCustomerAsync(HttpContext, cartService, result.Customer!.Id);
         return LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : "/");
     }
 

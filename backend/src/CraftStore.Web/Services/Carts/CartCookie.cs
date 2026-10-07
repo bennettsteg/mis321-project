@@ -44,6 +44,20 @@ public static partial class CartCookie
         return CartOwner.Guest(token);
     }
 
+    /// <summary>
+    /// Call right after a Customer signs in: folds the Guest Cart named by the cookie into the Customer's Cart
+    /// and retires the cookie, so the Cart follows the account from here on.
+    /// </summary>
+    public static async Task MergeGuestCartIntoCustomerAsync(HttpContext httpContext, ICartService cartService, int customerId)
+    {
+        var token = ReadToken(httpContext.Request);
+        if (token is not null)
+            await cartService.MergeGuestCartAsync(token, customerId);
+
+        if (httpContext.Request.Cookies.ContainsKey(Name))
+            Clear(httpContext);
+    }
+
     public static void Clear(HttpContext httpContext) =>
         httpContext.Response.Cookies.Delete(Name, Options());
 

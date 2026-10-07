@@ -8,78 +8,10 @@ namespace CraftStore.Tests;
 /// Cart behavior through the real Razor pages: plain POST forms (antiforgery, post/redirect/get) and the
 /// HttpOnly token cookie that identifies a Guest. Each test arranges its own products so tests never share stock.
 /// </summary>
-public class CartTests : IClassFixture<CraftStoreWebApplicationFactory>
+public class CartTests : CartTestBase
 {
-    private const string CartCookieName = "CraftStore.Cart";
-    private static int _nextProductId = 1000;
-
-    private readonly CraftStoreWebApplicationFactory _factory;
-
-    public CartTests(CraftStoreWebApplicationFactory factory) => _factory = factory;
-
-    private async Task<int> SeedProductAsync(string name, decimal price, int stock)
+    public CartTests(CraftStoreWebApplicationFactory factory) : base(factory)
     {
-        var id = Interlocked.Increment(ref _nextProductId);
-        await _factory.SeedAsync(db =>
-        {
-            db.Products.Add(new Product { Id = id, Name = name, Price = price, CategoryId = 1, Aisle = "Aisle 5", StockQuantity = stock });
-            return Task.CompletedTask;
-        });
-        return id;
-    }
-
-    private Task ChangeProductAsync(int id, Action<Product> change) =>
-        _factory.SeedAsync(async db => change((await db.Products.FindAsync(id))!));
-
-    private static Task<HttpResponseMessage> AddAsync(HttpClient client, int productId, string? returnUrl = null)
-    {
-        var fields = new Dictionary<string, string> { ["productId"] = productId.ToString() };
-        if (returnUrl is not null) fields["returnUrl"] = returnUrl;
-        return client.SubmitFormAsync("/Catalog", fields, "/Cart?handler=Add");
-    }
-
-    private static Task<HttpResponseMessage> SetQuantityAsync(HttpClient client, int productId, int quantity) =>
-        client.SubmitFormAsync("/Cart", new Dictionary<string, string>
-        {
-            ["productId"] = productId.ToString(),
-            ["quantity"] = quantity.ToString()
-        }, "/Cart?handler=Update");
-
-    private static Task<HttpResponseMessage> RemoveAsync(HttpClient client, int productId) =>
-        client.SubmitFormAsync("/Cart", new Dictionary<string, string> { ["productId"] = productId.ToString() }, "/Cart?handler=Remove");
-
-    private static async Task<string> CartPageAsync(HttpClient client)
-    {
-        var response = await client.GetAsync("/Cart");
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
-    }
-
-    /// <summary>Quantities per product id as rendered on the Cart page.</summary>
-    private static Dictionary<int, int> Quantities(string cartHtml) =>
-        Regex.Matches(cartHtml, @"data-product-id=""(\d+)""\s+data-quantity=""(\d+)""")
-            .ToDictionary(m => int.Parse(m.Groups[1].Value), m => int.Parse(m.Groups[2].Value));
-
-    private static string CartToken(HttpResponseMessage response)
-    {
-        var header = response.SetCookieHeaders().Single(c => c.StartsWith(CartCookieName + "="));
-        return header[(CartCookieName.Length + 1)..].Split(';')[0];
-    }
-
-    /// <summary>A bare client that sends exactly the given cart cookie: a browser restarted with the cookie still in its jar.</summary>
-    private async Task<string> CartPageWithTokenAsync(string token)
-    {
-        var client = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions
-        {
-            BaseAddress = new Uri("https://localhost"),
-            AllowAutoRedirect = false,
-            HandleCookies = false
-        });
-        var request = new HttpRequestMessage(HttpMethod.Get, "/Cart");
-        request.Headers.Add("Cookie", $"{CartCookieName}={token}");
-        var response = await client.SendAsync(request);
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        return WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
     }
 
     [Fact]
