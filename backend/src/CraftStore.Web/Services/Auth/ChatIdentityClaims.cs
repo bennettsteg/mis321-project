@@ -1,6 +1,6 @@
 namespace CraftStore.Web.Services.Auth;
 
-/// <summary>Custom JWT claim types used to resolve a caller's chat identity tier server-side.</summary>
+/// <summary>Custom claim types (set on the Customer cookie principal and staff JWT) used to resolve a caller's chat identity tier server-side.</summary>
 public static class ChatIdentityClaims
 {
     public const string Tier = "craftstore:tier";

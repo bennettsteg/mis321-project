@@ -2,6 +2,8 @@ using CraftStore.Web.Contracts.Chat;
 using CraftStore.Web.Models;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Chat;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CraftStore.Web.Controllers;
@@ -16,7 +18,7 @@ public class ChatController(IChatOrchestrationService orchestration) : Controlle
         if (string.IsNullOrWhiteSpace(request.Message))
             return BadRequest(new { message = "Message is required." });
 
-        var tier = ResolveTier();
+        var tier = await ResolveTierAsync();
         var history = (request.History ?? [])
             .Select(turn => turn.Role.Equals("assistant", StringComparison.OrdinalIgnoreCase)
                 ? ChatMessage.Assistant(turn.Content)
@@ -27,21 +29,22 @@ public class ChatController(IChatOrchestrationService orchestration) : Controlle
         return Ok(new ChatResponseDto(reply));
     }
 
-    private IdentityTier ResolveTier()
+    /// <summary>
+    /// Resolves the caller's tier from verified credentials only: the Customer cookie, or (until the Staff cookie
+    /// scheme replaces it) the staff JWT bearer token. Nothing in the request body or headers can raise the tier.
+    /// </summary>
+    private async Task<IdentityTier> ResolveTierAsync()
     {
-        if (User.Identity?.IsAuthenticated != true)
-            return IdentityTier.Guest;
+        var customer = await HttpContext.AuthenticateAsync(CustomerAuth.Scheme);
+        if (customer.Succeeded && customer.Principal.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierCustomer)
+            return IdentityTier.Customer;
 
-        var tierClaim = User.FindFirst(ChatIdentityClaims.Tier)?.Value;
-
-        if (tierClaim == ChatIdentityClaims.TierStaff)
+        var staff = await HttpContext.AuthenticateAsync(JwtBearerDefaults.AuthenticationScheme);
+        if (staff.Succeeded && staff.Principal.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierStaff)
         {
-            var roleClaim = User.FindFirst(ChatIdentityClaims.Role)?.Value;
+            var roleClaim = staff.Principal.FindFirst(ChatIdentityClaims.Role)?.Value;
             return roleClaim == nameof(StaffRole.Manager) ? IdentityTier.Manager : IdentityTier.Customer;
         }
-
-        if (tierClaim == ChatIdentityClaims.TierCustomer)
-            return IdentityTier.Customer;
 
         return IdentityTier.Guest;
     }
