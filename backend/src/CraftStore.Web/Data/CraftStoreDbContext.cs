@@ -10,6 +10,8 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
     public DbSet<Customer> Customers => Set<Customer>();
     public DbSet<Staff> Staff => Set<Staff>();
     public DbSet<PolicyDocument> PolicyDocuments => Set<PolicyDocument>();
+    public DbSet<Cart> Carts => Set<Cart>();
+    public DbSet<CartItem> CartItems => Set<CartItem>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -33,6 +35,35 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
         modelBuilder.Entity<PolicyDocument>()
             .HasIndex(p => p.Key)
             .IsUnique();
+
+        // One Cart per Customer, one per Guest token (a NULL on either side is not a duplicate).
+        modelBuilder.Entity<Cart>(cart =>
+        {
+            cart.HasIndex(c => c.CustomerId).IsUnique();
+            cart.HasIndex(c => c.GuestToken).IsUnique();
+            cart.HasIndex(c => c.LastActivityUtc);
+            cart.Property(c => c.GuestToken).HasMaxLength(64);
+
+            cart.HasOne(c => c.Customer)
+                .WithMany()
+                .HasForeignKey(c => c.CustomerId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            cart.HasMany(c => c.Items)
+                .WithOne(i => i.Cart)
+                .HasForeignKey(i => i.CartId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<CartItem>(item =>
+        {
+            item.HasIndex(i => new { i.CartId, i.ProductId }).IsUnique();
+
+            item.HasOne(i => i.Product)
+                .WithMany()
+                .HasForeignKey(i => i.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
 
         SeedData.Apply(modelBuilder);
     }
