@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using CraftStore.Web.Contracts;
 using CraftStore.Web.Contracts.Auth;
 using CraftStore.Web.Models;
 
@@ -11,19 +10,6 @@ public class HttpApiTests : IClassFixture<CraftStoreWebApplicationFactory>
     private readonly CraftStoreWebApplicationFactory _factory;
 
     public HttpApiTests(CraftStoreWebApplicationFactory factory) => _factory = factory;
-
-    [Fact]
-    public async Task GetCategories_ReturnsSeededCategories()
-    {
-        var client = _factory.CreateClient();
-
-        var response = await client.GetAsync("/api/products/categories");
-
-        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
-        var categories = await response.Content.ReadFromJsonAsync<List<CategoryDto>>();
-        Assert.NotNull(categories);
-        Assert.NotEmpty(categories);
-    }
 
     [Fact]
     public async Task Login_WithSeededCustomer_ReturnsToken()

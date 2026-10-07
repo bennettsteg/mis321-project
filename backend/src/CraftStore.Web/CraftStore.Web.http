@@ -1,15 +1,5 @@
 @CraftStore.Web_HostAddress = http://localhost:5215
 
-GET {{CraftStore.Web_HostAddress}}/api/products/categories
-Accept: application/json
-
-###
-
-GET {{CraftStore.Web_HostAddress}}/api/products?categoryId=1&inStockOnly=true
-Accept: application/json
-
-###
-
 POST {{CraftStore.Web_HostAddress}}/api/auth/register
 Content-Type: application/json
 

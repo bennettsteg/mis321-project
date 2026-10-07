@@ -43,7 +43,7 @@ form.addEventListener("submit", async (event) => {
 
     const { token, email: confirmedEmail } = await response.json();
     saveAuth(token, confirmedEmail);
-    window.location.href = "index.html";
+    window.location.href = "http://localhost:5215/";
   } catch (err) {
     showError(`Couldn't reach the server. Is the API running at ${API_BASE}?`);
     console.error(err);
