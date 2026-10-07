@@ -162,11 +162,6 @@ There are three kinds of user:
 - Customer: has a customer account
 - Staff: has a role of Cashier or Manager
 
-Login endpoints (all `POST`):
-- `/api/auth/register`: create a customer account
-- `/api/auth/login`: customer login
-- `/api/auth/staff/login`: staff login
+Customers register, log in and log out through the Razor pages `/Account/Register`, `/Account/Login` and `/Account/Logout`. A successful login sets the `CraftStore.Customer` cookie (HttpOnly, Secure, `SameSite=Lax`, 14 days sliding). Unauthenticated requests to `/api/*` get a 401/403 instead of a redirect.
 
-On a successful login the backend returns a JWT (token). It contains the user's ID, email and tier (Customer or Staff). Staff tokens also contain their role. The backend signs it with `Jwt:Secret`, so it can't be forged.
-
-The frontend sends this token with each request, so credentials aren't checked every time. This is why re-running the `Jwt:Secret` setup command logs everyone out.
+Staff still log in with `POST /api/auth/staff/login`, which returns a JWT containing the user's ID, email, tier and role. The backend signs it with `Jwt:Secret`, so it can't be forged. The client sends this token with each request. (This is temporary: staff move to a cookie scheme in a later step.)

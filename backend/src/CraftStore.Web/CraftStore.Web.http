@@ -1,22 +1,6 @@
 @CraftStore.Web_HostAddress = http://localhost:5215
 
-POST {{CraftStore.Web_HostAddress}}/api/auth/register
-Content-Type: application/json
-
-{
-  "email": "shopper@example.com",
-  "password": "correct-horse-battery-staple"
-}
-
-###
-
-POST {{CraftStore.Web_HostAddress}}/api/auth/login
-Content-Type: application/json
-
-{
-  "email": "shopper@example.com",
-  "password": "correct-horse-battery-staple"
-}
+# Customers register and log in through the Razor pages (/Account/Register, /Account/Login), which set a cookie.
 
 ###
 
