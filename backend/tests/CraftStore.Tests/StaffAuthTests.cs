@@ -29,6 +29,15 @@ public class StaffAuthTests : IClassFixture<CraftStoreWebApplicationFactory>
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
 
+    [Fact]
+    public async Task StaffLoginPage_CarriesTheChatWidget()
+    {
+        var html = await (await _factory.CreateBrowser().GetAsync("/admin/login")).Content.ReadAsStringAsync();
+
+        Assert.Contains("/css/chat-widget.css", html);
+        Assert.Contains("/js/chat-widget.js", html);
+    }
+
     [Theory]
     [InlineData(SeededManagerEmail, SeededManagerPassword)]
     [InlineData(SeededCashierEmail, SeededCashierPassword)]
