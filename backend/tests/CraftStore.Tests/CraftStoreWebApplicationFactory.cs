@@ -41,7 +41,17 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
             }
 
             services.AddDbContext<CraftStoreDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+
+            // Exposes the test-only controllers in this assembly (e.g. an authenticated /api endpoint).
+            services.AddControllers().AddApplicationPart(typeof(CraftStoreWebApplicationFactory).Assembly);
+
+            ConfigureTestServices(services);
         });
+    }
+
+    /// <summary>Hook for derived factories to swap services (e.g. a recording chat orchestrator).</summary>
+    protected virtual void ConfigureTestServices(IServiceCollection services)
+    {
     }
 
     // EF Core 9 registers the provider via IDbContextOptionsConfiguration<TContext>, which is not
