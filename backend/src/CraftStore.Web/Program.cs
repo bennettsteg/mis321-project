@@ -1,3 +1,4 @@
+using CraftStore.Web.Controllers.Admin;
 using CraftStore.Web.Data;
 using CraftStore.Web.Services;
 using CraftStore.Web.Services.Auth;
@@ -36,6 +37,9 @@ builder.Services.AddAuthentication(CustomerAuth.Scheme)
     .AddCookie(CustomerAuth.Scheme, CustomerAuth.ConfigureCookie)
     .AddCookie(StaffAuth.Scheme, StaffAuth.ConfigureCookie);
 builder.Services.AddAuthorization(StaffAuth.ConfigureAuthorization);
+
+// Unsafe Staff API calls carry the antiforgery token in this header (form posts still use the form field).
+builder.Services.AddAntiforgery(options => options.HeaderName = AdminApiController.AntiforgeryHeaderName);
 
 var app = builder.Build();
 
