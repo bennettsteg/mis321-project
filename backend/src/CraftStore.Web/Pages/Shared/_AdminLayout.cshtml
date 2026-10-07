@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>@(ViewData["Title"] is string title ? $"{title} - Craft Store Staff" : "Craft Store Staff")</title>
+  <link rel="stylesheet" href="~/css/tokens.css" />
+  <link rel="stylesheet" href="~/css/styles.css" />
+  <link rel="stylesheet" href="~/css/auth.css" />
+</head>
+<body>
+  <header class="global-nav">
+    <span class="global-nav__title">Craft Store Staff</span>
+  </header>
+
+  @RenderBody()
+</body>
+</html>

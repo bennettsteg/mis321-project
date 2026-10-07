@@ -1,38 +1,17 @@
 @CraftStore.Web_HostAddress = http://localhost:5215
 
 # Customers register and log in through the Razor pages (/Account/Register, /Account/Login), which set a cookie.
+# Staff sign in at /admin/login (seeded: manager@craftstore.test / Manager123!, cashier@craftstore.test / Cashier123!).
+# Both set HttpOnly cookies, so authenticated calls are easiest to try from a browser.
 
 ###
 
-# Seeded test Manager account - see Data/SeedData.cs.
-POST {{CraftStore.Web_HostAddress}}/api/auth/staff/login
-Content-Type: application/json
-
-{
-  "email": "manager@craftstore.test",
-  "password": "Manager123!"
-}
-
-###
-
-# Guest chat - no Authorization header, gets Guest-tier tool access only.
+# Guest chat - no cookie, gets Guest-tier tool access only.
 POST {{CraftStore.Web_HostAddress}}/api/chat
 Content-Type: application/json
 
 {
   "message": "Where can I find acrylic paint and how much is it?",
-  "history": []
-}
-
-###
-
-# Manager chat - paste a token from the staff/login response above to unlock getProductStock.
-POST {{CraftStore.Web_HostAddress}}/api/chat
-Content-Type: application/json
-Authorization: Bearer {{manager_token}}
-
-{
-  "message": "Exactly how many acrylic paint sets are in stock?",
   "history": []
 }
 

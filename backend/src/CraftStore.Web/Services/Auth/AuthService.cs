@@ -1,11 +1,10 @@
-using CraftStore.Web.Contracts.Auth;
 using CraftStore.Web.Data;
 using CraftStore.Web.Models;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Web.Services.Auth;
 
-public class AuthService(CraftStoreDbContext context, IPasswordHasher passwordHasher, IJwtTokenService jwtTokenService) : IAuthService
+public class AuthService(CraftStoreDbContext context, IPasswordHasher passwordHasher) : IAuthService
 {
     public async Task<CustomerAuthResult> RegisterCustomerAsync(string email, string password)
     {
@@ -38,15 +37,14 @@ public class AuthService(CraftStoreDbContext context, IPasswordHasher passwordHa
         return CustomerAuthResult.Ok(customer);
     }
 
-    public async Task<AuthResult> LoginStaffAsync(string email, string password)
+    public async Task<StaffAuthResult> LoginStaffAsync(string email, string password)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
         var staff = await context.Staff.FirstOrDefaultAsync(s => s.Email == normalizedEmail);
 
         if (staff is null || !passwordHasher.Verify(password, staff.PasswordHash))
-            return AuthResult.Fail("Invalid email or password.");
+            return StaffAuthResult.Fail("Invalid email or password.");
 
-        var token = jwtTokenService.CreateStaffToken(staff);
-        return AuthResult.Ok(new AuthResponseDto(token, staff.Email));
+        return StaffAuthResult.Ok(staff);
     }
 }

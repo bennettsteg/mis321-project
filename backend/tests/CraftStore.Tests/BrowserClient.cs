@@ -63,6 +63,18 @@ public static class BrowserClient
         return response;
     }
 
+    /// <summary>Logs a Staff member in through the real /admin/login form; the client keeps the resulting Staff cookie.</summary>
+    public static async Task<HttpResponseMessage> LoginStaffAsync(this HttpClient client, string email, string password)
+    {
+        var response = await client.SubmitFormAsync("/admin/login", new Dictionary<string, string>
+        {
+            ["Input.Email"] = email,
+            ["Input.Password"] = password
+        });
+        Assert.Equal(HttpStatusCode.Redirect, response.StatusCode);
+        return response;
+    }
+
     public static IEnumerable<string> SetCookieHeaders(this HttpResponseMessage response) =>
         response.Headers.TryGetValues("Set-Cookie", out var values) ? values : [];
 }

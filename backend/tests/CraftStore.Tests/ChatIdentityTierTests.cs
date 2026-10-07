@@ -1,8 +1,6 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
-using CraftStore.Web.Contracts.Auth;
-using CraftStore.Web.Models;
 using CraftStore.Web.Services.Chat;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
@@ -82,15 +80,50 @@ public class ChatIdentityTierTests : IClassFixture<ChatRecordingWebApplicationFa
     }
 
     [Fact]
-    public async Task StaffManagerBearerToken_StillResolvesAsManagerUntilTheStaffCookieReplacesIt()
+    public async Task SignedInManager_IsResolvedFromTheStaffCookieAsManager()
     {
-        await _factory.SeedStaffAsync("chat-manager@example.com", "pw-for-chat-manager", StaffRole.Manager);
         var client = _factory.CreateBrowser();
-        var login = await client.PostAsJsonAsync("/api/auth/staff/login", new LoginRequest("chat-manager@example.com", "pw-for-chat-manager"));
-        var token = (await login.Content.ReadFromJsonAsync<AuthResponseDto>())!.Token;
+        await client.LoginStaffAsync(StaffAuthTests.SeededManagerEmail, StaffAuthTests.SeededManagerPassword);
 
-        var tier = await AskAsync(client, tweak: r => r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", token));
+        Assert.Equal(IdentityTier.Manager, await AskAsync(client));
+    }
 
-        Assert.Equal(IdentityTier.Manager, tier);
+    [Fact]
+    public async Task SignedInCashier_IsResolvedFromTheStaffCookieWithoutManagerAccess()
+    {
+        var client = _factory.CreateBrowser();
+        await client.LoginStaffAsync(StaffAuthTests.SeededCashierEmail, StaffAuthTests.SeededCashierPassword);
+
+        Assert.Equal(IdentityTier.Customer, await AskAsync(client));
+    }
+
+    [Fact]
+    public async Task ManagerWhoAlsoHoldsACustomerCookie_IsStillAManager()
+    {
+        await _factory.SeedCustomerAsync("manager-who-shops@example.com", "pw-for-manager-who-shops");
+        var client = _factory.CreateBrowser();
+        await client.LoginCustomerAsync("manager-who-shops@example.com", "pw-for-manager-who-shops");
+        await client.LoginStaffAsync(StaffAuthTests.SeededManagerEmail, StaffAuthTests.SeededManagerPassword);
+
+        Assert.Equal(IdentityTier.Manager, await AskAsync(client));
+    }
+
+    [Fact]
+    public async Task SignedOutManager_FallsBackToGuest()
+    {
+        var client = _factory.CreateBrowser();
+        await client.LoginStaffAsync(StaffAuthTests.SeededManagerEmail, StaffAuthTests.SeededManagerPassword);
+        await client.SubmitFormAsync("/admin/login", new Dictionary<string, string>(), postUrl: "/admin/logout");
+
+        Assert.Equal(IdentityTier.Guest, await AskAsync(client));
+    }
+
+    [Fact]
+    public async Task BearerTokenInTheAuthorizationHeader_IsIgnored()
+    {
+        var tier = await AskAsync(_factory.CreateBrowser(),
+            tweak: r => r.Headers.Authorization = new AuthenticationHeaderValue("Bearer", "any-token-at-all"));
+
+        Assert.Equal(IdentityTier.Guest, tier);
     }
 }

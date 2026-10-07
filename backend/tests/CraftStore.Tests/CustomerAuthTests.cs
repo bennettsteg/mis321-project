@@ -1,6 +1,5 @@
 using System.Net;
 using System.Net.Http.Json;
-using CraftStore.Web.Contracts.Auth;
 
 namespace CraftStore.Tests;
 
@@ -227,7 +226,7 @@ public class CustomerAuthTests : IClassFixture<CraftStoreWebApplicationFactory>
         var client = _factory.CreateBrowser();
 
         var register = await client.PostAsJsonAsync("/api/auth/register", new { email = "x@example.com", password = "pw-123456" });
-        var login = await client.PostAsJsonAsync("/api/auth/login", new LoginRequest("x@example.com", "pw-123456"));
+        var login = await client.PostAsJsonAsync("/api/auth/login", new { email = "x@example.com", password = "pw-123456" });
 
         Assert.Equal(HttpStatusCode.NotFound, register.StatusCode);
         Assert.Equal(HttpStatusCode.NotFound, login.StatusCode);

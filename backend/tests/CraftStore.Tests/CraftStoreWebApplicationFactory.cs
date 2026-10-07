@@ -23,9 +23,8 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     {
         builder.UseEnvironment("Development");
 
-        // Program.cs requires these at startup; the values only need to be well-formed.
+        // Program.cs requires this at startup; the value only needs to be well-formed.
         builder.UseSetting("ConnectionStrings:CraftStoreDb", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
-        builder.UseSetting("Jwt:Secret", "integration-test-signing-key-at-least-32-bytes-long");
 
         builder.ConfigureServices(services =>
         {

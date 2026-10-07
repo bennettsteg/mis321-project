@@ -46,7 +46,7 @@ public static class CustomerAuth
 
     public static Task SignOutAsync(HttpContext httpContext) => httpContext.SignOutAsync(Scheme);
 
-    private static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
+    internal static Task RedirectOrStatus(RedirectContext<CookieAuthenticationOptions> context, int statusCode)
     {
         if (context.Request.Path.StartsWithSegments("/api"))
             context.Response.StatusCode = statusCode;

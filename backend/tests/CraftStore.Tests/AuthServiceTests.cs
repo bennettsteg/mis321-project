@@ -16,7 +16,7 @@ public class AuthServiceTests
     }
 
     private static AuthService CreateService(CraftStoreDbContext context) =>
-        new(context, new BCryptPasswordHasher(), new FakeJwtTokenService());
+        new(context, new BCryptPasswordHasher());
 
     [Fact]
     public async Task RegisterCustomer_StoresHashedPasswordNotPlaintext()
@@ -77,11 +77,12 @@ public class AuthServiceTests
         var hasher = new BCryptPasswordHasher();
         context.Staff.Add(new Staff { Email = "manager@craftstore.test", PasswordHash = hasher.Hash("Manager123!"), Role = StaffRole.Manager });
         await context.SaveChangesAsync();
-        var service = new AuthService(context, hasher, new FakeJwtTokenService());
+        var service = new AuthService(context, hasher);
 
         var result = await service.LoginStaffAsync("manager@craftstore.test", "Manager123!");
 
         Assert.True(result.Success);
+        Assert.Equal(StaffRole.Manager, result.Staff?.Role);
     }
 
     [Fact]
@@ -91,15 +92,10 @@ public class AuthServiceTests
         var hasher = new BCryptPasswordHasher();
         context.Staff.Add(new Staff { Email = "manager@craftstore.test", PasswordHash = hasher.Hash("Manager123!"), Role = StaffRole.Manager });
         await context.SaveChangesAsync();
-        var service = new AuthService(context, hasher, new FakeJwtTokenService());
+        var service = new AuthService(context, hasher);
 
         var result = await service.LoginStaffAsync("manager@craftstore.test", "wrong-password");
 
         Assert.False(result.Success);
-    }
-
-    private class FakeJwtTokenService : IJwtTokenService
-    {
-        public string CreateStaffToken(Staff staff) => $"fake-staff-token:{staff.Email}";
     }
 }

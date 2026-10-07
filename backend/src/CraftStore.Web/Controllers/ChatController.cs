@@ -3,7 +3,6 @@ using CraftStore.Web.Models;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Chat;
 using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 
 namespace CraftStore.Web.Controllers;
@@ -30,22 +29,20 @@ public class ChatController(IChatOrchestrationService orchestration) : Controlle
     }
 
     /// <summary>
-    /// Resolves the caller's tier from verified credentials only: the Customer cookie, or (until the Staff cookie
-    /// scheme replaces it) the staff JWT bearer token. Nothing in the request body or headers can raise the tier.
+    /// Resolves the caller's tier from verified credentials only: the Staff cookie (Manager role = Manager tier) or the
+    /// Customer cookie. Nothing in the request body or headers can raise the tier.
     /// </summary>
     private async Task<IdentityTier> ResolveTierAsync()
     {
+        var staff = await HttpContext.AuthenticateAsync(StaffAuth.Scheme);
+        var staffSignedIn = staff.Succeeded && staff.Principal?.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierStaff;
+        if (staffSignedIn && staff.Principal!.IsInRole(nameof(StaffRole.Manager)))
+            return IdentityTier.Manager;
+
         var customer = await HttpContext.AuthenticateAsync(CustomerAuth.Scheme);
-        if (customer.Succeeded && customer.Principal.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierCustomer)
-            return IdentityTier.Customer;
+        var customerSignedIn = customer.Succeeded && customer.Principal?.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierCustomer;
 
-        var staff = await HttpContext.AuthenticateAsync(JwtBearerDefaults.AuthenticationScheme);
-        if (staff.Succeeded && staff.Principal.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierStaff)
-        {
-            var roleClaim = staff.Principal.FindFirst(ChatIdentityClaims.Role)?.Value;
-            return roleClaim == nameof(StaffRole.Manager) ? IdentityTier.Manager : IdentityTier.Customer;
-        }
-
-        return IdentityTier.Guest;
+        // A Cashier has no Manager-only data access through chat; they are treated like a Customer.
+        return staffSignedIn || customerSignedIn ? IdentityTier.Customer : IdentityTier.Guest;
     }
 }
