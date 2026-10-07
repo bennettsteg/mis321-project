@@ -15,7 +15,7 @@ public class SingleOriginTests : IClassFixture<CraftStoreWebApplicationFactory>
     [Fact]
     public async Task Host_BootsWithOnlyTheConnectionString_AndServesTheCatalog()
     {
-        var response = await _factory.CreateClient().GetAsync("/Catalog");
+        var response = await _factory.CreateBrowser().GetAsync("/Catalog");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -26,7 +26,7 @@ public class SingleOriginTests : IClassFixture<CraftStoreWebApplicationFactory>
         var request = new HttpRequestMessage(HttpMethod.Get, "/Catalog");
         request.Headers.Add("Origin", "http://localhost:5500");
 
-        var response = await _factory.CreateClient().SendAsync(request);
+        var response = await _factory.CreateBrowser().SendAsync(request);
 
         Assert.False(response.Headers.Contains("Access-Control-Allow-Origin"));
     }

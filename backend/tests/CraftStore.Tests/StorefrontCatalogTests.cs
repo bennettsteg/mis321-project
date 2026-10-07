@@ -11,7 +11,7 @@ public class StorefrontCatalogTests : IClassFixture<CraftStoreWebApplicationFact
 
     private async Task<string> GetHtmlAsync(string url)
     {
-        var response = await _factory.CreateClient().GetAsync(url);
+        var response = await _factory.CreateBrowser().GetAsync(url);
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
         return WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
     }
@@ -105,7 +105,7 @@ public class StorefrontCatalogTests : IClassFixture<CraftStoreWebApplicationFact
     [Fact]
     public async Task OldProductsJsonEndpoint_IsGone()
     {
-        var response = await _factory.CreateClient().GetAsync("/api/products");
+        var response = await _factory.CreateBrowser().GetAsync("/api/products");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }

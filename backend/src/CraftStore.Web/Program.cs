@@ -43,7 +43,12 @@ builder.Services.AddAuthentication(CustomerAuth.Scheme)
 builder.Services.AddAuthorization(StaffAuth.ConfigureAuthorization);
 
 // Unsafe Staff API calls carry the antiforgery token in this header (form posts still use the form field).
-builder.Services.AddAntiforgery(options => options.HeaderName = AdminApiController.AntiforgeryHeaderName);
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = AdminApiController.AntiforgeryHeaderName;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
 
 var app = builder.Build();
 
