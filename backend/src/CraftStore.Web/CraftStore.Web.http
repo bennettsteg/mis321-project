@@ -1,4 +1,4 @@
-@CraftStore.Web_HostAddress = http://localhost:5215
+@CraftStore.Web_HostAddress = https://localhost:7273
 
 # Customers register and log in through the Razor pages (/Account/Register, /Account/Login), which set a cookie.
 # Staff sign in at /admin/login (seeded: manager@craftstore.test / Manager123!, cashier@craftstore.test / Cashier123!).
