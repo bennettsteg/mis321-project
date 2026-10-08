@@ -1,0 +1,39 @@
+@page
+@model RegisterModel
+@{
+    ViewData["Title"] = "Create an account";
+}
+
+@section Head {
+  <link rel="stylesheet" href="~/css/auth.css" />
+}
+
+<main class="auth">
+  <div class="auth__card">
+    <h1>Create an account</h1>
+    <p>Optional - you can always check out as a guest instead.</p>
+
+    <form method="post" class="auth__form" novalidate>
+      <input type="hidden" asp-for="ReturnUrl" />
+      <div class="auth__field">
+        <label asp-for="Input.Email">Email</label>
+        <input asp-for="Input.Email" type="email" autocomplete="email" required />
+        <span asp-validation-for="Input.Email" class="auth__error"></span>
+      </div>
+      <div class="auth__field">
+        <label asp-for="Input.Password">Password</label>
+        <input asp-for="Input.Password" type="password" autocomplete="new-password" minlength="8" required />
+        <span asp-validation-for="Input.Password" class="auth__error"></span>
+      </div>
+      <div class="auth__field">
+        <label asp-for="Input.ConfirmPassword">Confirm password</label>
+        <input asp-for="Input.ConfirmPassword" type="password" autocomplete="new-password" minlength="8" required />
+        <span asp-validation-for="Input.ConfirmPassword" class="auth__error"></span>
+      </div>
+      <div asp-validation-summary="ModelOnly" class="auth__error"></div>
+      <button type="submit" class="auth__submit">Create account</button>
+    </form>
+
+    <p class="auth__switch">Already have an account? <a asp-page="/Account/Login" asp-route-returnUrl="@Model.ReturnUrl">Log in</a></p>
+  </div>
+</main>

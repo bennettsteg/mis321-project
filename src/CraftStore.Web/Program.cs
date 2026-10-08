@@ -1,0 +1,78 @@
+using CraftStore.Web.Controllers.Admin;
+using CraftStore.Web.Data;
+using CraftStore.Web.Services;
+using CraftStore.Web.Services.Auth;
+using CraftStore.Web.Services.Carts;
+using CraftStore.Web.Services.Chat;
+using Microsoft.EntityFrameworkCore;
+
+var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddControllers();
+builder.Services.AddRazorPages();
+builder.Services.AddOpenApi();
+
+var connectionString = builder.Configuration.GetConnectionString("CraftStoreDb")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:CraftStoreDb configuration.");
+
+builder.Services.AddDbContext<CraftStoreDbContext>(options =>
+    options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+
+builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
+
+builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddScoped<ICartService, CartService>();
+
+builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
+builder.Services.AddScoped<IAuthService, AuthService>();
+
+builder.Services.AddScoped<IChatToolService, ChatToolService>();
+builder.Services.AddScoped<IChatOrchestrationService, ChatOrchestrationService>();
+builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
+{
+    var ollamaBaseUrl = builder.Configuration["Ollama:BaseUrl"] ?? "http://localhost:11434";
+    client.BaseAddress = new Uri(ollamaBaseUrl);
+    client.Timeout = TimeSpan.FromSeconds(60);
+});
+
+// Two cookie schemes, one per audience. Customer is the default (storefront pages); Staff is selected explicitly
+// by the Staff policies, so a Customer cookie can never satisfy them and vice versa.
+builder.Services.AddAuthentication(CustomerAuth.Scheme)
+    .AddCookie(CustomerAuth.Scheme, CustomerAuth.ConfigureCookie)
+    .AddCookie(StaffAuth.Scheme, StaffAuth.ConfigureCookie);
+builder.Services.AddAuthorization(StaffAuth.ConfigureAuthorization);
+
+// Unsafe Staff API calls carry the antiforgery token in this header (form posts still use the form field).
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = AdminApiController.AntiforgeryHeaderName;
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+});
+
+var app = builder.Build();
+
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+
+    // The published dev Manager and Cashier exist only in Development; they are never in a migration.
+    using var scope = app.Services.CreateScope();
+    await DevStaffSeeder.EnsureSeededAsync(
+        scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
+        scope.ServiceProvider.GetRequiredService<IPasswordHasher>(),
+        scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(DevStaffSeeder)));
+}
+
+app.UseHttpsRedirection();
+app.UseStaticFiles();
+app.UseAuthentication();
+app.UseAuthorization();
+app.MapControllers();
+app.MapRazorPages();
+app.MapStaffPortal();
+
+app.Run();
+
+// Exposed for WebApplicationFactory<Program> in integration tests.
+public partial class Program;

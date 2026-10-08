@@ -1,0 +1,45 @@
+/* Staff Portal shell. Shared chrome (body, {component.global-nav}) comes from /css/styles.css; values come from /css/tokens.css only. */
+
+.portal-main {
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.portal-main h1 {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--type-display-lg-size);
+  font-weight: var(--type-display-lg-weight);
+  line-height: var(--type-display-lg-line);
+  letter-spacing: 0;
+}
+
+.portal-main p {
+  margin: var(--spacing-xs) 0 0;
+  color: var(--color-ink-muted-80);
+}
+
+.global-nav__links a.portal-nav__link--active {
+  font-weight: var(--type-caption-strong-weight);
+  text-decoration: underline;
+}
+
+.portal-message {
+  padding: var(--spacing-xl) var(--spacing-lg);
+  color: var(--color-ink-muted-48);
+}
+
+.portal-message--error {
+  color: var(--color-ink);
+}
+
+@media (max-width: 640px) {
+  .portal-main {
+    padding: var(--spacing-lg) var(--spacing-md);
+  }
+
+  .portal-main h1 {
+    font-size: var(--type-tagline-size);
+    font-weight: var(--type-tagline-weight);
+    line-height: var(--type-tagline-line);
+  }
+}

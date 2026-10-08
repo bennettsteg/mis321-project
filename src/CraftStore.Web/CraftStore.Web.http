@@ -1,0 +1,18 @@
+@CraftStore.Web_HostAddress = https://localhost:7273
+
+# Customers register and log in through the Razor pages (/Account/Register, /Account/Login), which set a cookie.
+# Staff sign in at /admin/login (seeded: manager@craftstore.test / Manager123!, cashier@craftstore.test / Cashier123!).
+# Both set HttpOnly cookies, so authenticated calls are easiest to try from a browser.
+
+###
+
+# Guest chat - no cookie, gets Guest-tier tool access only.
+POST {{CraftStore.Web_HostAddress}}/api/chat
+Content-Type: application/json
+
+{
+  "message": "Where can I find acrylic paint and how much is it?",
+  "history": []
+}
+
+###

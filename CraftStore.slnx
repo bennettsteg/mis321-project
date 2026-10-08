@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/CraftStore.Web/CraftStore.Web.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/CraftStore.Tests/CraftStore.Tests.csproj" />
+  </Folder>
+</Solution>

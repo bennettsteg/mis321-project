@@ -4,47 +4,55 @@ Please read through the Contributing.md file, this contains information on how t
 1. Git workflow
 2. AI workflow
 
-# Testing Codebase
+# Running the app locally
 
 (ALL CREDENTIALS ARE FOR LOCAL TESTING PURPOSES ONLY, NO SECRETS EXPOSED, DO NOT USE CREDENTIALS FOR PROD)
 
-PREREQUISITES: Docker Desktop, .NET, EF Core CLI
+The whole site is one ASP.NET Core project, `src/CraftStore.Web`. It serves the Storefront (Razor Pages), the Staff Portal (a plain-JS single-page app under `/admin`) and the JSON endpoints from a single host and a single origin. There is no separate frontend to serve and no CORS configuration. See [ADR 0005](docs/adr/0005-hybrid-razor-storefront-and-spa-staff-portal.md).
+
+PREREQUISITES: Docker Desktop, the .NET 10 SDK, EF Core CLI
 
 Docker Desktop can be installed online
 
 ## One-Time Setup
 
-Only needs to be done once per machine. Secrets are stored outside the repo and persist after stopping the API.
+Only needs to be done once per machine. Secrets are stored outside the repo and persist after stopping the app.
 
 1. Install EF Core CLI
 
         dotnet tool install --global dotnet-ef
 
-2. Create the MySQL container
+2. Trust the ASP.NET Core development HTTPS certificate
+
+        dotnet dev-certs https --trust
+
+The site must be served over HTTPS in development. The login cookies are `Secure` (and the Staff cookie is `SameSite=Strict`), so a browser will not keep them over plain `http://`, and logging in would appear to do nothing. Accept the certificate prompt if your OS shows one.
+
+3. Create the MySQL container
 
         docker run --name craftstore-mysql -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore -p 3307:3306 -d mysql:8
 
-3. Set DB connection and JWT signing secret
+4. Set the DB connection string (the only required secret)
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd src/CraftStore.Web (Assumes you start at the root of the repo)
 
-        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3307;database=craftstore;user=root;password=devpassword" && dotnet user-secrets set "Jwt:Secret" "$(openssl rand -base64 48)"
+        dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3307;database=craftstore;user=root;password=devpassword"
 
-    (Re-running this generates a new JWT secret, which logs everyone out. Don't repeat it unless needed)
+The app refuses to start if `ConnectionStrings:CraftStoreDb` is missing. There are no other secrets to configure; login uses cookies, so there is no signing key.
 
-4. Create the database tables
+5. Create the database tables
 
-    **The MySQL container from step 2 must be created and running first**, and the connection string from step 3 must be set. Migrations are not applied automatically by `dotnet run`, so without this the API fails with `Table 'craftstore.Products' doesn't exist`. If you just created the container, wait about 20 seconds for MySQL to finish starting.
+    **The MySQL container from step 3 must be created and running first**, and the connection string from step 4 must be set. Migrations are not applied automatically by `dotnet run`, so without this the app fails with `Table 'craftstore.Products' doesn't exist`. If you just created the container, wait about 20 seconds for MySQL to finish starting.
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd src/CraftStore.Web (Assumes you start at the root of the repo)
 
         dotnet ef database update
 
     (Also re-run this after pulling new migrations, see General Testing step 2)
 
-5. Optional, AI Chat feature: install Ollama
+6. Optional, AI Chat feature: install Ollama
 
-    In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
+In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
 
     1. Download ollama online
     2. Go to cmd and run
@@ -63,28 +71,46 @@ Commands to run before every new test run.
 
 2. Apply existing migrations (needed after pulling new migrations, harmless otherwise)
 
-        cd backend/src/CraftStore.Api (Assumes you start at the root of the repo)
+        cd src/CraftStore.Web (Assumes you start at the root of the repo)
 
         dotnet ef database update
 
-3. Run API
+3. Run the app (one host serves everything)
 
-        dotnet run
+        dotnet run --launch-profile https
 
-    (Serves at http://localhost:5215)
+    (Serves at https://localhost:7273. http://localhost:5215 only redirects to HTTPS)
 
-4. Serve frontend (separate terminal)
-
-    (REMEMBER TO RUN THIS AT ROOT OF REPO)
-
-        npx live-server frontend --port=5500 --host=localhost
-
-    (Application will be viewable at http://localhost:5500)
-
-5. Shutdown docker container when finished
+4. Shutdown docker container when finished
 
         docker stop craftstore-mysql
 
+### Where to go
+
+| What | URL |
+| --- | --- |
+| Storefront (home, catalog, cart) | https://localhost:7273 |
+| Customer register | https://localhost:7273/Account/Register |
+| Customer login | https://localhost:7273/Account/Login |
+| Staff Portal login | https://localhost:7273/admin/login |
+| Staff Portal (after login) | https://localhost:7273/admin |
+
+**Customers** create their own account at `/Account/Register`, then log in at `/Account/Login`. Customer accounts are optional: a Guest can browse and fill a Cart without one.
+
+**Staff** have no registration flow. Two dev-only Staff accounts are created at startup, and only when the app runs in the Development environment (`DevStaffSeeder`; run `dotnet ef database update` first, then start the app). They are never part of a migration, so they cannot reach a production database:
+
+| Role | Email | Password |
+| --- | --- | --- |
+| Manager | `manager@craftstore.test` | `Manager123!` |
+| Cashier | `cashier@craftstore.test` | `Cashier123!` |
+
+These credentials are public in this repo and are for local development only. Earlier migrations (`AddAuthAndChatEntities`, `SeedDevCashier`) did insert them; the `RemoveDevStaffSeed` migration deletes those rows, so run `dotnet ef database update` through to it before going to production, and create real Staff accounts directly. Visiting `/admin` while logged out redirects to `/admin/login`. The Staff Portal currently shows role-based placeholder screens (the POS and Inventory Reporting screens are not built yet), so the Cashier and Manager see different menus.
+
+## Automated tests
+
+Run from the root of the repo. No MySQL, Docker or Ollama is needed: the integration tests boot the real app in-process on an in-memory database with a fake chat model.
+
+        dotnet test
 
 # Database
 
@@ -118,7 +144,7 @@ For local testing purposes runs
 
     Location: http://localhost:11434
     Model: qwen2.5:7b-instruct
-    Found at: /backend/src/appsettings.Development.json
+    Found at: /src/CraftStore.Web/appsettings.json
 
 User never directly interacts with AI only ever the backend
 
@@ -126,7 +152,7 @@ Flow goes -
 
 1. User types question 
 2. Prompt is sent to backend  
-3. ChatController resolves the user's identity tier from their login token (Guest, Customer, or Manager). Cashiers are treated as Customer for chat
+3. ChatController resolves the user's identity tier from their login cookie (Guest, Customer, or Manager). Cashiers are treated as Customer for chat
 4. ChatOrchestrationService builds the prompt the AI will get (limitations, available tools, user message/question)
 5. OllamaChatModelClient sends first call to the model which should respond with plain text answer or one or more tool calls
 6. If a tool was called, tool permissions are checked again via ChatOrchestrationService
@@ -134,39 +160,70 @@ Flow goes -
     Goes back to step 5 sending a call to ollama again, can do this up to 3 times before it throws an error to prevent infinite tool calling loops
 7. ChatController sends final response back to user/browser 
 
-# Map of project backend directory
+# Map of project directory
 
 ```
-/backend
-├── src
-│   ├── Contracts          (Shape of API requests and responses)
-│   │   ├── Auth           (Login, register, auth API responses)
-│   │   └── Chat           (AI chat API responses)
-│   ├── Controllers        (API endpoints: receive and send back data)
-│   ├── Data               (Provides database context)
+/
+├── src/CraftStore.Web
+│   ├── AdminApp           (Staff Portal single-page app: plain JS, no build step; served only to Staff under /admin)
+│   ├── Contracts          (Shape of service and API requests and responses)
+│   │   └── Chat           (AI chat API requests and responses)
+│   ├── Controllers        (JSON endpoints: /api/chat, and /api/admin/* under Admin)
+│   ├── Data               (Provides database context and seed data)
 │   │   └── Migrations     (Record of database schema changes)
 │   ├── Models             (Defines the actual database tables)
+│   ├── Pages              (Storefront Razor Pages)
+│   │   ├── Account        (Customer register, login, logout)
+│   │   └── Admin          (Staff login and logout)
 │   ├── Properties         (Launch settings for the ASP.NET server)
-│   └── Services           (Business/website logic)
-│       ├── Auth           (Handles logins, hashing, etc.)
-│       └── Chat           (Handles prompt building, AI tools, etc.)
-└── tests                  (Test service connections without a running instance)
+│   ├── Services           (Business/website logic)
+│   │   ├── Auth           (Cookie schemes, logins, hashing, etc.)
+│   │   ├── Carts          (Guest and Customer Cart)
+│   │   └── Chat           (Handles prompt building, AI tools, etc.)
+│   └── wwwroot            (Public static files: CSS and the chat widget script)
+└── tests                  (Integration tests boot the app in-process; unit tests for the services)
 ```
 
 # How Authentication is handled
 
-The website uses authentication to decide what a user may see and access.
-
-There are three kinds of user:
+Authentication decides what a user may see and access. There are three kinds of user:
 - Guest: not logged in
 - Customer: has a customer account
 - Staff: has a role of Cashier or Manager
 
-Login endpoints (all `POST`):
-- `/api/auth/register`: create a customer account
-- `/api/auth/login`: customer login
-- `/api/auth/staff/login`: staff login
+There is no JWT. The site uses four cookies:
 
-On a successful login the backend returns a JWT (token). It contains the user's ID, email and tier (Customer or Staff). Staff tokens also contain their role. The backend signs it with `Jwt:Secret`, so it can't be forged.
+| Cookie | Purpose | Flags and lifetime | Code |
+| --- | --- | --- | --- |
+| `CraftStore.Customer` | Customer login | HttpOnly, Secure, `SameSite=Lax`, 14 days sliding | [`CustomerAuth.cs`](src/CraftStore.Web/Services/Auth/CustomerAuth.cs), set by the [Login](src/CraftStore.Web/Pages/Account/Login.cshtml.cs) and [Register](src/CraftStore.Web/Pages/Account/Register.cshtml.cs) pages |
+| `CraftStore.Staff` | Staff login (Cashier or Manager) | HttpOnly, Secure, `SameSite=Strict`, 60 minutes sliding, 10 hours absolute | [`StaffAuth.cs`](src/CraftStore.Web/Services/Auth/StaffAuth.cs), set by the [Staff login page](src/CraftStore.Web/Pages/Admin/Login.cshtml.cs) |
+| `CraftStore.Cart` | Guest cart token. Not a login. Removed when the Guest logs in and the cart is merged | HttpOnly, Secure, `SameSite=Lax`, 30 days | [`CartCookie.cs`](src/CraftStore.Web/Services/Carts/CartCookie.cs#L49) |
+| Antiforgery cookie | CSRF protection for the Staff Portal | HttpOnly, Secure | [`Program.cs`](src/CraftStore.Web/Program.cs#L46) |
 
-The frontend sends this token with each request, so credentials aren't checked every time. This is why re-running the `Jwt:Secret` setup command logs everyone out.
+Both login schemes share [`CookieRedirects.cs`](src/CraftStore.Web/Services/Auth/CookieRedirects.cs): a page request without a valid cookie is redirected to the login page, while an unauthenticated `/api/*` request gets a 401/403.
+
+### How the identifying cookie is made
+
+The Staff version is described here. The Customer version is the same without the 10-hour limit and the policies.
+
+1. **Startup:** [`Program.cs`](src/CraftStore.Web/Program.cs#L40) registers the cookie scheme using [`StaffAuth.ConfigureCookie`](src/CraftStore.Web/Services/Auth/StaffAuth.cs#L37), which sets its name, flags and lifetime.
+2. **Login:** the [Staff login page](src/CraftStore.Web/Pages/Admin/Login.cshtml.cs#L24) checks the password. [`StaffAuth.SignInAsync`](src/CraftStore.Web/Services/Auth/StaffAuth.cs#L67) then puts the staff id, email and role into claims and records the 10-hour expiry.
+3. **Encryption:** ASP.NET encrypts and signs the claims with a server-side key and sends them in `Set-Cookie`. The key never leaves the server, and the browser cannot read or change the value.
+4. **Every request:** [`UseAuthentication`](src/CraftStore.Web/Program.cs#L69) decrypts the cookie and checks its expiry, including the 10-hour limit in [`EnforceAbsoluteLifetimeAsync`](src/CraftStore.Web/Services/Auth/StaffAuth.cs#L91). A cookie that fails any check makes the request anonymous.
+5. **Authorization:** [`UseAuthorization`](src/CraftStore.Web/Program.cs#L70) checks the role claim against the `StaffOnly` (Cashier or Manager) or `ManagerOnly` policy from [`StaffAuth.ConfigureAuthorization`](src/CraftStore.Web/Services/Auth/StaffAuth.cs#L54). A Customer cookie can never satisfy them.
+
+The role is stored inside the cookie, so a role change or deleted account takes effect only when the cookie expires or the user logs in again.
+
+### How the antiforgery cookie is made
+
+This protects unsafe calls (`POST`, `PUT`, `PATCH`, `DELETE`) under `/api/admin/*`. It does not identify the user. It proves the request came from the portal's own page and not from another site. It is a pair: a cookie the browser keeps, and a request token the page sends in the `X-CSRF-TOKEN` header.
+
+1. **Startup:** [`Program.cs`](src/CraftStore.Web/Program.cs#L46) configures the header name and the HttpOnly, Secure cookie.
+2. **Issue:** after the SPA loads, [`api.js`](src/CraftStore.Web/AdminApp/js/api.js#L62) calls `GET /api/admin/me`. [`AdminMeController`](src/CraftStore.Web/Controllers/Admin/AdminMeController.cs#L15) calls `GetAndStoreTokens`, which sets the cookie and returns the request token in the JSON. The page keeps the token in memory ([`cachedToken`](src/CraftStore.Web/AdminApp/js/api.js#L11)), tied to the signed-in Staff user.
+3. **Send:** for unsafe methods ([`isUnsafe`](src/CraftStore.Web/AdminApp/js/api.js#L13)), `buildRequest` adds the header, and the browser adds the cookie by itself.
+4. **Validate:** [`[AutoValidateAntiforgeryToken]`](src/CraftStore.Web/Controllers/Admin/AdminApiController.cs#L16) on the base class of every Staff API controller makes ASP.NET check that the two values match and belong to the current Staff user. If not, the response is 400 and the action never runs.
+
+Razor Page forms (cart, login, logout) use the same cookie with a hidden form field instead of the header, and Razor Pages validates it automatically.
+
+See visualized version here:
+https://claude.ai/artifact/4156To2c4FNPCcKNHKRX8C

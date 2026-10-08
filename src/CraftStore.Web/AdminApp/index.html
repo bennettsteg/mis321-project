@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex" />
+  <title>Craft Store Staff</title>
+  <!-- Shared public assets (served from wwwroot) -->
+  <link rel="stylesheet" href="/css/tokens.css" />
+  <link rel="stylesheet" href="/css/styles.css" />
+  <link rel="stylesheet" href="/css/chat-widget.css" />
+  <!-- Portal-only stylesheet (served through the gated /admin endpoint) -->
+  <link rel="stylesheet" href="/admin/admin.css" />
+</head>
+<body>
+  <!-- The SPA renders only into #app. Everything outside it (the chat widget) is mounted once and survives screen changes. -->
+  <div id="app"></div>
+
+  <script src="/js/chat-widget.js"></script>
+  <script type="module" src="/admin/js/app.js"></script>
+</body>
+</html>

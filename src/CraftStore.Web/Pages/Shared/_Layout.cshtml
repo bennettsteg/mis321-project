@@ -1,0 +1,53 @@
+@inject CraftStore.Web.Services.Carts.ICartService CartService
+@{
+    var cartItemCount = (await CartService.GetCartAsync(CraftStore.Web.Services.Carts.CartCookie.OwnerOf(Context))).ItemCount;
+}
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>@(ViewData["Title"] is string title ? $"{title} - Craft Store" : "Craft Store")</title>
+  <link rel="stylesheet" href="~/css/tokens.css" />
+  <link rel="stylesheet" href="~/css/styles.css" />
+  <link rel="stylesheet" href="~/css/chat-widget.css" />
+  <link rel="stylesheet" href="~/css/cart.css" />
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+  <header class="global-nav">
+    <a class="global-nav__title" asp-page="/Index">Craft Store</a>
+    <nav class="global-nav__links" aria-label="Primary">
+      <a asp-page="/Catalog">Shop</a>
+    </nav>
+    <nav class="global-nav__auth" aria-label="Account">
+      <a class="global-nav__cart" asp-page="/Cart">Cart (@cartItemCount)</a>
+      @if (User.Identity?.IsAuthenticated == true)
+      {
+        <span class="global-nav__auth-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
+        <form method="post" asp-page="/Account/Logout" class="global-nav__auth-form">
+          <button type="submit" class="global-nav__auth-button">Log out</button>
+        </form>
+      }
+      else
+      {
+        <a asp-page="/Account/Login">Log in</a>
+        <a asp-page="/Account/Register">Register</a>
+      }
+    </nav>
+  </header>
+
+  @if (ViewContext.TempData[CraftStore.Web.Pages.CartModel.NoticeKey] is string cartNotice)
+  {
+    <p class="cart-notice" role="status">@cartNotice</p>
+  }
+
+  @RenderBody()
+
+  <footer class="site-footer">
+    <p>&copy; Craft Store. Demo checkout only &mdash; no real payments are processed.</p>
+  </footer>
+
+  <script src="~/js/chat-widget.js"></script>
+</body>
+</html>
