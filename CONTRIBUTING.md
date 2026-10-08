@@ -89,7 +89,7 @@ When working with claude, skills should be run in the following order for best r
 1. grill-with-docs: This will be used to gather needed clarification and documenting vocabulary, it will also store information in a glossary (GLOSSARY.md) for future reference.
     sub-skills: grilling, domain-modeling
 2. to-spec: currently configured to create GitHub issues for the context of the conversation you just had with AI. This makes it so conversation decisions are not lost across sessions. Rather you have a trackable trace of what you and the AI decided on and can get these done. 
-3. implement: This will be used to implement the changes that have just been agreed upon with you and claude via grill-with-docs. This creates test cases first, runs them and then once it finds a working version implements that. Will also automatically run code-review after it is done with implementation. 
+3. implement: This will be used to implement the changes that have just been agreed upon with you and claude via grill-with-docs. Will also automatically run code-review after it is done with implementation. 
     sub-skills: tdd, code-review
 
 These should be used in the order they are listed so

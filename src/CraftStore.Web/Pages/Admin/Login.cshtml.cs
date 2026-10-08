@@ -28,7 +28,7 @@ public class LoginModel(IAuthService authService) : PageModel
             return Page();
         }
 
-        await StaffAuth.SignInAsync(HttpContext, result.Staff!);
+        await StaffAuth.SignInAsync(HttpContext, result.Staff!); // Sends to StaffAuth to create cookie
         return LocalRedirect(Url.IsLocalUrl(ReturnUrl) ? ReturnUrl! : StaffAuth.PortalPath);
     }
 

@@ -38,8 +38,8 @@ public static class StaffAuth
     {
         options.Cookie.Name = CookieName;
         options.Cookie.HttpOnly = true;
-        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
-        options.Cookie.SameSite = SameSiteMode.Strict;
+        options.Cookie.SecurePolicy = CookieSecurePolicy.Always;    // Will only send over HTTPS
+        options.Cookie.SameSite = SameSiteMode.Strict;              // Will not allow sends from other sites (CSRF)
         options.ExpireTimeSpan = SlidingLifetime;
         options.SlidingExpiration = true;
         options.LoginPath = LoginPath;
@@ -64,9 +64,9 @@ public static class StaffAuth
             .RequireRole(nameof(StaffRole.Manager)));
     }
 
-    public static Task SignInAsync(HttpContext httpContext, Staff staff)
+    public static Task SignInAsync(HttpContext httpContext, Staff staff) // Creates the staff cookie
     {
-        var identity = new ClaimsIdentity(
+        var identity = new ClaimsIdentity(  // builds the claim using staff ID, emial, role and tier
         [
             new Claim(ClaimTypes.NameIdentifier, staff.Id.ToString()),
             new Claim(ClaimTypes.Email, staff.Email),
