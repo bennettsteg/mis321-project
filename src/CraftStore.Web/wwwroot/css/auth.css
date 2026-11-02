@@ -8,25 +8,25 @@
 .auth__card {
   width: 100%;
   max-width: 380px;
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
   padding: var(--spacing-xl) var(--spacing-lg);
 }
 
 .auth__card h1 {
   margin: 0;
   font-family: var(--font-family-display);
-  font-size: var(--type-tagline-size);
-  font-weight: var(--type-tagline-weight);
-  line-height: var(--type-tagline-line);
-  letter-spacing: var(--type-tagline-tracking);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-section-title-line);
+  letter-spacing: var(--type-section-title-tracking);
 }
 
 .auth__card > p {
   margin: var(--spacing-xs) 0 0;
   font-size: var(--type-caption-size);
-  color: var(--color-ink-muted-48);
+  color: var(--color-body-subtle);
 }
 
 .auth__form {
@@ -45,15 +45,14 @@
 .auth__field label {
   font-size: var(--type-caption-size);
   font-weight: 600;
-  letter-spacing: var(--type-caption-tracking);
-  color: var(--color-ink-muted-80);
+  color: var(--color-body-muted);
 }
 
 .auth__field input {
   height: 44px;
   padding: var(--spacing-sm) var(--spacing-md);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-pill);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
   font-family: var(--font-family-text);
   font-size: var(--type-body-size);
   color: var(--color-ink);
@@ -62,27 +61,32 @@
 
 .auth__field input:focus {
   outline: none;
-  border-color: var(--color-primary-focus);
+  border-color: var(--color-focus);
 }
 
-/* {component.button-primary} */
+/* {component.button-blue}: signing in/registering is an account action, not a purchase */
 .auth__submit {
   height: 44px;
-  background: var(--color-primary);
-  color: var(--color-on-dark);
+  background: var(--color-blue);
+  color: var(--color-on-blue);
   border: none;
-  border-radius: var(--rounded-pill);
+  border-radius: var(--rounded-md);
   font-family: var(--font-family-text);
-  font-size: var(--type-body-size);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
   cursor: pointer;
 }
 
+.auth__submit:hover {
+  background: var(--color-blue-hover);
+}
+
 .auth__submit:active {
-  transform: scale(0.95);
+  background: var(--color-blue-active);
 }
 
 .auth__submit:disabled {
-  background: var(--color-ink-muted-48);
+  background: var(--color-body-subtle);
   cursor: not-allowed;
 }
 
@@ -90,17 +94,22 @@
   margin: 0;
   font-size: var(--type-caption-strong-size);
   font-weight: var(--type-caption-strong-weight);
-  color: var(--color-ink-muted-80);
+  color: var(--color-error);
 }
 
 .auth__switch {
   margin: var(--spacing-lg) 0 0;
   font-size: var(--type-caption-size);
-  color: var(--color-ink-muted-48);
+  color: var(--color-body-subtle);
   text-align: center;
 }
 
 .auth__switch a {
-  color: var(--color-primary);
+  color: var(--color-blue);
   text-decoration: none;
+}
+
+.auth__switch a:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
 }

@@ -4,8 +4,8 @@
 .cart-notice {
   margin: 0;
   padding: var(--spacing-sm) var(--spacing-lg);
-  background: var(--color-canvas-parchment);
-  color: var(--color-ink-muted-80);
+  background: var(--color-info-soft);
+  color: var(--color-ink);
   font-size: var(--type-caption-strong-size);
   font-weight: var(--type-caption-strong-weight);
   line-height: var(--type-caption-strong-line);
@@ -13,7 +13,7 @@
   text-align: center;
 }
 
-/* {component.button-primary} on a product card */
+/* {component.button-primary} on a product card: Add to cart is the purchase-completing action */
 .product-card__add {
   margin: var(--spacing-sm) 0 0;
 }
@@ -21,20 +21,26 @@
 .product-card__add-button {
   background: var(--color-primary);
   color: var(--color-on-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--rounded-pill);
-  padding: 11px 22px;
+  border: none;
+  border-radius: var(--rounded-md);
+  padding: 12px 20px;
   font-family: var(--font-family-text);
-  font-size: var(--type-body-size);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
   cursor: pointer;
 }
 
-.product-card__add-button:focus-visible {
-  outline: 2px solid var(--color-primary-focus);
+.product-card__add-button:hover {
+  background: var(--color-primary-hover);
 }
 
 .product-card__add-button:active {
-  transform: scale(0.95);
+  background: var(--color-primary-active);
+}
+
+.product-card__add-button:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 /* Cart page */
@@ -46,13 +52,18 @@
 
 .cart__empty {
   padding: var(--spacing-xxl) 0;
-  color: var(--color-ink-muted-48);
+  color: var(--color-body-subtle);
   text-align: center;
 }
 
 .cart__empty a {
-  color: var(--color-primary);
+  color: var(--color-blue);
   text-decoration: none;
+}
+
+.cart__empty a:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
 }
 
 .cart__lines {
@@ -64,11 +75,11 @@
   gap: var(--spacing-md);
 }
 
-/* {component.store-utility-card} */
+/* {component.store-utility-card}-derived cart line */
 .cart-line {
-  background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-lg);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
   padding: var(--spacing-lg);
   display: flex;
   flex-wrap: wrap;
@@ -91,15 +102,13 @@
   font-size: var(--type-body-strong-size);
   font-weight: var(--type-body-strong-weight);
   line-height: var(--type-body-strong-line);
-  letter-spacing: var(--type-body-strong-tracking);
 }
 
 .cart-line__meta,
 .cart-line__price,
 .cart-line__note {
   font-size: var(--type-caption-size);
-  letter-spacing: var(--type-caption-tracking);
-  color: var(--color-ink-muted-48);
+  color: var(--color-body-subtle);
 }
 
 .cart-line__quantity,
@@ -113,15 +122,15 @@
 .cart-line__quantity label {
   font-size: var(--type-caption-size);
   font-weight: var(--type-caption-strong-weight);
-  color: var(--color-ink-muted-80);
+  color: var(--color-body-muted);
 }
 
 .cart-line__quantity input[type="number"] {
   width: 80px;
   height: 44px;
   padding: 0 var(--spacing-md);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-pill);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
   font-family: var(--font-family-text);
   font-size: var(--type-body-size);
   color: var(--color-ink);
@@ -130,49 +139,51 @@
 
 .cart-line__quantity input[type="number"]:focus {
   outline: none;
-  border-color: var(--color-primary-focus);
+  border-color: var(--color-focus);
 }
 
 .cart-line__total {
   min-width: 80px;
   text-align: right;
-  font-size: var(--type-body-strong-size);
-  font-weight: var(--type-body-strong-weight);
-  letter-spacing: var(--type-body-strong-tracking);
+  font-size: var(--type-price-size);
+  font-weight: var(--type-price-weight);
+  letter-spacing: var(--type-price-tracking);
 }
 
-/* {component.button-secondary-pill} */
+/* {component.button-quiet}: "Update" and "Remove" are low-emphasis actions, not purchase or navigation */
 .cart__button-secondary {
-  background: transparent;
-  color: var(--color-primary);
-  border: 1px solid var(--color-primary);
-  border-radius: var(--rounded-pill);
-  padding: 11px 22px;
+  background: var(--color-blue-soft);
+  color: var(--color-blue);
+  border: none;
+  border-radius: var(--rounded-md);
+  padding: 9px 14px;
   font-family: var(--font-family-text);
-  font-size: var(--type-body-size);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
   cursor: pointer;
 }
 
-.cart__button-secondary:focus-visible {
-  outline: 2px solid var(--color-primary-focus);
+.cart__button-secondary:hover {
+  background: #d8e9f8;
 }
 
-.cart__button-secondary:active {
-  transform: scale(0.95);
+.cart__button-secondary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
 }
 
 .cart__subtotal {
   margin: var(--spacing-xl) 0 0;
   text-align: right;
-  font-size: var(--type-tagline-size);
-  font-weight: var(--type-tagline-weight);
-  line-height: var(--type-tagline-line);
-  letter-spacing: var(--type-tagline-tracking);
+  font-size: var(--type-price-large-size);
+  font-weight: var(--type-price-large-weight);
+  line-height: var(--type-price-large-line);
+  letter-spacing: var(--type-price-large-tracking);
 }
 
 .cart__note {
   margin: var(--spacing-xs) 0 0;
   text-align: right;
   font-size: var(--type-caption-size);
-  color: var(--color-ink-muted-48);
+  color: var(--color-body-subtle);
 }

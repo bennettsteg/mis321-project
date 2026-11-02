@@ -10,12 +10,12 @@
   font-size: var(--type-display-lg-size);
   font-weight: var(--type-display-lg-weight);
   line-height: var(--type-display-lg-line);
-  letter-spacing: 0;
+  letter-spacing: var(--type-display-lg-tracking);
 }
 
 .portal-main p {
   margin: var(--spacing-xs) 0 0;
-  color: var(--color-ink-muted-80);
+  color: var(--color-body-muted);
 }
 
 .global-nav__links a.portal-nav__link--active {
@@ -25,11 +25,11 @@
 
 .portal-message {
   padding: var(--spacing-xl) var(--spacing-lg);
-  color: var(--color-ink-muted-48);
+  color: var(--color-body-subtle);
 }
 
 .portal-message--error {
-  color: var(--color-ink);
+  color: var(--color-error);
 }
 
 @media (max-width: 640px) {
@@ -38,8 +38,8 @@
   }
 
   .portal-main h1 {
-    font-size: var(--type-tagline-size);
-    font-weight: var(--type-tagline-weight);
-    line-height: var(--type-tagline-line);
+    font-size: var(--type-section-title-size);
+    font-weight: var(--type-section-title-weight);
+    line-height: var(--type-section-title-line);
   }
 }

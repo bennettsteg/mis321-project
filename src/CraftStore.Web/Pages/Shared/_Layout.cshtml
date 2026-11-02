@@ -24,11 +24,11 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>@(ViewData["Title"] is string title ? $"{title} - Craft Store" : "Craft Store")</title>
-  <link rel="stylesheet" href="~/css/tokens.css" />
-  <link rel="stylesheet" href="~/css/styles.css" />
-  <link rel="stylesheet" href="~/css/chat-widget.css" />
-  <link rel="stylesheet" href="~/css/cart.css" />
-  <link rel="stylesheet" href="~/css/product-detail.css" />
+  <link rel="stylesheet" href="~/css/tokens.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/styles.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/chat-widget.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/cart.css" asp-append-version="true" />
+  <link rel="stylesheet" href="~/css/product-detail.css" asp-append-version="true" />
   @await RenderSectionAsync("Head", required: false)
 </head>
 <body>

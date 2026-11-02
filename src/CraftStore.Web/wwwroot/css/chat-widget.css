@@ -6,22 +6,26 @@
   font-family: var(--font-family-text);
 }
 
-/* {component.button-icon-circular}: 44x44px, filled with Action Blue as the launcher's "click me" signal */
+/* Launcher is an informational/assistant action (not a purchase), so it reads in blue */
 .chat-widget__launcher {
   width: 44px;
   height: 44px;
-  border-radius: var(--rounded-pill);
-  background: var(--color-primary);
-  color: var(--color-on-dark);
-  border: none;
+  border-radius: var(--rounded-md);
+  background: var(--color-blue);
+  color: var(--color-on-blue);
+  border: 1px solid var(--color-blue-active);
   display: flex;
   align-items: center;
   justify-content: center;
   cursor: pointer;
 }
 
+.chat-widget__launcher:hover {
+  background: var(--color-blue-hover);
+}
+
 .chat-widget__launcher:active {
-  transform: scale(0.95);
+  background: var(--color-blue-active);
 }
 
 .chat-widget__launcher svg {
@@ -29,7 +33,7 @@
   height: 22px;
 }
 
-/* {component.store-utility-card}-derived - flat, no shadow, per DESIGN.md's shadow-reserved-for-product-imagery rule */
+/* {component.store-utility-card}-derived; subtle elevation since this panel floats above page content */
 .chat-widget__panel {
   position: absolute;
   right: 0;
@@ -38,8 +42,9 @@
   height: 480px;
   max-height: calc(100vh - 120px);
   background: var(--color-canvas);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-lg);
+  border: 2px solid var(--color-border-strong);
+  border-radius: var(--rounded-md);
+  box-shadow: 0 4px 14px rgba(31, 59, 77, 0.12);
   display: flex;
   flex-direction: column;
   overflow: hidden;
@@ -50,7 +55,7 @@
 }
 
 .chat-widget__header {
-  background: var(--color-surface-black);
+  background: var(--color-surface-dark);
   color: var(--color-on-dark);
   height: 44px;
   flex-shrink: 0;
@@ -85,23 +90,22 @@
 .chat-widget__message {
   max-width: 85%;
   padding: var(--spacing-sm) var(--spacing-md);
-  border-radius: var(--rounded-lg);
+  border-radius: var(--rounded-md);
   font-size: var(--type-caption-size);
   line-height: var(--type-caption-line);
-  letter-spacing: var(--type-caption-tracking);
   white-space: pre-wrap;
   word-break: break-word;
 }
 
 .chat-widget__message--user {
   align-self: flex-end;
-  background: var(--color-primary);
-  color: var(--color-on-dark);
+  background: var(--color-blue);
+  color: var(--color-on-blue);
 }
 
 .chat-widget__message--assistant {
   align-self: flex-start;
-  background: var(--color-canvas-parchment);
+  background: var(--color-canvas-warm);
   color: var(--color-ink);
 }
 
@@ -115,7 +119,7 @@
   width: 6px;
   height: 6px;
   border-radius: var(--rounded-pill);
-  background: var(--color-ink-muted-48);
+  background: var(--color-body-subtle);
   animation: chat-widget-bounce 1.2s infinite ease-in-out;
 }
 
@@ -143,15 +147,15 @@
   display: flex;
   gap: var(--spacing-xs);
   padding: var(--spacing-sm);
-  border-top: 1px solid var(--color-hairline);
+  border-top: 1px solid var(--color-border);
 }
 
 .chat-widget__input {
   flex: 1;
   height: 40px;
   padding: 0 var(--spacing-md);
-  border: 1px solid var(--color-hairline);
-  border-radius: var(--rounded-pill);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
   font-family: var(--font-family-text);
   font-size: var(--type-caption-size);
   color: var(--color-ink);
@@ -160,16 +164,16 @@
 
 .chat-widget__input:focus {
   outline: none;
-  border-color: var(--color-primary-focus);
+  border-color: var(--color-focus);
 }
 
 .chat-widget__send {
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  border-radius: var(--rounded-pill);
-  background: var(--color-primary);
-  color: var(--color-on-dark);
+  border-radius: var(--rounded-md);
+  background: var(--color-blue);
+  color: var(--color-on-blue);
   border: none;
   cursor: pointer;
   display: flex;
@@ -177,12 +181,16 @@
   justify-content: center;
 }
 
+.chat-widget__send:hover {
+  background: var(--color-blue-hover);
+}
+
 .chat-widget__send:active {
-  transform: scale(0.95);
+  background: var(--color-blue-active);
 }
 
 .chat-widget__send:disabled {
-  background: var(--color-ink-muted-48);
+  background: var(--color-body-subtle);
   cursor: not-allowed;
 }
 
