@@ -6,5 +6,7 @@ public record ProductDto(
     decimal Price,
     string CategoryName,
     string Aisle,
-    bool InStock
+    bool InStock,
+    /// <summary>URL of the Product's Primary Image (see GLOSSARY.md), or null if it has no pictures.</summary>
+    string? PrimaryImageUrl
 );

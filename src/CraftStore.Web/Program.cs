@@ -4,6 +4,7 @@ using CraftStore.Web.Services;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
+using CraftStore.Web.Services.Media;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,10 @@ builder.Services.AddDbContext<CraftStoreDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
+
+// Picture bytes behind IProductImageStore live outside wwwroot in a configured, gitignored folder - see ADR 0006 and README.
+builder.Services.AddSingleton<IProductImageStore>(_ =>
+    new FileProductImageStore(ProductImageMedia.ResolveRoot(builder.Configuration, builder.Environment)));
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
@@ -66,6 +71,7 @@ if (app.Environment.IsDevelopment())
     // The standard 100-Product test/dev catalog exists only in Development; it is never in a migration (see SeedData).
     await ProductCatalogSeeder.EnsureSeededAsync(
         scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
+        scope.ServiceProvider.GetRequiredService<IProductImageStore>(),
         scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(ProductCatalogSeeder)));
 }
 
@@ -76,6 +82,7 @@ app.UseAuthorization();
 app.MapControllers();
 app.MapRazorPages();
 app.MapStaffPortal();
+app.MapProductImages();
 
 app.Run();
 
