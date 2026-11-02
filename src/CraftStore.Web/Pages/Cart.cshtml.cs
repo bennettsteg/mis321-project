@@ -18,11 +18,15 @@ public class CartModel(ICartService cartService) : PageModel
     public async Task OnGetAsync() =>
         Cart = await cartService.GetCartAsync(CartCookie.OwnerOf(HttpContext));
 
-    /// <summary>Add-to-cart from any page; <paramref name="returnUrl"/> (a local URL, e.g. the filtered catalog) is where the shopper lands next.</summary>
-    public async Task<IActionResult> OnPostAddAsync(int productId, string? returnUrl)
+    /// <summary>
+    /// Add-to-cart from any page; <paramref name="returnUrl"/> (a local URL, e.g. the filtered catalog or the
+    /// Product Detail Page) is where the shopper lands next. <paramref name="quantity"/> is the Product Detail
+    /// Page's quantity picker (ticket #19) - most callers (e.g. the catalog card) omit it and get the default of 1.
+    /// </summary>
+    public async Task<IActionResult> OnPostAddAsync(int productId, string? returnUrl, int quantity = 1)
     {
         var owner = await CartCookie.OwnerForWriteAsync(HttpContext, cartService);
-        var change = await cartService.AddAsync(owner, productId);
+        var change = await cartService.AddAsync(owner, productId, Math.Max(quantity, 1));
 
         switch (change)
         {

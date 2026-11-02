@@ -68,6 +68,15 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
     }
 
     [Fact]
+    public async Task SearchResults_ResultCards_LinkToTheProductDetailPage()
+    {
+        var html = await GetHtmlAsync("/SearchResults?categoryId=1");
+
+        Assert.Matches(new Regex(@"<a class=""product-card__image-link"" href=""/Products/\d+"""), html);
+        Assert.Matches(new Regex(@"<a class=""product-card__name-link"" href=""/Products/\d+"""), html);
+    }
+
+    [Fact]
     public async Task SearchResults_ShowsAllHundredProductsAcrossAllTenCategoriesWithTheirCount()
     {
         var html = await GetHtmlAsync("/SearchResults");

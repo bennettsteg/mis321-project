@@ -227,6 +227,70 @@ public class ProductCatalogServiceTests
     }
 
     [Fact]
+    public async Task GetProductById_UnknownId_ReturnsNull()
+    {
+        await using var context = CreateContext(nameof(GetProductById_UnknownId_ReturnsNull));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductByIdAsync(999999);
+
+        Assert.Null(result);
+    }
+
+    [Fact]
+    public async Task GetProductById_KnownId_ReturnsDetailWithImagesInGalleryOrder()
+    {
+        await using var context = CreateContext(nameof(GetProductById_KnownId_ReturnsDetailWithImagesInGalleryOrder));
+        var imageStore = new FakeProductImageStore();
+        var primaryKey = await imageStore.SaveAsync(new MemoryStream([1]), ".svg");
+        var secondKey = await imageStore.SaveAsync(new MemoryStream([2]), ".svg");
+        context.ProductImages.Add(new ProductImage
+        {
+            ProductId = 1, StorageKey = secondKey, IsPrimary = false, SortOrder = 0,
+            AltText = "Acrylic Paint Set (view 2)", Width = 600, Height = 600
+        });
+        context.ProductImages.Add(new ProductImage
+        {
+            ProductId = 1, StorageKey = primaryKey, IsPrimary = true, SortOrder = 1,
+            AltText = "Acrylic Paint Set", Width = 600, Height = 600
+        });
+        await context.SaveChangesAsync();
+        var service = new ProductCatalogService(context, imageStore);
+
+        var result = await service.GetProductByIdAsync(1);
+
+        Assert.NotNull(result);
+        Assert.Equal("Acrylic Paint Set", result.Name);
+        Assert.Equal("Prismatic", result.Brand);
+        Assert.Equal(12.99m, result.Price);
+        Assert.Equal("Nine vivid tones for canvas work.", result.Description);
+        Assert.Equal(1, result.CategoryId);
+        Assert.Equal("Paint", result.CategoryName);
+        Assert.Equal("Aisle 5", result.Aisle);
+        Assert.True(result.InStock);
+        Assert.Equal(10, result.StockQuantity);
+
+        // Primary Image first regardless of SortOrder - see ADR 0006 / ProductImageGalleryTests.
+        Assert.Equal(2, result.Images.Count);
+        Assert.Equal(imageStore.GetUrl(primaryKey), result.Images[0].Url);
+        Assert.Equal("Acrylic Paint Set", result.Images[0].AltText);
+        Assert.Equal(imageStore.GetUrl(secondKey), result.Images[1].Url);
+        Assert.Equal("Acrylic Paint Set (view 2)", result.Images[1].AltText);
+    }
+
+    [Fact]
+    public async Task GetProductById_ProductWithNoImages_HasAnEmptyNotNullImagesList()
+    {
+        await using var context = CreateContext(nameof(GetProductById_ProductWithNoImages_HasAnEmptyNotNullImagesList));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductByIdAsync(1);
+
+        Assert.NotNull(result);
+        Assert.Empty(result.Images);
+    }
+
+    [Fact]
     public async Task GetProducts_ProductWithAPrimaryImage_ExposesItsUrl()
     {
         await using var context = CreateContext(nameof(GetProducts_ProductWithAPrimaryImage_ExposesItsUrl));
