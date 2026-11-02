@@ -8,7 +8,13 @@
     var topBarCategories = await CatalogService.GetCategoriesAsync();
 
     var topBarSearchText = Context.Request.Query["searchText"].ToString();
-    var topBarCategoryId = int.TryParse(Context.Request.Query["categoryId"].ToString(), out var topBarParsedCategoryId)
+
+    // Only reflect the current categoryId in the dropdown when it arrived alongside search text - i.e. the
+    // shopper's last action was an actual top-bar search, not just following a Category link (top-bar__categories
+    // strip or a Landing Page category card). Otherwise a bare category-filtered page would silently scope the next
+    // top-bar search to that Category even though the shopper never touched the dropdown.
+    var topBarCategoryId = !string.IsNullOrEmpty(topBarSearchText)
+        && int.TryParse(Context.Request.Query["categoryId"].ToString(), out var topBarParsedCategoryId)
         ? topBarParsedCategoryId
         : (int?)null;
 }

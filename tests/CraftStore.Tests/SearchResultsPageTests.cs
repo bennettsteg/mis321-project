@@ -225,6 +225,19 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
     }
 
     [Fact]
+    public async Task TopBar_Search_AfterFollowingACategoryLinkWithNoSearchYet_DoesNotPreselectThatCategory()
+    {
+        // Arriving via a bare Category link (the category strip, or a Landing Page category card) sets
+        // categoryId with no searchText. The dropdown must not silently reflect that Category, or a shopper who
+        // then types into the top-bar search box would unknowingly scope their search to it.
+        var html = await GetHtmlAsync("/SearchResults?categoryId=1");
+
+        var form = Regex.Match(html, @"<form class=""top-bar__search""[^>]*>.*?</form>", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(form);
+        Assert.DoesNotMatch(new Regex(@"<option[^>]*value=""\d+""[^>]*selected", RegexOptions.IgnoreCase), form);
+    }
+
+    [Fact]
     public async Task TopBar_Search_WithNoCategorySelected_StillSubmitsByGetToSearchResultsPreservingText()
     {
         var html = await GetHtmlAsync("/SearchResults?searchText=Paint+Brush");
