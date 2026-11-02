@@ -1,10 +1,11 @@
 using CraftStore.Web.Contracts;
 using CraftStore.Web.Data;
+using CraftStore.Web.Services.Media;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Web.Services;
 
-public class ProductCatalogService(CraftStoreDbContext context) : IProductCatalogService
+public class ProductCatalogService(CraftStoreDbContext context, IProductImageStore imageStore) : IProductCatalogService
 {
     public async Task<IReadOnlyList<ProductDto>> GetProductsAsync(ProductFilter filter)
     {
@@ -22,9 +23,25 @@ public class ProductCatalogService(CraftStoreDbContext context) : IProductCatalo
         if (filter.InStockOnly)
             query = query.Where(p => p.StockQuantity > 0);
 
-        return await query
-            .Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Category!.Name, p.Aisle, p.StockQuantity > 0))
+        var products = await query
+            .Select(p => new { p.Id, p.Name, p.Price, CategoryName = p.Category!.Name, p.Aisle, InStock = p.StockQuantity > 0 })
             .ToListAsync();
+
+        var productIds = products.Select(p => p.Id).ToList();
+        var primaryImageKeysByProductId = await context.ProductImages
+            .Where(i => i.IsPrimary && productIds.Contains(i.ProductId))
+            .ToDictionaryAsync(i => i.ProductId, i => i.StorageKey);
+
+        return products
+            .Select(p => new ProductDto(
+                p.Id,
+                p.Name,
+                p.Price,
+                p.CategoryName,
+                p.Aisle,
+                p.InStock,
+                primaryImageKeysByProductId.TryGetValue(p.Id, out var storageKey) ? imageStore.GetUrl(storageKey) : null))
+            .ToList();
     }
 
     public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync()

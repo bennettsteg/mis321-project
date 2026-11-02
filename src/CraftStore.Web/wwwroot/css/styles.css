@@ -240,6 +240,18 @@ body {
   gap: var(--spacing-xxs);
 }
 
+/* {component.product-card-image} */
+.product-card__image {
+  aspect-ratio: 1 / 1;
+  width: 100%;
+  display: block;
+  object-fit: cover;
+  border-radius: var(--rounded-sm);
+  background: var(--color-canvas-parchment);
+  margin-bottom: var(--spacing-sm);
+}
+
+/* {component.product-card-image-placeholder} */
 .product-card__image-placeholder {
   aspect-ratio: 1 / 1;
   border-radius: var(--rounded-sm);

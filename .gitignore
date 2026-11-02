@@ -3,6 +3,9 @@
 **/obj/
 *.user
 
+# Product Image files (see ADR 0006 and README "Product images"): generated/uploaded picture bytes, never committed.
+src/CraftStore.Web/ProductImageStorage/
+
 # Editor / OS
 .vs/
 .vscode/

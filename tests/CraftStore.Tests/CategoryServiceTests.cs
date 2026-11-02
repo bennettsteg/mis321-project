@@ -20,7 +20,7 @@ public class CategoryServiceTests
         );
         await context.SaveChangesAsync();
 
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
         var result = await service.GetCategoriesAsync();
 
         Assert.Equal(new[] { "Beads", "Yarn" }, result.Select(c => c.Name));
