@@ -73,7 +73,11 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
         var html = await GetHtmlAsync("/SearchResults");
 
         Assert.Equal(100, Regex.Matches(html, "product-card__name\">").Count);
-        Assert.Equal(10, Regex.Matches(html, "<option value=\"\\d+\"").Count); // one <option> per Category, plus "All categories"
+
+        // Scoped to the filter sidebar's own Category select - the top bar's Search box carries its own
+        // independent Category select, so counting <option value="\d+"> across the whole page would double-count.
+        var sidebarSelect = Regex.Match(html, @"<select id=""category-filter""[^>]*>.*?</select>", RegexOptions.Singleline).Value;
+        Assert.Equal(10, Regex.Matches(sidebarSelect, "<option value=\"\\d+\"").Count); // one <option> per Category, plus "All categories"
         Assert.Contains("100 results", html);
     }
 
@@ -159,11 +163,12 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
     [Theory]
     [InlineData("/")]
     [InlineData("/SearchResults")]
+    [InlineData("/Cart")]
     public async Task EveryPage_SharesTheLayoutWithHeaderFooterAndChatWidget(string url)
     {
         var html = await GetHtmlAsync(url);
 
-        Assert.Contains("global-nav", html);
+        Assert.Contains("top-bar", html);
         Assert.Contains("site-footer", html);
         Assert.Contains("/js/chat-widget.js", html);
         Assert.Contains("/css/tokens.css", html);
@@ -176,6 +181,68 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
 
         Assert.Contains("/SearchResults?categoryId=1", html);
         Assert.Contains("Paint", html);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/Cart")]
+    public async Task TopBar_CategoryStrip_LinksEveryCategoryAndAnAllProductsLinkToSearchResults(string url)
+    {
+        var html = await GetHtmlAsync(url);
+
+        Assert.Matches(new Regex(@"<nav class=""top-bar__categories""[^>]*>.*?</nav>", RegexOptions.Singleline), html);
+        var strip = Regex.Match(html, @"<nav class=""top-bar__categories""[^>]*>(.*?)</nav>", RegexOptions.Singleline).Groups[1].Value;
+
+        Assert.Contains("All products", strip);
+        Assert.Equal(10, Regex.Matches(strip, "categoryId=\\d+").Count); // one top-bar link per seeded Category
+    }
+
+    [Fact]
+    public async Task TopBar_Search_WithACategorySelected_SubmitsByGetToSearchResultsPreservingTextAndCategory()
+    {
+        var html = await GetHtmlAsync("/SearchResults?searchText=Paint+Brush&categoryId=1");
+
+        var form = Regex.Match(html, @"<form class=""top-bar__search""[^>]*>.*?</form>", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(form);
+        Assert.Contains("action=\"/SearchResults\"", form);
+        Assert.Contains("method=\"get\"", form);
+        Assert.Matches(new Regex(@"name=""searchText""[^>]*value=""Paint Brush"""), form);
+        Assert.Matches(new Regex(@"<option[^>]*value=""1""[^>]*selected", RegexOptions.IgnoreCase), form);
+    }
+
+    [Fact]
+    public async Task TopBar_Search_WithNoCategorySelected_StillSubmitsByGetToSearchResultsPreservingText()
+    {
+        var html = await GetHtmlAsync("/SearchResults?searchText=Paint+Brush");
+
+        var form = Regex.Match(html, @"<form class=""top-bar__search""[^>]*>.*?</form>", RegexOptions.Singleline).Value;
+        Assert.NotEmpty(form);
+        Assert.Contains("action=\"/SearchResults\"", form);
+        Assert.Matches(new Regex(@"name=""searchText""[^>]*value=""Paint Brush"""), form);
+        Assert.DoesNotMatch(new Regex(@"<option[^>]*value=""\d+""[^>]*selected", RegexOptions.IgnoreCase), form);
+    }
+
+    [Theory]
+    [InlineData("/")]
+    [InlineData("/SearchResults")]
+    [InlineData("/Cart")]
+    public async Task TopBar_ShowsCartCountAndLoginRegisterLinksWhenSignedOut(string url)
+    {
+        var html = await GetHtmlAsync(url);
+
+        Assert.Contains("top-bar__cart", html);
+        Assert.Matches(new Regex(@"top-bar__cart""[^>]*>Cart \(\d+\)"), html);
+        Assert.Contains("Log in", html);
+        Assert.Contains("Register", html);
+    }
+
+    [Fact]
+    public async Task TopBar_NarrowWidthAccountCollapse_UsesANativeDetailsElementWithNoScript()
+    {
+        var html = await GetHtmlAsync("/");
+
+        // Pure-CSS collapse mechanism for <834px: a native <details>/<summary>, not a JS-driven menu.
+        Assert.Matches(new Regex(@"<details class=""top-bar__account-menu""[^>]*>\s*<summary"), html);
     }
 
     [Fact]

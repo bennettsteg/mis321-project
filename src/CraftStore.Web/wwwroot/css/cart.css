@@ -1,9 +1,5 @@
 /* Cart link, notice, product-card add button and the Cart page. Tokens only (see tokens.css / DESIGN.md). */
 
-.global-nav__cart {
-  color: var(--color-on-dark);
-}
-
 /* Confirmation / correction message after a Cart action (read once from TempData). */
 .cart-notice {
   margin: 0;
