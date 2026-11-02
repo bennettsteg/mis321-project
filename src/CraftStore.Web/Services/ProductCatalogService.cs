@@ -78,4 +78,45 @@ public class ProductCatalogService(CraftStoreDbContext context, IProductImageSto
             .Select(c => new CategoryDto(c.Id, c.Name))
             .ToListAsync();
     }
+
+    public async Task<ProductDetailDto?> GetProductByIdAsync(int id)
+    {
+        var product = await context.Products
+            .Where(p => p.Id == id)
+            .Select(p => new
+            {
+                p.Id,
+                p.Name,
+                p.Brand,
+                p.Price,
+                p.Description,
+                p.CategoryId,
+                CategoryName = p.Category!.Name,
+                p.Aisle,
+                p.StockQuantity
+            })
+            .SingleOrDefaultAsync();
+
+        if (product is null)
+            return null;
+
+        var images = await context.ProductImages
+            .Where(i => i.ProductId == id)
+            .OrderForGallery()
+            .Select(i => new ProductImageDto(imageStore.GetUrl(i.StorageKey), i.AltText))
+            .ToListAsync();
+
+        return new ProductDetailDto(
+            product.Id,
+            product.Name,
+            product.Brand,
+            product.Price,
+            product.Description,
+            product.CategoryId,
+            product.CategoryName,
+            product.Aisle,
+            product.StockQuantity > 0,
+            product.StockQuantity,
+            images);
+    }
 }

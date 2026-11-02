@@ -424,6 +424,14 @@ body {
   margin-bottom: var(--spacing-sm);
 }
 
+/* Card image and name both link to the Product Detail Page (ticket #19); the Add to cart form stays outside any link. */
+.product-card__image-link,
+.product-card__name-link {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
 .product-card__category {
   font-size: var(--type-caption-size);
   letter-spacing: var(--type-caption-tracking);

@@ -270,6 +270,19 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "{spacing.lg}"
+  product-gallery-main:
+    backgroundColor: "{colors.canvas-parchment}"
+    rounded: "{rounded.sm}"
+    aspectRatio: "1 / 1"
+  product-gallery-thumb:
+    backgroundColor: "{colors.canvas-parchment}"
+    rounded: "{rounded.sm}"
+    aspectRatio: "1 / 1"
+  buy-box:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.lg}"
   pagination-link:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.primary}"
@@ -500,6 +513,12 @@ Apple's whitespace is the product's pedestal. Every tile begins with at least 64
 **`product-card-image`** — The Primary Image atop a `{component.store-utility-card}` (the Storefront's catalog card). 1:1 aspect ratio, rounded `{rounded.sm}` (8px) — the same inner image radius the card's prose already calls for, `object-fit: cover`, background `{colors.canvas-parchment}` (#f5f5f7) visible while the picture loads. Spans the card's padding box; `{spacing.sm}` (12px) margin-bottom separates it from the Product name below.
 
 **`product-card-image-placeholder`** — Shown instead of `{component.product-card-image}` when a Product has no pictures (see GLOSSARY.md "Product Image"). Identical geometry and background to `{component.product-card-image}` — same 1:1 aspect ratio, `{rounded.sm}`, `{colors.canvas-parchment}` — but no icon, text, or image inside it, so a Product without pictures reads as neutral rather than broken.
+
+**`product-gallery-main`** — The Product Detail Page's large picture (ticket #19), the Primary Image by default (see GLOSSARY.md "Primary Image"). Same `{colors.canvas-parchment}` background and `{rounded.sm}` inner-image radius as `{component.product-card-image}`, just larger (up to ~480px, still a 1:1 `object-fit: cover` crop) so the gallery reads as an enlarged card rather than a new visual language. A Product with no pictures shows `{component.product-card-image-placeholder}`'s same neutral treatment at this larger size, never a broken-image icon.
+
+**`product-gallery-thumb`** — The thumbnail strip beneath `{component.product-gallery-main}`: one small (72px) square per picture, in gallery order (Primary Image first, then `SortOrder`, then `Id` — see ADR 0006), same `{colors.canvas-parchment}` background and `{rounded.sm}` radius, 1px solid `{colors.hairline}` border. Each thumbnail is a plain link to `?image={index}` — clicking it re-renders the page with that picture as the large image, no JavaScript (ADR 0005). The thumbnail for whichever picture is currently large gets a 2px solid `{colors.primary-focus}` border. A Product with only one picture (or none) shows no thumbnail strip at all — a gallery of one never gets a strip.
+
+**`buy-box`** — The Product Detail Page's action card (ticket #19): price, stock status, a quantity field, an Add to cart button posting to the existing Cart handler (`/Cart?handler=Add`), and the Aisle. Same hairline-card grammar as `{component.store-utility-card}` — background `{colors.canvas}`, 1px solid `{colors.hairline}` border, rounded `{rounded.lg}`, padding `{spacing.lg}`. The quantity field reuses the Cart page's pill-shaped number-input grammar (`{rounded.pill}`, 1px solid `{colors.hairline}`, 44px height); the Add to cart button is a `{component.button-primary}`. Out of stock: the quantity field and button are both disabled and the button's label changes to "Out of stock" rather than being removed, so the shopper still sees the price and Aisle.
 
 **`configurator-option-chip`** — Pill-shaped tappable cell used in the iPhone 17 Pro buy page. Background `{colors.canvas}`, text `{colors.ink}` in `{typography.caption}`, rounded `{rounded.pill}`, padding 12px × 16px. Contains a small product thumbnail + label + price delta. Arranged in a grid of 4–5 options per row.
 

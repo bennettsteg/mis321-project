@@ -1,0 +1,113 @@
+@page "{id:int}"
+@using System.Globalization
+@model ProductsModel
+@{
+    ViewData["Title"] = Model.Product.Name;
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var hasImages = Model.Product.Images.Count > 0;
+    var showThumbnails = Model.Product.Images.Count > 1;
+}
+
+<nav class="breadcrumb" aria-label="Breadcrumb">
+  <a asp-page="/SearchResults" asp-route-categoryId="@Model.Product.CategoryId">@Model.Product.CategoryName</a>
+</nav>
+
+<main class="product-detail">
+  <div class="product-detail__layout">
+    <section class="product-gallery" aria-label="Product pictures">
+      <div class="product-gallery__main">
+        @if (hasImages)
+        {
+          var main = Model.Product.Images[Model.SelectedImageIndex];
+          <img class="product-gallery__image" src="@main.Url" alt="@main.AltText" />
+        }
+        else
+        {
+          <div class="product-gallery__main-placeholder" aria-hidden="true"></div>
+        }
+      </div>
+
+      @if (showThumbnails)
+      {
+        <div class="product-gallery__thumbs">
+          @for (var i = 0; i < Model.Product.Images.Count; i++)
+          {
+            var thumb = Model.Product.Images[i];
+            var active = i == Model.SelectedImageIndex;
+            <a class="product-gallery__thumb@(active ? " product-gallery__thumb--active" : "")"
+               asp-page="/Products" asp-route-id="@Model.Product.Id" asp-route-image="@i"
+               aria-current="@(active ? "true" : null)">
+              <img src="@thumb.Url" alt="@thumb.AltText" />
+            </a>
+          }
+        </div>
+      }
+    </section>
+
+    <section class="product-info">
+      <h1 class="product-info__name">@Model.Product.Name</h1>
+      <p class="product-info__brand">@Model.Product.Brand</p>
+
+      <div class="buy-box">
+        <p class="buy-box__price">@Model.Product.Price.ToString("C2", us)</p>
+        @if (Model.Product.InStock)
+        {
+          <p class="buy-box__stock buy-box__stock--in">In stock</p>
+        }
+        else
+        {
+          <p class="buy-box__stock buy-box__stock--out">Out of stock</p>
+        }
+
+        @* A plain POST form (no JS) to the existing Cart handler; returnUrl keeps the shopper on this page. *@
+        <form class="buy-box__add" method="post" asp-page="/Cart" asp-page-handler="Add">
+          <input type="hidden" name="productId" value="@Model.Product.Id" />
+          <input type="hidden" name="returnUrl" value="@(Request.Path + Request.QueryString)" />
+          <label for="buy-box-quantity">Quantity</label>
+          <input id="buy-box-quantity" name="quantity" type="number" min="1" max="@Model.Product.StockQuantity" step="1" value="1" disabled="@(!Model.Product.InStock)" />
+          <button class="buy-box__add-button" type="submit" disabled="@(!Model.Product.InStock)">
+            @(Model.Product.InStock ? "Add to cart" : "Out of stock")
+          </button>
+        </form>
+
+        <p class="buy-box__aisle">In store: @Model.Product.Aisle</p>
+      </div>
+
+      <h2 class="product-info__description-heading">Description</h2>
+      <p class="product-info__description">@Model.Product.Description</p>
+    </section>
+  </div>
+
+  @if (Model.MoreInCategory.Count > 0)
+  {
+    <section class="more-in-category">
+      <h2>More in @Model.Product.CategoryName</h2>
+      <div class="product-grid">
+        @foreach (var related in Model.MoreInCategory)
+        {
+          <article class="product-card@(related.InStock ? "" : " product-card--out-of-stock")">
+            <a class="product-card__image-link" asp-page="/Products" asp-route-id="@related.Id">
+              @if (related.PrimaryImageUrl is not null)
+              {
+                <img class="product-card__image" src="@related.PrimaryImageUrl" alt="@related.Name" loading="lazy" />
+              }
+              else
+              {
+                <div class="product-card__image-placeholder" aria-hidden="true"></div>
+              }
+            </a>
+            <span class="product-card__category">@related.CategoryName</span>
+            <a class="product-card__name-link" asp-page="/Products" asp-route-id="@related.Id">
+              <span class="product-card__name">@related.Name</span>
+            </a>
+            <span class="product-card__price">@related.Price.ToString("C2", us)</span>
+            @if (!related.InStock)
+            {
+              <span class="product-card__stock-badge">Out of stock</span>
+            }
+          </article>
+        }
+      </div>
+    </section>
+  }
+</main>

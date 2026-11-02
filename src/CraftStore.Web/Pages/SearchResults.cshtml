@@ -87,16 +87,20 @@
       @foreach (var product in Model.Products)
       {
         <article class="product-card@(product.InStock ? "" : " product-card--out-of-stock")">
-          @if (product.PrimaryImageUrl is not null)
-          {
-            <img class="product-card__image" src="@product.PrimaryImageUrl" alt="@product.Name" loading="lazy" />
-          }
-          else
-          {
-            <div class="product-card__image-placeholder" aria-hidden="true"></div>
-          }
+          <a class="product-card__image-link" asp-page="/Products" asp-route-id="@product.Id">
+            @if (product.PrimaryImageUrl is not null)
+            {
+              <img class="product-card__image" src="@product.PrimaryImageUrl" alt="@product.Name" loading="lazy" />
+            }
+            else
+            {
+              <div class="product-card__image-placeholder" aria-hidden="true"></div>
+            }
+          </a>
           <span class="product-card__category">@product.CategoryName</span>
-          <span class="product-card__name">@product.Name</span>
+          <a class="product-card__name-link" asp-page="/Products" asp-route-id="@product.Id">
+            <span class="product-card__name">@product.Name</span>
+          </a>
           <span class="product-card__price">@product.Price.ToString("C2", System.Globalization.CultureInfo.GetCultureInfo("en-US"))</span>
           <span class="product-card__aisle">@product.Aisle</span>
           @if (!product.InStock)
