@@ -35,27 +35,29 @@
 @if (Model.FeaturedProducts.Count > 0)
 {
   <section class="featured-products" aria-label="Featured Products">
-    <h2 class="featured-products__heading">Featured Products</h2>
-    <div class="product-grid">
-      @foreach (var product in Model.FeaturedProducts)
-      {
-        <article class="product-card">
-          <a class="product-card__image-link" asp-page="/Products" asp-route-id="@product.Id">
-            @if (product.PrimaryImageUrl is not null)
-            {
-              <img class="product-card__image" src="@product.PrimaryImageUrl" alt="@product.Name" loading="lazy" />
-            }
-            else
-            {
-              <div class="product-card__image-placeholder" aria-hidden="true"></div>
-            }
-          </a>
-          <a class="product-card__name-link" asp-page="/Products" asp-route-id="@product.Id">
-            <span class="product-card__name">@product.Name</span>
-          </a>
-          <span class="product-card__price">@product.Price.ToString("C2", us)</span>
-        </article>
-      }
+    <div class="featured-products__inner">
+      <h2 class="featured-products__heading">Featured Products</h2>
+      <div class="product-grid">
+        @foreach (var product in Model.FeaturedProducts)
+        {
+          <article class="product-card">
+            <a class="product-card__image-link" asp-page="/Products" asp-route-id="@product.Id">
+              @if (product.PrimaryImageUrl is not null)
+              {
+                <img class="product-card__image" src="@product.PrimaryImageUrl" alt="@product.Name" loading="lazy" />
+              }
+              else
+              {
+                <div class="product-card__image-placeholder" aria-hidden="true"></div>
+              }
+            </a>
+            <a class="product-card__name-link" asp-page="/Products" asp-route-id="@product.Id">
+              <span class="product-card__name">@product.Name</span>
+            </a>
+            <span class="product-card__price">@product.Price.ToString("C2", us)</span>
+          </article>
+        }
+      </div>
     </div>
   </section>
 }

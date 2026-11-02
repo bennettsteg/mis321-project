@@ -616,10 +616,16 @@ body {
   letter-spacing: var(--type-body-strong-tracking);
 }
 
+/* Full-bleed parchment band so the Landing Page alternates light/parchment/dark tiles (ticket #20): hero
+   (parchment) -> "Shop by category" (white) -> Featured Products (parchment) -> chat invite (dark). */
 .featured-products {
+  background: var(--color-canvas-parchment);
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.featured-products__inner {
   max-width: 1440px;
   margin: 0 auto;
-  padding: 0 var(--spacing-lg) var(--spacing-xl);
 }
 
 /* Landing: {component.chat-invite-tile}, reusing {component.product-tile-dark}'s full-bleed grammar (ticket #20) */
