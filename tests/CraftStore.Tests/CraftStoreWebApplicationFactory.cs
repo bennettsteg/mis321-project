@@ -18,6 +18,7 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 {
     private static readonly IPasswordHasher Hasher = new BCryptPasswordHasher();
     private readonly string _databaseName;
+    private readonly string _productImagesRoot = Path.Combine(Path.GetTempPath(), $"craftstore-tests-images-{Guid.NewGuid():N}");
 
     public CraftStoreWebApplicationFactory() : this($"CraftStoreTests-{Guid.NewGuid():N}")
     {
@@ -28,6 +29,14 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 
     public string DatabaseName => _databaseName;
 
+    /// <summary>
+    /// The folder this host's <c>IProductImageStore</c> and <c>/media/product-images/</c> endpoint both resolve
+    /// "ProductImages:Root" to (see <c>ProductImageMedia.ResolveRoot</c>) - a fresh OS temp folder per factory
+    /// instance, so tests never write real files into the repo. A test can write a file directly into this folder to
+    /// exercise the media endpoint without going through the image store.
+    /// </summary>
+    public string ProductImagesRoot => _productImagesRoot;
+
     /// <summary>The hosting environment the app boots in; Development unless a derived factory says otherwise.</summary>
     protected virtual string EnvironmentName => "Development";
 
@@ -37,6 +46,9 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 
         // Program.cs requires this at startup; the value only needs to be well-formed.
         builder.UseSetting("ConnectionStrings:CraftStoreDb", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
+
+        // Overrides appsettings.Development.json's "ProductImageStorage" so tests never write real files into the repo.
+        builder.UseSetting("ProductImages:Root", _productImagesRoot);
 
         builder.ConfigureServices(services =>
         {

@@ -37,7 +37,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_WithNoFilters_ReturnsAllProductsAndTotalCount()
     {
         await using var context = CreateContext(nameof(GetProducts_WithNoFilters_ReturnsAllProductsAndTotalCount));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter());
 
@@ -49,7 +49,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_FilteredByCategory_ReturnsOnlyThatCategory()
     {
         await using var context = CreateContext(nameof(GetProducts_FilteredByCategory_ReturnsOnlyThatCategory));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { CategoryId = 2 });
 
@@ -61,7 +61,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_FilteredByPriceRange_ReturnsProductsWithinRange()
     {
         await using var context = CreateContext(nameof(GetProducts_FilteredByPriceRange_ReturnsProductsWithinRange));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { MinPrice = 7m, MaxPrice = 20m });
 
@@ -72,7 +72,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_InStockOnly_ExcludesZeroStockProducts()
     {
         await using var context = CreateContext(nameof(GetProducts_InStockOnly_ExcludesZeroStockProducts));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { InStockOnly = true });
 
@@ -84,7 +84,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_CombinedFilters_AreAllApplied()
     {
         await using var context = CreateContext(nameof(GetProducts_CombinedFilters_AreAllApplied));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter
         {
@@ -101,7 +101,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_IncludesAisleForLocationLookup()
     {
         await using var context = CreateContext(nameof(GetProducts_IncludesAisleForLocationLookup));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter());
 
@@ -112,7 +112,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_MatchesNameCaseInsensitively()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesNameCaseInsensitively));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "aCrYlIc" });
 
@@ -125,7 +125,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_MatchesBrandCaseInsensitively()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesBrandCaseInsensitively));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "AQUAHUE" });
 
@@ -137,7 +137,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_MatchesDescriptionCaseInsensitively()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesDescriptionCaseInsensitively));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "crochet" });
 
@@ -149,7 +149,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_MatchesCategoryNameCaseInsensitively()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesCategoryNameCaseInsensitively));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "ARTS" });
 
@@ -161,7 +161,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_CombinedWithCategoryFilter_AppliesBoth()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_CombinedWithCategoryFilter_AppliesBoth));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         // "skein" matches both Fiber Arts products by name, but CategoryId narrows it to one Category
         // (a no-op here since both already share that Category) while proving search and filter compose.
@@ -177,7 +177,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_CombinedWithPriceAndStockFilters_AppliesAll()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_CombinedWithPriceAndStockFilters_AppliesAll));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         // Both paint Products' descriptions share "tones"/"pigment"? No - search on "Paint" (category name,
         // also present in Product 1's name) combined with price/stock narrows to the single in-stock match.
@@ -196,7 +196,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_WhenNothingMatches_ReturnsEmptyResultWithZeroTotalCount()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_WhenNothingMatches_ReturnsEmptyResultWithZeroTotalCount));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "no-such-product-exists" });
 
@@ -208,7 +208,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SearchText_BlankOrWhitespace_ReturnsTheWholeCatalog()
     {
         await using var context = CreateContext(nameof(GetProducts_SearchText_BlankOrWhitespace_ReturnsTheWholeCatalog));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "   " });
 
@@ -241,7 +241,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SortedByPriceLowToHigh_OrdersByPriceThenBreaksTiesById()
     {
         await using var context = CreateSortContext(nameof(GetProducts_SortedByPriceLowToHigh_OrdersByPriceThenBreaksTiesById));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.PriceLowToHigh });
 
@@ -253,7 +253,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SortedByPriceHighToLow_OrdersByPriceDescendingThenBreaksTiesById()
     {
         await using var context = CreateSortContext(nameof(GetProducts_SortedByPriceHighToLow_OrdersByPriceDescendingThenBreaksTiesById));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.PriceHighToLow });
 
@@ -265,7 +265,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SortedByNameAToZ_OrdersAlphabetically()
     {
         await using var context = CreateSortContext(nameof(GetProducts_SortedByNameAToZ_OrdersAlphabetically));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.NameAToZ });
 
@@ -276,7 +276,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_SortedByFeatured_PutsFeaturedFirstThenBreaksTiesById()
     {
         await using var context = CreateSortContext(nameof(GetProducts_SortedByFeatured_PutsFeaturedFirstThenBreaksTiesById));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.Featured });
 
@@ -288,7 +288,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_DefaultSort_IsFeatured()
     {
         await using var context = CreateSortContext(nameof(GetProducts_DefaultSort_IsFeatured));
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter());
 
@@ -332,7 +332,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_ExactlyOnePageOfResults_ReturnsAllOfThemOnPageOne()
     {
         await using var context = CreateManyProductsContext(nameof(GetProducts_ExactlyOnePageOfResults_ReturnsAllOfThemOnPageOne), 24);
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Page = 1 });
 
@@ -345,7 +345,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_OneOverAPage_FirstPageHasAFullPageAndSecondPageHasTheRemainder()
     {
         await using var context = CreateManyProductsContext(nameof(GetProducts_OneOverAPage_FirstPageHasAFullPageAndSecondPageHasTheRemainder), 25);
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var firstPage = await service.GetProductsAsync(new ProductFilter { Page = 1 });
         var secondPage = await service.GetProductsAsync(new ProductFilter { Page = 2 });
@@ -360,7 +360,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_LastPageIsPartial_ReturnsOnlyTheRemainingItems()
     {
         await using var context = CreateManyProductsContext(nameof(GetProducts_LastPageIsPartial_ReturnsOnlyTheRemainingItems), 100);
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var lastPage = await service.GetProductsAsync(new ProductFilter { Page = 5 });
 
@@ -372,7 +372,7 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_PageNumberPastTheEnd_ClampsToTheLastPageInsteadOfErroring()
     {
         await using var context = CreateManyProductsContext(nameof(GetProducts_PageNumberPastTheEnd_ClampsToTheLastPageInsteadOfErroring), 25);
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Page = 999 });
 
@@ -384,10 +384,56 @@ public class ProductCatalogServiceTests
     public async Task GetProducts_NonPositivePage_ClampsToPageOneInsteadOfErroring()
     {
         await using var context = CreateManyProductsContext(nameof(GetProducts_NonPositivePage_ClampsToPageOneInsteadOfErroring), 25);
-        var service = new ProductCatalogService(context);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
 
         var result = await service.GetProductsAsync(new ProductFilter { Page = 0 });
 
         Assert.Equal(Enumerable.Range(1, 24), result.Items.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetProducts_ProductWithNoImages_HasANullPrimaryImageUrl()
+    {
+        await using var context = CreateContext(nameof(GetProducts_ProductWithNoImages_HasANullPrimaryImageUrl));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { CategoryId = 1 });
+
+        Assert.All(result.Items, p => Assert.Null(p.PrimaryImageUrl));
+    }
+
+    [Fact]
+    public async Task GetProducts_ProductWithAPrimaryImage_ExposesItsUrl()
+    {
+        await using var context = CreateContext(nameof(GetProducts_ProductWithAPrimaryImage_ExposesItsUrl));
+        var imageStore = new FakeProductImageStore();
+        var key = await imageStore.SaveAsync(new MemoryStream([1, 2, 3]), ".svg");
+        context.ProductImages.Add(new ProductImage
+        {
+            ProductId = 1,
+            StorageKey = key,
+            IsPrimary = true,
+            SortOrder = 0,
+            AltText = "Acrylic Paint Set",
+            Width = 600,
+            Height = 600
+        });
+        context.ProductImages.Add(new ProductImage
+        {
+            ProductId = 1,
+            StorageKey = "not-primary.svg",
+            IsPrimary = false,
+            SortOrder = 1,
+            AltText = "Acrylic Paint Set (view 2)",
+            Width = 600,
+            Height = 600
+        });
+        await context.SaveChangesAsync();
+        var service = new ProductCatalogService(context, imageStore);
+
+        var result = await service.GetProductsAsync(new ProductFilter());
+
+        var product = result.Items.Single(p => p.Id == 1);
+        Assert.Equal(imageStore.GetUrl(key), product.PrimaryImageUrl);
     }
 }
