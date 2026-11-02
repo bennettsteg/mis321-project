@@ -51,7 +51,9 @@ public class CatalogCardImageTests : IClassFixture<CraftStoreWebApplicationFacto
             return Task.CompletedTask;
         });
 
-        var html = await GetHtmlAsync("/SearchResults");
+        // Searched by name so this Product is isolated regardless of which page it would otherwise land on among
+        // the 100-Product standard catalog (ticket #17's pagination, 24 per page).
+        var html = await GetHtmlAsync("/SearchResults?searchText=Picture-less");
 
         Assert.Contains("Picture-less Test Product", html);
         var cardStart = html.IndexOf("Picture-less Test Product", StringComparison.Ordinal);
