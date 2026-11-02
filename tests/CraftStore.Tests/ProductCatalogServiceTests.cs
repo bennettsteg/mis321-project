@@ -467,6 +467,51 @@ public class ProductCatalogServiceTests
     }
 
     [Fact]
+    public async Task GetFeaturedProducts_ReturnsOnlyFeaturedProductsOrderedById()
+    {
+        await using var context = CreateSortContext(nameof(GetFeaturedProducts_ReturnsOnlyFeaturedProductsOrderedById));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetFeaturedProductsAsync();
+
+        // Only Id8 ("Cedar Beads") is Featured in CreateSortContext's fixture.
+        var product = Assert.Single(result);
+        Assert.Equal(8, product.Id);
+        Assert.Equal("Cedar Beads", product.Name);
+        Assert.Equal(5.00m, product.Price);
+    }
+
+    [Fact]
+    public async Task GetFeaturedProducts_WhenNoneAreFeatured_ReturnsAnEmptyList()
+    {
+        await using var context = CreateContext(nameof(GetFeaturedProducts_WhenNoneAreFeatured_ReturnsAnEmptyList));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetFeaturedProductsAsync();
+
+        Assert.Empty(result);
+    }
+
+    [Fact]
+    public async Task GetFeaturedProducts_ExposesThePrimaryImageUrlWhenOnePresent()
+    {
+        await using var context = CreateSortContext(nameof(GetFeaturedProducts_ExposesThePrimaryImageUrlWhenOnePresent));
+        var imageStore = new FakeProductImageStore();
+        var key = await imageStore.SaveAsync(new MemoryStream([4, 2]), ".svg");
+        context.ProductImages.Add(new ProductImage
+        {
+            ProductId = 8, StorageKey = key, IsPrimary = true, SortOrder = 0, AltText = "Cedar Beads", Width = 600, Height = 600
+        });
+        await context.SaveChangesAsync();
+        var service = new ProductCatalogService(context, imageStore);
+
+        var result = await service.GetFeaturedProductsAsync();
+
+        var product = Assert.Single(result);
+        Assert.Equal(imageStore.GetUrl(key), product.PrimaryImageUrl);
+    }
+
+    [Fact]
     public async Task GetProducts_ProductWithAPrimaryImage_ExposesItsUrl()
     {
         await using var context = CreateContext(nameof(GetProducts_ProductWithAPrimaryImage_ExposesItsUrl));

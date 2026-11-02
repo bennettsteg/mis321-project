@@ -52,10 +52,7 @@ public class ProductCatalogService(CraftStoreDbContext context, IProductImageSto
             .Select(p => new { p.Id, p.Name, p.Price, CategoryName = p.Category!.Name, p.Aisle, InStock = p.StockQuantity > 0 })
             .ToListAsync();
 
-        var productIds = products.Select(p => p.Id).ToList();
-        var primaryImageKeysByProductId = await context.ProductImages
-            .Where(i => i.IsPrimary && productIds.Contains(i.ProductId))
-            .ToDictionaryAsync(i => i.ProductId, i => i.StorageKey);
+        var primaryImageUrlsByProductId = await GetPrimaryImageUrlsByProductIdAsync(products.Select(p => p.Id));
 
         var items = products
             .Select(p => new ProductDto(
@@ -65,7 +62,7 @@ public class ProductCatalogService(CraftStoreDbContext context, IProductImageSto
                 p.CategoryName,
                 p.Aisle,
                 p.InStock,
-                primaryImageKeysByProductId.TryGetValue(p.Id, out var storageKey) ? imageStore.GetUrl(storageKey) : null))
+                primaryImageUrlsByProductId.GetValueOrDefault(p.Id)))
             .ToList();
 
         return new ProductSearchResult(items, totalCount);
@@ -73,10 +70,62 @@ public class ProductCatalogService(CraftStoreDbContext context, IProductImageSto
 
     public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync()
     {
-        return await context.Categories
+        var categories = await context.Categories
             .OrderBy(c => c.Name)
-            .Select(c => new CategoryDto(c.Id, c.Name))
+            .Select(c => new { c.Id, c.Name })
             .ToListAsync();
+
+        // The Landing Page's "Shop by category" cover picture (ticket #20): the Primary Image of each Category's
+        // lowest-Id Product. No new Category column - computed here rather than via a parallel lookup method.
+        var firstProductIdByCategoryId = await context.Products
+            .GroupBy(p => p.CategoryId)
+            .Select(g => new { CategoryId = g.Key, FirstProductId = g.Min(p => p.Id) })
+            .ToDictionaryAsync(x => x.CategoryId, x => x.FirstProductId);
+
+        var primaryImageUrlsByProductId = await GetPrimaryImageUrlsByProductIdAsync(firstProductIdByCategoryId.Values);
+
+        return categories
+            .Select(c => new CategoryDto(
+                c.Id,
+                c.Name,
+                firstProductIdByCategoryId.TryGetValue(c.Id, out var firstProductId)
+                    ? primaryImageUrlsByProductId.GetValueOrDefault(firstProductId)
+                    : null))
+            .ToList();
+    }
+
+    public async Task<IReadOnlyList<ProductDto>> GetFeaturedProductsAsync()
+    {
+        var products = await context.Products
+            .Where(p => p.Featured)
+            .OrderBy(p => p.Id)
+            .Select(p => new { p.Id, p.Name, p.Price, CategoryName = p.Category!.Name, p.Aisle, InStock = p.StockQuantity > 0 })
+            .ToListAsync();
+
+        var primaryImageUrlsByProductId = await GetPrimaryImageUrlsByProductIdAsync(products.Select(p => p.Id));
+
+        return products
+            .Select(p => new ProductDto(
+                p.Id,
+                p.Name,
+                p.Price,
+                p.CategoryName,
+                p.Aisle,
+                p.InStock,
+                primaryImageUrlsByProductId.GetValueOrDefault(p.Id)))
+            .ToList();
+    }
+
+    /// <summary>Primary Image URL (see GLOSSARY.md) for each given Product id that has one; Products without a
+    /// Primary Image are simply absent from the result, so callers should fall back to a placeholder tile.</summary>
+    private async Task<Dictionary<int, string>> GetPrimaryImageUrlsByProductIdAsync(IEnumerable<int> productIds)
+    {
+        var ids = productIds.ToList();
+        var primaryImageKeysByProductId = await context.ProductImages
+            .Where(i => i.IsPrimary && ids.Contains(i.ProductId))
+            .ToDictionaryAsync(i => i.ProductId, i => i.StorageKey);
+
+        return primaryImageKeysByProductId.ToDictionary(kvp => kvp.Key, kvp => imageStore.GetUrl(kvp.Value));
     }
 
     public async Task<ProductDetailDto?> GetProductByIdAsync(int id)

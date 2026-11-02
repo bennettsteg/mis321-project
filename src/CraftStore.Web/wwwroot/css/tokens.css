@@ -2,6 +2,7 @@
 :root {
   --color-primary: #0066cc;
   --color-primary-focus: #0071e3;
+  --color-primary-on-dark: #2997ff;
   --color-ink: #1d1d1f;
   --color-ink-muted-80: #333333;
   --color-ink-muted-48: #7a7a7a;
@@ -9,7 +10,9 @@
   --color-canvas: #ffffff;
   --color-canvas-parchment: #f5f5f7;
   --color-surface-black: #000000;
+  --color-surface-tile-1: #272729;
   --color-on-dark: #ffffff;
+  --color-body-muted: #cccccc;
   --color-on-primary: #ffffff;
 
   --font-family-display: "SF Pro Display", system-ui, -apple-system, sans-serif;

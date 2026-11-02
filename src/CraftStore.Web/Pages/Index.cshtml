@@ -1,7 +1,9 @@
 @page
+@using System.Globalization
 @model IndexModel
 @{
     ViewData["Title"] = "Home";
+    var us = CultureInfo.GetCultureInfo("en-US");
 }
 
 <section class="hero">
@@ -10,9 +12,57 @@
   <a class="button-store-hero" asp-page="/SearchResults">Shop the catalog</a>
 </section>
 
-<section class="category-tiles" aria-label="Browse by category">
-  @foreach (var category in Model.Categories)
-  {
-    <a class="category-tile" asp-page="/SearchResults" asp-route-categoryId="@category.Id">@category.Name</a>
-  }
+<section class="category-section" aria-label="Shop by category">
+  <h2 class="category-section__heading">Shop by category</h2>
+  <div class="category-grid">
+    @foreach (var category in Model.Categories)
+    {
+      <a class="category-cover-card" asp-page="/SearchResults" asp-route-categoryId="@category.Id">
+        @if (category.CoverImageUrl is not null)
+        {
+          <img class="category-cover-card__image" src="@category.CoverImageUrl" alt="@category.Name" loading="lazy" />
+        }
+        else
+        {
+          <div class="category-cover-card__image-placeholder" aria-hidden="true"></div>
+        }
+        <span class="category-cover-card__name">@category.Name</span>
+      </a>
+    }
+  </div>
+</section>
+
+@if (Model.FeaturedProducts.Count > 0)
+{
+  <section class="featured-products" aria-label="Featured Products">
+    <div class="featured-products__inner">
+      <h2 class="featured-products__heading">Featured Products</h2>
+      <div class="product-grid">
+        @foreach (var product in Model.FeaturedProducts)
+        {
+          <article class="product-card">
+            <a class="product-card__image-link" asp-page="/Products" asp-route-id="@product.Id">
+              @if (product.PrimaryImageUrl is not null)
+              {
+                <img class="product-card__image" src="@product.PrimaryImageUrl" alt="@product.Name" loading="lazy" />
+              }
+              else
+              {
+                <div class="product-card__image-placeholder" aria-hidden="true"></div>
+              }
+            </a>
+            <a class="product-card__name-link" asp-page="/Products" asp-route-id="@product.Id">
+              <span class="product-card__name">@product.Name</span>
+            </a>
+            <span class="product-card__price">@product.Price.ToString("C2", us)</span>
+          </article>
+        }
+      </div>
+    </div>
+  </section>
+}
+
+<section class="chat-invite" aria-label="Ask our chat assistant">
+  <h2 class="chat-invite__heading">Not sure where to start?</h2>
+  <p class="chat-invite__body">Open the chat icon in the corner of this page and ask our assistant where something is, what aisle it's in, or about our return policy.</p>
 </section>

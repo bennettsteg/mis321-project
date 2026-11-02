@@ -7,6 +7,11 @@ namespace CraftStore.Web.Pages;
 public class IndexModel(IProductCatalogService catalogService) : PageModel
 {
     public IReadOnlyList<CategoryDto> Categories { get; private set; } = [];
+    public IReadOnlyList<ProductDto> FeaturedProducts { get; private set; } = [];
 
-    public async Task OnGetAsync() => Categories = await catalogService.GetCategoriesAsync();
+    public async Task OnGetAsync()
+    {
+        Categories = await catalogService.GetCategoriesAsync();
+        FeaturedProducts = await catalogService.GetFeaturedProductsAsync();
+    }
 }
