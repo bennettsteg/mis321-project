@@ -1,135 +1,162 @@
 ---
-version: alpha
-name: Apple-design-analysis
-description: A photography-first interface that turns marketing into a museum gallery. Edge-to-edge product tiles alternate light and dark canvases, framed by SF Pro Display headlines with negative letter-spacing and a single Action Blue (#0066cc) interactive color. UI chrome recedes so the product can speak — no decorative gradients, no shadows on chrome, only the one signature drop-shadow under product imagery resting on a surface.
+version: beta
+name: Modern-Retail-Craft-Store
+description: A welcoming, utility-first retail storefront combining the clear shopping patterns of a large online marketplace with the warm, colorful personality of a craft and hobby store. The interface prioritizes product discovery, search, category browsing, promotions, pricing, and purchase confidence. Warm neutrals form the foundation; deep teal and a clear mid-blue share the core UI palette (teal for purchase actions, blue for navigation, links, selection, and information), with craft-inspired orange and occasional seasonal colors providing promotional personality.
 
 colors:
-  primary: "#0066cc"
-  primary-focus: "#0071e3"
-  primary-on-dark: "#2997ff"
-  ink: "#1d1d1f"
-  body: "#1d1d1f"
-  body-on-dark: "#ffffff"
-  body-muted: "#cccccc"
-  ink-muted-80: "#333333"
-  ink-muted-48: "#7a7a7a"
-  divider-soft: "#f0f0f0"
-  hairline: "#e0e0e0"
-  canvas: "#ffffff"
-  canvas-parchment: "#f5f5f7"
-  surface-pearl: "#fafafc"
-  surface-tile-1: "#272729"
-  surface-tile-2: "#2a2a2c"
-  surface-tile-3: "#252527"
-  surface-black: "#000000"
-  surface-chip-translucent: "#d2d2d7"
-  on-primary: "#ffffff"
-  on-dark: "#ffffff"
+  primary: "#176B63"
+  primary-hover: "#12584F"
+  primary-active: "#0E4942"
+  primary-soft: "#E7F2EF"
+  primary-on-dark: "#A9D8CF"
+  blue: "#2A6FB0"
+  blue-hover: "#215A91"
+  blue-active: "#1A4A78"
+  blue-soft: "#E6F0FA"
+  blue-on-dark: "#A8CDEE"
+  secondary: "#E87532"
+  secondary-hover: "#D96325"
+  secondary-soft: "#FFF0E6"
+  accent-gold: "#F2C14E"
+  accent-lilac: "#8C78B8"
+  accent-pink: "#D96B83"
+  ink: "#252A28"
+  body: "#414946"
+  body-muted: "#68716D"
+  body-subtle: "#87908B"
+  body-on-dark: "#FFFFFF"
+  canvas: "#FFFFFF"
+  canvas-warm: "#F7F5F0"
+  canvas-soft: "#F1EEE7"
+  surface: "#FFFFFF"
+  surface-raised: "#FFFFFF"
+  surface-dark: "#1F3B4D"
+  surface-promo: "#FCE9D9"
+  surface-green: "#E8F1EC"
+  surface-blue: "#E3EEF8"
+  surface-yellow: "#FFF4D5"
+  border: "#DEDCD5"
+  border-strong: "#BDBBB3"
+  divider: "#ECEAE4"
+  success: "#287A48"
+  success-soft: "#E8F4EB"
+  warning: "#A96812"
+  warning-soft: "#FFF3D9"
+  error: "#B83B32"
+  error-soft: "#FCEBE9"
+  info: "#2A6FB0"
+  info-soft: "#E6F0FA"
+  focus: "#2F8FD8"
+  on-primary: "#FFFFFF"
+  on-blue: "#FFFFFF"
+  on-secondary: "#FFFFFF"
+  on-dark: "#FFFFFF"
 
 typography:
   hero-display:
-    fontFamily: "SF Pro Display, system-ui, -apple-system, sans-serif"
-    fontSize: 56px
-    fontWeight: 600
-    lineHeight: 1.07
-    letterSpacing: -0.28px
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 44px
+    fontWeight: 700
+    lineHeight: 1.08
+    letterSpacing: -0.8px
   display-lg:
-    fontFamily: "SF Pro Display, system-ui, -apple-system, sans-serif"
-    fontSize: 40px
-    fontWeight: 600
-    lineHeight: 1.1
-    letterSpacing: 0
-  display-md:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
+    fontFamily: "Inter, Arial, sans-serif"
     fontSize: 34px
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: -0.5px
+  display-md:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 26px
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: -0.25px
+  section-title:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 22px
+    fontWeight: 700
+    lineHeight: 1.25
+    letterSpacing: -0.15px
+  card-title:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 16px
     fontWeight: 600
-    lineHeight: 1.47
-    letterSpacing: -0.374px
+    lineHeight: 1.35
+    letterSpacing: 0
   lead:
-    fontFamily: "SF Pro Display, system-ui, -apple-system, sans-serif"
-    fontSize: 28px
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 19px
     fontWeight: 400
-    lineHeight: 1.14
-    letterSpacing: 0.196px
-  lead-airy:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 24px
-    fontWeight: 300
     lineHeight: 1.5
     letterSpacing: 0
-  tagline:
-    fontFamily: "SF Pro Display, system-ui, -apple-system, sans-serif"
-    fontSize: 21px
-    fontWeight: 600
-    lineHeight: 1.19
-    letterSpacing: 0.231px
   body-strong:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 17px
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 15px
     fontWeight: 600
-    lineHeight: 1.24
-    letterSpacing: -0.374px
+    lineHeight: 1.45
+    letterSpacing: 0
   body:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 17px
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 15px
     fontWeight: 400
-    lineHeight: 1.47
-    letterSpacing: -0.374px
-  dense-link:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 17px
+    lineHeight: 1.55
+    letterSpacing: 0
+  body-small:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 14px
     fontWeight: 400
-    lineHeight: 2.41
+    lineHeight: 1.45
     letterSpacing: 0
   caption:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 14px
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 12px
     fontWeight: 400
-    lineHeight: 1.43
-    letterSpacing: -0.224px
+    lineHeight: 1.4
+    letterSpacing: 0
   caption-strong:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 12px
+    fontWeight: 700
+    lineHeight: 1.35
+    letterSpacing: 0.1px
+  price:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 19px
+    fontWeight: 700
+    lineHeight: 1.2
+    letterSpacing: -0.2px
+  price-large:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 28px
+    fontWeight: 700
+    lineHeight: 1.15
+    letterSpacing: -0.4px
+  button:
+    fontFamily: "Inter, Arial, sans-serif"
     fontSize: 14px
     fontWeight: 600
-    lineHeight: 1.29
-    letterSpacing: -0.224px
-  button-large:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 18px
-    fontWeight: 300
-    lineHeight: 1.0
+    lineHeight: 1.2
     letterSpacing: 0
-  button-utility:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 14px
-    fontWeight: 400
-    lineHeight: 1.29
-    letterSpacing: -0.224px
-  fine-print:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 12px
-    fontWeight: 400
-    lineHeight: 1.0
-    letterSpacing: -0.12px
-  micro-legal:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 10px
-    fontWeight: 400
-    lineHeight: 1.3
-    letterSpacing: -0.08px
   nav-link:
-    fontFamily: "SF Pro Text, system-ui, -apple-system, sans-serif"
-    fontSize: 12px
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 13px
+    fontWeight: 500
+    lineHeight: 1.3
+    letterSpacing: 0
+  fine-print:
+    fontFamily: "Inter, Arial, sans-serif"
+    fontSize: 11px
     fontWeight: 400
-    lineHeight: 1.0
-    letterSpacing: -0.12px
+    lineHeight: 1.4
+    letterSpacing: 0
 
 rounded:
   none: 0px
-  xs: 5px
-  sm: 8px
-  md: 11px
-  lg: 18px
+  xs: 3px
+  sm: 5px
+  md: 8px
+  lg: 12px
+  xl: 16px
   pill: 9999px
   full: 9999px
 
@@ -137,491 +164,652 @@ spacing:
   xxs: 4px
   xs: 8px
   sm: 12px
-  md: 17px
+  md: 16px
   lg: 24px
   xl: 32px
   xxl: 48px
-  section: 80px
+  section: 56px
+  page: 64px
 
 components:
-  button-primary:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.pill}"
-    padding: 11px 22px
-  button-primary-focus:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.pill}"
-  button-primary-active:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.pill}"
-  button-secondary-pill:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.primary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.pill}"
-    padding: 11px 22px
-  button-dark-utility:
-    backgroundColor: "{colors.ink}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.button-utility}"
-    rounded: "{rounded.sm}"
-    padding: 8px 15px
-  button-pearl-capsule:
-    backgroundColor: "{colors.surface-pearl}"
-    textColor: "{colors.ink-muted-80}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.md}"
-    padding: 8px 14px
-  button-store-hero:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    typography: "{typography.button-large}"
-    rounded: "{rounded.pill}"
-    padding: 14px 28px
-  button-icon-circular:
-    backgroundColor: "{colors.surface-chip-translucent}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.full}"
-    size: 44px
-  text-link:
-    backgroundColor: transparent
-    textColor: "{colors.primary}"
-    typography: "{typography.body}"
-  text-link-on-dark:
-    backgroundColor: transparent
-    textColor: "{colors.primary-on-dark}"
-    typography: "{typography.body}"
+  announcement-bar:
+    backgroundColor: "{colors.surface-dark}"
+    textColor: "{colors.body-on-dark}"
+    typography: "{typography.caption-strong}"
+    padding: 8px 16px
   top-bar:
-    backgroundColor: "{colors.surface-black}"
-    textColor: "{colors.on-dark}"
+    backgroundColor: "{colors.surface-dark}"
+    textColor: "{colors.body-on-dark}"
     typography: "{typography.nav-link}"
-  category-strip:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink-muted-80}"
-    typography: "{typography.nav-link}"
-  sub-nav-frosted:
-    backgroundColor: "{colors.canvas-parchment}"
-    textColor: "{colors.ink}"
-    typography: "{typography.tagline}"
-    height: 52px
-  product-tile-light:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.display-lg}"
-    rounded: "{rounded.none}"
-    padding: 80px
-  product-tile-parchment:
-    backgroundColor: "{colors.canvas-parchment}"
-    textColor: "{colors.ink}"
-    typography: "{typography.display-lg}"
-    rounded: "{rounded.none}"
-    padding: 80px
-  product-tile-dark:
-    backgroundColor: "{colors.surface-tile-1}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.display-lg}"
-    rounded: "{rounded.none}"
-    padding: 80px
-  product-tile-dark-2:
-    backgroundColor: "{colors.surface-tile-2}"
-    textColor: "{colors.on-dark}"
-    rounded: "{rounded.none}"
-  product-tile-dark-3:
-    backgroundColor: "{colors.surface-tile-3}"
-    textColor: "{colors.on-dark}"
-    rounded: "{rounded.none}"
-  store-utility-card:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body-strong}"
-    rounded: "{rounded.lg}"
-    padding: 24px
-  product-card-image:
-    backgroundColor: "{colors.canvas-parchment}"
-    rounded: "{rounded.sm}"
-    aspectRatio: "1 / 1"
-  product-card-image-placeholder:
-    backgroundColor: "{colors.canvas-parchment}"
-    rounded: "{rounded.sm}"
-    aspectRatio: "1 / 1"
-  configurator-option-chip:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    typography: "{typography.caption}"
-    rounded: "{rounded.pill}"
-    padding: 12px 16px
-  configurator-option-chip-selected:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.ink}"
-    rounded: "{rounded.pill}"
+    padding: 14px 24px
   search-input:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
     typography: "{typography.body}"
-    rounded: "{rounded.pill}"
-    padding: 12px 20px
+    rounded: "{rounded.md}"
+    padding: 11px 14px
     height: 44px
-  search-sidebar:
+  search-submit:
+    backgroundColor: "{colors.accent-gold}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    size: 44px
+  category-strip:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
+    typography: "{typography.nav-link}"
+    padding: 12px 24px
+  category-strip-active:
+    backgroundColor: "{colors.blue-soft}"
+    textColor: "{colors.blue}"
+    typography: "{typography.nav-link}"
+    rounded: "{rounded.md}"
+  link:
+    textColor: "{colors.blue}"
+    typography: "{typography.body}"
+  link-hover:
+    textColor: "{colors.blue-hover}"
+  button-primary:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: 12px 20px
+  button-primary-hover:
+    backgroundColor: "{colors.primary-hover}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.md}"
+  button-blue:
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.on-blue}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: 12px 20px
+  button-blue-hover:
+    backgroundColor: "{colors.blue-hover}"
+    textColor: "{colors.on-blue}"
+    rounded: "{rounded.md}"
+  button-secondary:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.on-secondary}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: 12px 20px
+  button-outline:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.blue}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: 11px 19px
+  button-quiet:
+    backgroundColor: "{colors.blue-soft}"
+    textColor: "{colors.blue}"
+    typography: "{typography.button}"
+    rounded: "{rounded.md}"
+    padding: 9px 14px
+  button-icon:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    size: 40px
+  hero-promo:
+    backgroundColor: "{colors.surface-promo}"
+    textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
-  product-gallery-main:
-    backgroundColor: "{colors.canvas-parchment}"
+    padding: 40px
+  hero-promo-blue:
+    backgroundColor: "{colors.surface-blue}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: 40px
+  category-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: 12px
+  product-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: 12px
+  product-card-image:
+    backgroundColor: "{colors.canvas-warm}"
     rounded: "{rounded.sm}"
     aspectRatio: "1 / 1"
+  product-card-image-placeholder:
+    backgroundColor: "{colors.canvas-warm}"
+    rounded: "{rounded.sm}"
+    aspectRatio: "1 / 1"
+  product-badge:
+    backgroundColor: "{colors.secondary}"
+    textColor: "{colors.on-secondary}"
+    rounded: "{rounded.xs}"
+    padding: 4px 7px
+  product-badge-new:
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.on-blue}"
+    rounded: "{rounded.xs}"
+    padding: 4px 7px
+  info-banner:
+    backgroundColor: "{colors.info-soft}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: 12px 16px
+  filter-sidebar:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.lg}"
+  filter-control:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: 10px 12px
+  filter-control-selected:
+    backgroundColor: "{colors.blue-soft}"
+    textColor: "{colors.blue}"
+    rounded: "{rounded.md}"
+    padding: 10px 12px
+  product-gallery-main:
+    backgroundColor: "{colors.canvas-warm}"
+    rounded: "{rounded.md}"
+    aspectRatio: "1 / 1"
   product-gallery-thumb:
-    backgroundColor: "{colors.canvas-parchment}"
+    backgroundColor: "{colors.canvas-warm}"
     rounded: "{rounded.sm}"
     aspectRatio: "1 / 1"
   buy-box:
-    backgroundColor: "{colors.canvas}"
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.lg}"
+  store-utility-card:
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.md}"
+    padding: "{spacing.lg}"
+  featured-products-band:
+    backgroundColor: "{colors.canvas-warm}"
+    textColor: "{colors.ink}"
+    padding: "{spacing.section}"
+  chat-invite-tile:
+    backgroundColor: "{colors.surface-blue}"
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
-    padding: "{spacing.lg}"
+    padding: "{spacing.section}"
   pagination-link:
-    backgroundColor: "{colors.canvas}"
-    textColor: "{colors.primary}"
-    typography: "{typography.body}"
-    rounded: "{rounded.pill}"
-    height: 44px
+    backgroundColor: "{colors.surface}"
+    textColor: "{colors.blue}"
+    rounded: "{rounded.md}"
+    height: 40px
   pagination-link-active:
-    backgroundColor: "{colors.primary}"
-    textColor: "{colors.on-primary}"
-    rounded: "{rounded.pill}"
-  floating-sticky-bar:
-    backgroundColor: "{colors.canvas-parchment}"
-    textColor: "{colors.ink}"
-    typography: "{typography.body}"
-    height: 64px
-    padding: 12px 32px
-  environment-quote-card:
-    backgroundColor: "{colors.surface-tile-1}"
-    textColor: "{colors.on-dark}"
-    typography: "{typography.display-lg}"
-    rounded: "{rounded.none}"
-    padding: 80px
+    backgroundColor: "{colors.blue}"
+    textColor: "{colors.on-blue}"
+    rounded: "{rounded.md}"
   footer:
-    backgroundColor: "{colors.canvas-parchment}"
-    textColor: "{colors.ink-muted-80}"
-    typography: "{typography.fine-print}"
-    padding: 64px
+    backgroundColor: "{colors.surface-dark}"
+    textColor: "{colors.body-on-dark}"
+    padding: 48px 32px
 ---
 
 ## Overview
 
-Apple's web presence is a masterclass in **reverent product photography framed by near-invisible UI**. Every page is a stack of edge-to-edge product "tiles" — alternating light and dark canvases, each centered on a hero headline, a one-line tagline, two tiny blue pill CTAs, and an impossibly crisp product render. Nothing competes with the product. Typography is confident but quiet; color is either pure white, an off-white parchment, or a near-black tile; interactive elements are a single, quiet blue.
+This design system describes a **modern retail and craft-store storefront**. It combines the familiar shopping efficiency of a large marketplace with the approachable, creative personality of a specialty craft retailer. The site should feel easy to browse, easy to search, and comfortable to shop—not like a luxury product launch or a minimalist technology landing page.
 
-Density is unusually low even by contemporary SaaS standards. Each tile occupies roughly one viewport, and there is no decorative chrome — no borders, no gradients, no decorative frames, no shadows on headlines. Elevation appears only when a product image rests on a surface (a single soft `rgba(0, 0, 0, 0.22) 3px 5px 30px` drop for visual weight). The result is a catalog that feels more like a museum gallery: the wall disappears and the artifact takes over.
+The interface is organized around shopping tasks: discovering departments, finding products, comparing prices, checking availability, and adding items to a cart. Navigation and product information are visible and practical. Promotions and editorial imagery add personality, but never make basic shopping actions difficult to find.
 
-Store and shop surfaces retain the same chassis but switch modes. The product configurator (iPhone 17 Pro, accessories grid) introduces a tight grid of white utility cards at `{rounded.lg}` (18px) radius with a thin border, paired with a persistent thin sub-nav strip. The environment page leans darker and more editorial. Across all five surfaces the typographic system, spacing rhythm, and the single blue accent are consistent — this is one design language expressed at different volumes.
+### Key characteristics
 
-**Key Characteristics:**
-- Photography-first presentation; UI recedes so the product can speak.
-- Alternating full-bleed tile sections: white/parchment ↔ near-black, with the color change itself acting as the section divider.
-- Single blue accent (`{colors.primary}` — #0066cc) carries every interactive element. No second brand color exists.
-- Two button grammars: tiny blue pill CTAs (`{rounded.pill}`) and compact utility rects (`{rounded.sm}`).
-- SF Pro Display + SF Pro Text — negative letter-spacing at display sizes for the signature "Apple tight" headline feel.
-- Whisper-soft elevation used only when a product image needs to breathe — exactly one drop-shadow in the entire system.
-- Tight two-row nav: the shared Storefront `{component.top-bar}` (logo, search, account) with its `{component.category-strip}` underneath + the product-specific `{component.sub-nav-frosted}` with persistent right-aligned primary CTA.
-- Section rhythm across multiple pages: light hero → dark product tile → light utility tile → dark tile → parchment footer — a predictable pulse.
+- **Retail-first information hierarchy:** search, categories, offers, products, prices, availability, and cart actions are prominent.
+- **Warm, approachable visual identity:** off-white backgrounds, deep teal, a clear mid-blue, craft orange, and occasional soft seasonal colors.
+- **Teal and blue as a working pair:** teal marks purchase and commitment actions; blue marks navigation, links, selection, and information. Together they give the interface a fresh, trustworthy base that the warm neutrals and orange promotions play against.
+- **Useful density:** show enough products and information to make browsing efficient without making the interface cramped.
+- **Consistent product cards:** image, product name, price, optional rating or availability, and a clear action.
+- **Promotional storytelling:** seasonal campaigns, project inspiration, featured collections, and category spotlights.
+- **Clear navigation:** a strong header, a visible search field, a category row, and predictable page structure.
+- **Practical UI over spectacle:** avoid oversized full-screen product tiles, excessive whitespace, and decorative effects that push shopping content below the fold.
+
+The design should feel closer to a well-organized retail catalog than a luxury brand campaign. Use Amazon as a reference for shopping utility and information architecture; use Michaels as a reference for warmth, color, craft inspiration, and seasonal merchandising. Do not copy either site's exact layouts or branding.
 
 ## Colors
 
-> **Source pages analyzed:** homepage, environment, store, iPhone 17 Pro buy page, accessories index. The color system is identical across all five surfaces; only the surface-mode mix differs.
+### Brand palette
 
-### Brand & Accent
-- **Action Blue** (`{colors.primary}` — #0066cc): The single brand-level interactive color. All text links, all blue pill CTAs ("Learn more", "Buy"), and the focus ring root. This is Apple's quiet but universal "click me" signal. Press state shifts to a slightly darker variant via the active scale transform rather than a hex change.
-- **Focus Blue** (`{colors.primary-focus}` — #0071e3): A marginally brighter sibling of Action Blue, reserved for the keyboard focus ring on buttons (`outline: 2px solid`).
-- **Sky Link Blue** (`{colors.primary-on-dark}` — #2997ff): A brighter blue used on dark surfaces for in-copy links and inline callouts, where Action Blue would disappear against the tile background.
+- **Deep Teal** (`{colors.primary}` — #176B63): Purchase and commitment color. Use for Add to cart, Checkout, Continue, and other primary buttons.
+- **Craft Blue** (`{colors.blue}` — #2A6FB0): Navigation and selection color. Use for text links, the active category, selected filters, outline and quiet buttons, pagination, the selected gallery thumbnail, "New" badges, and informational messaging. Blue is a common color across the interface and should appear on most pages.
+- **Craft Orange** (`{colors.secondary}` — #E87532): Promotional accent for sale messaging, limited-time offers, campaign graphics, and occasional secondary calls to action. Do not use it for every interactive element.
+- **Warm Gold** (`{colors.accent-gold}` — #F2C14E): Search submit button, small highlights, offer markers, and cheerful craft-inspired accents.
+- **Lilac and Pink** (`{colors.accent-lilac}`, `{colors.accent-pink}`): Optional supporting colors for category artwork, seasonal campaigns, and creative content. Use sparingly and only when relevant to the content.
 
-### Surface
-- **Pure White** (`{colors.canvas}` — #ffffff): The dominant canvas. Content, utility cards, store tiles, configurator grids.
-- **Parchment** (`{colors.canvas-parchment}` — #f5f5f7): The signature Apple off-white. Used for alternating light tiles, footer region, and the default page canvas in store utility sections. Just different enough from white to create rhythm.
-- **Pearl Button** (`{colors.surface-pearl}` — #fafafc): A near-white used as the fill for secondary "ghost" buttons — lighter than the parchment canvas so the button still reads as a button against `{colors.canvas-parchment}`.
-- **Near-Black Tile 1** (`{colors.surface-tile-1}` — #272729): The primary dark-tile surface on the homepage product grid.
-- **Near-Black Tile 2** (`{colors.surface-tile-2}` — #2a2a2c): A micro-step lighter — used where a dark tile sits directly above or below Tile 1 to create the faintest separation.
-- **Near-Black Tile 3** (`{colors.surface-tile-3}` — #252527): A micro-step darker — used at the bottom of the stack and in embedded video/player frames.
-- **Pure Black** (`{colors.surface-black}` — #000000): Reserved for true void — video player backgrounds, edge-to-edge photographic overlays, the global nav bar background.
-- **Translucent Chip Gray** (`{colors.surface-chip-translucent}` — #d2d2d7): The base hex of the translucent gray chip used over photography for circular control buttons. In production, applied at ~64% alpha as `rgba(210, 210, 215, 0.64)`.
+### Blue family
 
-### Text
-- **Near-Black Ink** (`{colors.ink}` — #1d1d1f): The voice of every headline, every body paragraph, and the dark utility button's fill. Chosen instead of pure black to keep the page feeling photographic rather than printed.
-- **Body** (`{colors.body}` — #1d1d1f): Same hex as ink — Apple uses one near-black tone for all text on light surfaces.
-- **Body On Dark** (`{colors.body-on-dark}` — #ffffff): All text on dark tiles and on the global nav bar.
-- **Body Muted** (`{colors.body-muted}` — #cccccc): Secondary copy on dark tiles where pure white would be too loud.
-- **Ink Muted 80** (`{colors.ink-muted-80}` — #333333): Body text on the white Pearl Button surface — slightly softer than pure black.
-- **Ink Muted 48** (`{colors.ink-muted-48}` — #7a7a7a): Disabled button text and legal fine-print.
+| Token | Hex | Use |
+|---|---|---|
+| `{colors.blue}` | #2A6FB0 | Links, selected states, outline buttons, active pagination, "New" badge |
+| `{colors.blue-hover}` | #215A91 | Hover state for blue links and buttons |
+| `{colors.blue-active}` | #1A4A78 | Pressed state |
+| `{colors.blue-soft}` | #E6F0FA | Quiet button fill, selected filter and active category backgrounds, info messages |
+| `{colors.surface-blue}` | #E3EEF8 | Chat invitation tile, project/how-to sections, alternate hero backgrounds |
+| `{colors.blue-on-dark}` | #A8CDEE | Links and accents on the dark header and footer |
+| `{colors.focus}` | #2F8FD8 | Keyboard focus outline (a brighter blue so it stays distinct from selected states) |
 
-### Hairlines & Borders
-- **Divider Soft** (`{colors.divider-soft}` — #f0f0f0): The "border" tone on secondary buttons — functions as a ring shadow rather than a hard line. In production, often applied as `rgba(0, 0, 0, 0.04)`.
-- **Hairline** (`{colors.hairline}` — #e0e0e0): The 1px hairline border on store utility cards and configurator chips.
+### Surfaces
 
-### Brand Gradient
-**No decorative gradients.** Atmospheric depth on product photography (the iPhone 17 Pro camera plate, the Apple Watch bands, AirPods reflections) is inherent to the imagery, not a CSS gradient overlay. The environment page's hero uses photographic atmosphere (mountain vista at dawn) but no gradient tokens are defined. Apple is the rare luxury-brand site with zero gradient-based design tokens.
+- **White** (`{colors.canvas}`): Main content surface and product-card background.
+- **Warm Canvas** (`{colors.canvas-warm}`): Main page background for catalog pages, image placeholders, and alternating content sections.
+- **Soft Canvas** (`{colors.canvas-soft}`): Secondary background for subtle grouping and content separation.
+- **Deep Slate Blue** (`{colors.surface-dark}` — #1F3B4D): Main header, footer, and selected high-contrast promotional sections. Its blue undertone ties the chrome to the blue and teal accents.
+- **Promo Peach** (`{colors.surface-promo}`): Warm promotional hero and campaign background.
+- **Soft Blue** (`{colors.surface-blue}`): Project inspiration, assistant invitations, helpful guides, and cool-toned campaign backgrounds.
+- **Soft Green** (`{colors.surface-green}`): Sustainability, community, and nature-themed sections.
+- **Soft Yellow** (`{colors.surface-yellow}`): Seasonal notices and offer callouts.
+
+### Text and status colors
+
+- Use `{colors.ink}` for headings and primary content.
+- Use `{colors.body}` for paragraphs and descriptions.
+- Use `{colors.body-muted}` for supporting details, metadata, and secondary labels.
+- Use `{colors.body-subtle}` for timestamps or low-priority helper text only.
+- Use `{colors.success}`, `{colors.warning}`, `{colors.error}`, and `{colors.info}` for status messaging, paired with their soft background tokens where appropriate. Info uses blue.
+- Maintain accessible contrast. Do not place small white text on the gold accent.
+
+### Color usage principles
+
+- Teal buys; blue navigates. Use teal for actions that add to cart or advance checkout, and blue for links, selection, and secondary actions.
+- Orange is the promotional color. Do not use it for routine interactive states.
+- Do not place a teal button and a blue button of equal weight side by side; pair the primary teal button with a blue outline or quiet button.
+- Gold should draw attention to a small number of high-value elements, especially the search submit control.
+- Seasonal colors may appear in campaign artwork, but should not change the core UI palette.
+- Avoid large areas of pure black. Use the deep slate blue surface instead.
+- Avoid gradients as a default UI treatment. A subtle gradient may be used inside a campaign image or promotional artwork, but not as a replacement for clear surface hierarchy.
 
 ## Typography
 
-### Font Family
-- **Display**: `SF Pro Display, system-ui, -apple-system, sans-serif` — Apple's proprietary display face, optimized for sizes ≥ 19px. Defines the voice of every headline.
-- **Body / UI**: `SF Pro Text, system-ui, -apple-system, sans-serif` — the text-optimized variant used for body copy, captions, buttons, and links below 20px.
-- **OpenType features**: `font-variant-numeric: numerator` is enabled on numeric links (pricing tables, spec sheets). Display sizes rely on tight tracking rather than contextual ligatures.
+### Font family
+
+Use **Inter** as the primary typeface, with Arial and sans-serif fallbacks. The visual voice should be straightforward, readable, and friendly. Avoid Apple-specific font stacks and exaggerated negative letter spacing.
 
 ### Hierarchy
 
-| Token | Size | Weight | Line Height | Letter Spacing | Use |
-|---|---|---|---|---|---|
-| `{typography.hero-display}` | 56px | 600 | 1.07 | -0.28px | Hero headline; the signature "Apple tight" tracking |
-| `{typography.display-lg}` | 40px | 600 | 1.10 | 0 | Tile headlines atop every product tile |
-| `{typography.display-md}` | 34px | 600 | 1.47 | -0.374px | Section heads (SF Pro Text at display proportions) |
-| `{typography.lead}` | 28px | 400 | 1.14 | 0.196px | Product tile subcopy |
-| `{typography.lead-airy}` | 24px | 300 | 1.5 | 0 | Environment-page lead paragraphs (the rare weight 300) |
-| `{typography.tagline}` | 21px | 600 | 1.19 | 0.231px | Sub-tile tagline; sub-nav category name |
-| `{typography.body-strong}` | 17px | 600 | 1.24 | -0.374px | Inline strong emphasis |
-| `{typography.body}` | 17px | 400 | 1.47 | -0.374px | Default paragraph |
-| `{typography.dense-link}` | 17px | 400 | 2.41 | 0 | Footer / store utility link lists (relaxed leading) |
-| `{typography.caption}` | 14px | 400 | 1.43 | -0.224px | Secondary captions, button text |
-| `{typography.caption-strong}` | 14px | 600 | 1.29 | -0.224px | Emphasized captions |
-| `{typography.button-large}` | 18px | 300 | 1.0 | 0 | Store hero CTAs (the rare weight 300) |
-| `{typography.button-utility}` | 14px | 400 | 1.29 | -0.224px | Utility/nav button labels |
-| `{typography.fine-print}` | 12px | 400 | 1.0 | -0.12px | Fine-print, footer body |
-| `{typography.micro-legal}` | 10px | 400 | 1.3 | -0.08px | Micro legal disclaimers |
-| `{typography.nav-link}` | 12px | 400 | 1.0 | -0.12px | Global nav menu items |
+| Token | Size | Weight | Line Height | Use |
+|---|---:|---:|---:|---|
+| `{typography.hero-display}` | 44px | 700 | 1.08 | Main campaign headline |
+| `{typography.display-lg}` | 34px | 700 | 1.15 | Page title or large feature heading |
+| `{typography.display-md}` | 26px | 700 | 1.20 | Major section heading |
+| `{typography.section-title}` | 22px | 700 | 1.25 | Product shelves and content sections |
+| `{typography.card-title}` | 16px | 600 | 1.35 | Product and category names |
+| `{typography.lead}` | 19px | 400 | 1.50 | Supporting hero copy |
+| `{typography.body-strong}` | 15px | 600 | 1.45 | Labels and emphasized text |
+| `{typography.body}` | 15px | 400 | 1.55 | Main body copy |
+| `{typography.body-small}` | 14px | 400 | 1.45 | Product descriptions and secondary copy |
+| `{typography.caption}` | 12px | 400 | 1.40 | Metadata and helper text |
+| `{typography.caption-strong}` | 12px | 700 | 1.35 | Badges and compact labels |
+| `{typography.price}` | 19px | 700 | 1.20 | Product-card price |
+| `{typography.price-large}` | 28px | 700 | 1.15 | Product detail price |
+| `{typography.nav-link}` | 13px | 500 | 1.30 | Navigation |
+| `{typography.fine-print}` | 11px | 400 | 1.40 | Legal and fine print |
 
 ### Principles
 
-- **Negative letter-spacing at display sizes.** Every headline at 17px and up carries a slight tracking tighten (`-0.12 → -0.374px`). This produces the iconic "Apple tight" headline cadence. Never used at 12px or below.
-- **Body copy at 17px, not 16px.** Apple breaks the SaaS convention and runs paragraph text at 17px. The extra pixel gives the page an unmistakable "reading, not scanning" pace.
-- **Weight 300 is real and rare.** Used deliberately on a handful of large-size reads (`{typography.button-large}` at 18px/300 and `{typography.lead-airy}` at 24px/300). It's not an accident — it's a light-atmosphere cue reserved for moments where the content should feel airy.
-- **Weight 600, not 700, for headlines.** Apple's headlines sit at weight 600. Weight 700 is used sparingly for `{typography.tagline}` (21px) when a touch more assertion is needed.
-- **Line-height is context-specific.** Display sizes use 1.07–1.19 (tight). Body uses 1.47. Utility link stacks in the footer/store use an unusually relaxed 2.41 (`{typography.dense-link}`). The 2.41 is not a bug — it's how the footer's dense link columns breathe.
-- **Weight 500 is deliberately absent.** The ladder is 300 / 400 / 600 / 700. Mid-weight readings always use 600.
-
-### Note on Font Substitutes
-SF Pro is Apple's proprietary system font. When building off-system:
-
-- Use `system-ui, -apple-system, BlinkMacSystemFont` as the first stack entry — on macOS/iOS/Safari this resolves to the real SF Pro.
-- For non-Apple platforms, **Inter** (Google Fonts, variable) is the closest open-source equivalent. Inter at weight 600 with `font-feature-settings: "ss03"` approximates SF Pro's rounded "a" character.
-- Nudge `letter-spacing` down by `-0.01em` on display sizes to re-create the Apple tight feel; Inter's default tracking runs slightly wider than SF Pro.
-- For body text, tighten line-height by `0.03` (from 1.47 → 1.44) when substituting Inter — Inter's taller x-height needs less leading.
+- Use clear, moderately bold headings. Avoid ultra-light display typography.
+- Keep product names and prices easy to scan.
+- Use consistent price styling across product cards, search results, and detail pages.
+- Use sentence case for most headings and navigation. Reserve all caps for short labels or badges.
+- Avoid excessive negative letter spacing. Default to neutral tracking.
+- Keep body copy between 14px and 16px for comfortable reading while allowing product grids to remain information-dense.
+- Use tabular numerals for prices, quantities, and other numeric values where possible.
+- Text links use `{colors.blue}` with an underline on hover; links inside body copy keep a persistent underline so they are not distinguished by color alone.
 
 ## Layout
 
-### Spacing System
-- **Base unit:** 8px. Sub-base values (2, 4, 5, 6, 7) are used for tight typographic adjustments; structural layout snaps to 8/12/16/20/24.
-- **Tokens:** `{spacing.xxs}` 4px · `{spacing.xs}` 8px · `{spacing.sm}` 12px · `{spacing.md}` 17px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 48px · `{spacing.section}` 80px.
-- **Section vertical padding:** `{spacing.section}` (80px) inside a product tile; tiles stack edge-to-edge with 0 gap (the color change provides the break).
-- **Card padding:** `{spacing.lg}` (24px) inside utility grid cards.
-- **Button padding:** 8–11px vertical, 15–22px horizontal.
-- **Universal rhythm constants:** the 17px body line-height multiplier (~25px line) and 21px tagline size show up on every analyzed page.
+### Page structure
 
-### Grid & Container
-- **Max content width:** ~980px on text-heavy sections (environment), ~1440px on product grids (store, accessories), full-bleed for product tiles (homepage).
-- **Column patterns:** 3 to 5 column utility card grid on store/accessories; 2-column side-by-side tiles on homepage occasional sections; single-column centered stack on product tile heroes.
-- **Gutters:** 20–24px between cards in a utility grid.
+Retail pages should use a consistent centered content container with a practical maximum width of approximately 1440px. On wide screens, content should not stretch indefinitely; on smaller screens, it should use the available width with appropriate side padding.
 
-### Whitespace Philosophy
-Apple's whitespace is the product's pedestal. Every tile begins with at least 64px of air above its headline and 48–64px below. Product renders are never crowded; the nearest content to a product image is at least 40px away. The footer is the only area that breaks this — there, Apple goes deliberately dense to make the full information architecture visible at a glance.
+Typical storefront page order:
 
-## Elevation & Depth
+1. Optional announcement or promotion bar.
+2. Main header with logo, search, account, and cart.
+3. Category navigation row.
+4. Breadcrumbs where relevant.
+5. Page-specific hero or title.
+6. Main shopping content: category tiles, product shelves, filters, or product details.
+7. Supporting content such as project ideas, related products, or helpful links.
+8. Footer.
+
+Not every page needs a hero. Search results and product detail pages should prioritize the shopping task over promotional content.
+
+### Spacing system
+
+- Base spacing unit: 4px.
+- Use 8px and 12px for compact internal spacing; 16px and 24px for standard component spacing.
+- Use 32px–48px between major sections.
+- Use `{spacing.section}` for larger campaign or editorial sections, not every catalog section.
+- Product grids should have consistent gaps of 16px–20px.
+- Avoid excessive empty space above product grids. The first row of useful shopping content should appear early.
+
+### Grid and container
+
+- Main content max width: approximately 1440px.
+- Standard page gutters: 24px desktop, 16px tablet, 12px mobile.
+- Product grid: 5 columns on wide desktop, 4 on standard desktop, 3 on tablet landscape, 2 on mobile.
+- Category tiles: 4–6 columns depending on image and label length.
+- Search results: filter sidebar plus flexible product grid on desktop; filters collapse into a compact control or drawer on smaller screens.
+- Product detail: gallery and buy box side by side on desktop; stacked on mobile.
+
+### Whitespace philosophy
+
+Use enough whitespace to distinguish sections and make product cards readable, but do not treat empty space as the main design feature. Retail pages should feel active and browsable. Keep banners compact, product shelves close to their headings, and card content grouped logically.
+
+## Elevation, Borders, and Shapes
+
+### Elevation
+
+Use subtle elevation to separate interactive cards from the page, not to make every element float.
 
 | Level | Treatment | Use |
 |---|---|---|
-| Flat | No shadow, no border | Full-bleed tiles, global nav, footer, body sections |
-| Soft hairline | 1px `rgba(0, 0, 0, 0.08)` border | Utility cards, sub-nav frosted-glass separator |
-| Backdrop blur | `backdrop-filter: blur(N)` on Parchment 80% | Sub-nav and the iPhone buy floating sticky bar |
-| Product shadow | `rgba(0, 0, 0, 0.22) 3px 5px 30px 0` | Product renders resting on a surface (the only true "shadow" in the system) |
+| Flat | No shadow; surface color only | Page sections, header, footer |
+| Border | 1px solid `{colors.border}` | Product cards, filters, inputs |
+| Soft | `0 1px 4px rgba(31, 59, 77, 0.08)` | Cards that need slight separation |
+| Raised | `0 4px 14px rgba(31, 59, 77, 0.12)` | Menus, popovers, drawers |
+| Focus | 2px `{colors.focus}` outline with 2px offset | Keyboard focus |
 
-**Shadow philosophy.** Apple uses **exactly one** drop-shadow, and it is applied to photographic product imagery — never to cards, never to buttons, never to text. Elevation in the UI comes from (a) surface-color change (light tile ↔ dark tile) and (b) backdrop-blur on sticky bars. The single shadow is about giving the product weight, not about UI hierarchy.
+Do not apply large shadows to every product card. Prefer a border by default, with a subtle shadow or blue border for hover or elevated states.
 
-### Decorative Depth
-- **Atmospheric imagery** on the environment page (photographic vista) supplies mood; no CSS gradient involved.
-- **Edge-to-edge tile alternation** creates rhythm without borders or shadows — the color change itself is the divider.
-- **Backdrop-filter blur** on `{component.sub-nav-frosted}` and `{component.floating-sticky-bar}` creates a "floating over content" effect that's functional, not decorative.
-
-## Shapes
-
-### Border Radius Scale
+### Border radius scale
 
 | Token | Value | Use |
-|---|---|---|
-| `{rounded.none}` | 0px | Full-bleed product tiles (no corner rounding) |
-| `{rounded.xs}` | 5px | Inline links when styled as subtle chips (rare) |
-| `{rounded.sm}` | 8px | Dark utility buttons (Sign In, Bag), inline card imagery |
-| `{rounded.md}` | 11px | White Pearl Button capsules |
-| `{rounded.lg}` | 18px | Store utility cards, accessories grid cards |
-| `{rounded.pill}` | 9999px | Primary blue pill CTAs, sub-nav buy button, configurator option chips, search input — the signature Apple pill |
-| `{rounded.full}` | 9999px / 50% | Circular control chips floating over photography |
+|---|---:|---|
+| `{rounded.none}` | 0px | Full-width bands and rectangular campaign areas |
+| `{rounded.xs}` | 3px | Small badges |
+| `{rounded.sm}` | 5px | Product images and compact controls |
+| `{rounded.md}` | 8px | Buttons, inputs, product cards |
+| `{rounded.lg}` | 12px | Larger cards and promotional panels |
+| `{rounded.xl}` | 16px | Large editorial or campaign panels |
+| `{rounded.pill}` | 9999px | Optional status chips and compact tags |
 
-### Photography Geometry
-- **Hero imagery**: full-bleed, 21:9 or taller on the homepage; 16:9 on environment and shop pages. Product renders are photographic-realistic, often shot on a tinted surface that becomes the tile background.
-- **Product renders**: PNG/WebP with transparency; rest on a surface tile and pick up the system shadow.
-- **Accessory grid**: square 1:1 crops at `{rounded.lg}` (18px) radius, light neutral backgrounds, product centered with 20–40px internal padding.
-- **No rounded imagery in hero tiles** — images are full-bleed rectangular. Rounding (`{rounded.sm}`, `{rounded.lg}`) appears only on inline card imagery.
-- Lazy-loading via responsive `srcset` and `sizes` across all breakpoints; CDN-optimized WebP.
+Prefer modest rounding. Avoid making every button, input, and card a full pill.
 
 ## Components
 
-### Top Navigation
+### Announcement bar
 
-**`top-bar`** — The shared Storefront header: identical markup on every page (home, Search Results, Cart, Account) and **not sticky** — it scrolls away with the rest of the page, unlike Apple's pinned `global-nav`. Row one: background `{colors.surface-black}`, text `{colors.on-dark}` in `{typography.nav-link}` (12px / 400 / -0.12px tracking), padding `{spacing.sm}` × `{spacing.lg}` (12px / 24px), laid out as a `1fr minmax(320px, 640px) 1fr` grid (not flex) so the Search box is centered on the row regardless of how wide the logo and account cluster are. Left: the store logo in `{typography.caption-strong}` (14px / 600). Center: a wide pill Search box built from the `{component.search-input}` grammar (`{rounded.pill}`, `{colors.canvas}` background, 44px height) — a Category `<select>` and a text input share one pill border, submitting by `GET` to the Search Results Page with both `SearchText` and `CategoryId` preserved in the query string, except the dropdown only reflects the current `CategoryId` when `SearchText` is also present (i.e. the last action was an actual top-bar search) — following a bare Category link never silently scopes the next search. Right: Cart and the login/register-or-email/log-out links in `{typography.caption}` (14px, up from the row's own 12px `nav-link`, since these are the shopper's primary account actions, not incidental nav text).
-- Narrow state (≤ 833px, no script): the grid gives way to a two-line flex stack — the Search box drops to its own full-width line below the logo and account cluster — and the login/register-or-email links collapse into a native `<details>`/`<summary>` menu — pure CSS, the same pattern `{component.search-sidebar}` already relies on for its no-JS filtering.
+An optional narrow strip above the main header for shipping messages, seasonal promotions, store announcements, or discount codes.
 
-**`category-strip`** — Row two of the `{component.top-bar}`, directly beneath row one on every Storefront page. Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` bottom border, padding `{spacing.sm}` × `{spacing.lg}` (12px / 24px, up from `{spacing.xs}` since this is the shopper's primary category-browsing surface), text `{colors.ink-muted-80}` in `{typography.body-strong}`'s weight at `{typography.body}`'s size (17px / 600) rather than row one's small `{typography.nav-link}` — large enough to invite tapping, not read as fine print. A horizontally-scrolling strip (`overflow-x: auto`, `white-space: nowrap` — scrolls at any width where its content overflows, which is most of the time on narrow screens) holding one link per Category plus a leading "All products" link, all to the Search Results Page.
-- Hover: link color shifts to `{colors.primary}`; no underline, no second accent.
+- Use `{colors.surface-dark}` with white text for general announcements, or `{colors.secondary}` for a time-sensitive promotion.
+- Keep the message concise and center-aligned.
+- Include a link only when there is a clear destination; on the dark surface, links use `{colors.blue-on-dark}`.
+- Do not stack multiple announcement bars.
 
-**`sub-nav-frosted`** — Surface-specific nav that sticks below the global nav. Background `{colors.canvas-parchment}` at 80% opacity with backdrop-filter blur, creating a frosted-glass effect. Height 52px. Content on left: product category name ("iPhone", "Store", "Accessories") in `{typography.tagline}` (21px / 600). Content right: inline nav links in `{typography.button-utility}` (14px), ending in a persistent `{component.button-primary}` ("Buy") or a utility link.
+### Main navigation
+
+**`top-bar`** — The primary shopping header.
+
+- Background: `{colors.surface-dark}`; text: white.
+- Desktop layout: logo on the left, wide search field in the center, account and cart actions on the right.
+- Search should be the most prominent header control.
+- Use a combined search field and submit button. The search field should be rectangular with modest rounding, not a full pill.
+- Account and cart labels should remain readable; use icons only when the meaning is obvious or accompanied by accessible labels.
+- Keep the header compact enough that it does not dominate the viewport.
+- On smaller screens, place the search field on its own full-width row below the logo and utility actions.
+
+### Category navigation
+
+**`category-strip`** — A separate row directly below the main header.
+
+- White background with a subtle bottom border.
+- Show the main product categories as readable links.
+- Include an "All products" or "Shop all" destination where appropriate.
+- Use a horizontal scroll pattern on mobile rather than shrinking labels until they are difficult to tap.
+- Active category uses blue text (`{colors.blue}`) with a 2px blue underline or a soft blue background (`{colors.blue-soft}`).
+- Category navigation should remain visually distinct from the main header.
 
 ### Buttons
 
-**`button-primary`** — The signature Apple action. Background `{colors.primary}` (Action Blue #0066cc), text `{colors.on-primary}` in `{typography.body}` (SF Pro Text 17px / 400), rounded `{rounded.pill}` (full pill — capsule-shaped), padding 11px × 22px. The full-pill radius IS the brand action signal.
-- Active state: `{component.button-primary-active}` — `transform: scale(0.95)` (the system-wide micro-interaction).
-- Focus state: `{component.button-primary-focus}` — 2px solid `{colors.primary-focus}` outline.
+**`button-primary`** — Main shopping action, such as Add to cart, Apply filters, or Continue to checkout. Use deep teal with white text, modest rounding, and a clear hover/active state.
 
-**`button-secondary-pill`** — Used as the second CTA when two blue pills appear together ("Learn more" / "Buy"). Background transparent, text `{colors.primary}`, 1px solid `{colors.primary}` border, rounded `{rounded.pill}`, padding 11px × 22px. Reads as a "ghost pill."
+**`button-blue`** — Solid blue button for non-purchase primary actions in informational or account contexts, such as Sign in, Find a store, Start a project, or Ask for help. Use at most one solid blue button per view, and never beside the primary teal button at equal weight.
 
-**`button-dark-utility`** — Global nav actions (Sign In, Bag, language selector). Background `{colors.ink}` (#1d1d1f), text `{colors.on-dark}` in `{typography.button-utility}` (14px / 400 / -0.224px tracking), rounded `{rounded.sm}` (8px), padding 8px × 15px. Active state shrinks via `transform: scale(0.95)`.
+**`button-secondary`** — Promotional or campaign action. Use craft orange sparingly for actions tied to a sale, event, or featured campaign. Do not use orange for routine actions if it would compete with the primary teal action.
 
-**`button-pearl-capsule`** — Product-card secondary button. Background `{colors.surface-pearl}` (#fafafc), text `{colors.ink-muted-80}` in `{typography.caption}` (14px), 3px solid `{colors.divider-soft}` border (functions as a soft ring rather than a visible line), rounded `{rounded.md}` (11px), padding 8px × 14px.
+**`button-outline`** — Secondary actions such as View details, Compare, or Continue shopping. White background, blue text, and a blue border.
 
-**`button-store-hero`** — A larger primary CTA used on store hero surfaces. Same Action Blue + Paper White as `{component.button-primary}`, but with `{typography.button-large}` (18px / 300 — note the rare weight 300) and slightly more padding (14px × 28px). Used sparingly on the store landing.
+**`button-quiet`** — Low-emphasis actions such as Clear filters, Remove, or View all. Use a soft blue surface (`{colors.blue-soft}`) with blue text, or a plain blue text treatment.
 
-**`button-icon-circular`** — Floats over photography. 44 × 44px, background `{colors.surface-chip-translucent}` at ~64% alpha, icon in `{colors.ink}`, rounded `{rounded.full}`. Used for carousel controls, close buttons, and in-image controls (product image thumbnails on the iPhone buy page).
+**`button-icon`** — Compact icon action for wishlist, close, menu, or carousel controls. Maintain a 40px minimum target and provide an accessible label.
 
-**`text-link`** — Inline body links in `{colors.primary}` (Action Blue). Underlined or non-underlined per context.
+Buttons should have visible hover, focus, disabled, and active states. Hover and active use the `-hover` and `-active` tokens of the same color family. Avoid applying a dramatic scale animation on press; use a subtle color shift or small opacity change instead.
 
-**`text-link-on-dark`** — Inline body links on dark tiles in `{colors.primary-on-dark}` (Sky Link Blue #2997ff) — Action Blue would disappear against `{colors.surface-tile-1}`.
+### Promotional hero
 
-### Cards & Containers
+**`hero-promo`** — A campaign or seasonal feature near the top of the landing page.
 
-**`product-tile-light`** — Full-bleed light tile. Background `{colors.canvas}` (white), text `{colors.ink}`, rounded `{rounded.none}` (0 — tiles touch edges), vertical padding `{spacing.section}` (80px). Centered stack: product name in `{typography.display-lg}` (40px / 600) → one-line tagline in `{typography.lead}` (28px / 400) → two `{component.button-primary}` CTAs ("Learn more" / "Buy") → product render resting on the surface with the system shadow.
+- Use a warm peach, soft blue (`hero-promo-blue`), soft yellow, green, or photographic background selected to suit the campaign. Use peach for sales and seasonal warmth, and soft blue for everyday, back-to-school, home, and how-to campaigns.
+- Layout may be split: headline and CTA on one side, campaign image on the other.
+- Use a concise headline, one short supporting paragraph, and one prominent CTA.
+- Avoid a full-viewport hero. The product categories and featured products should remain easy to reach.
+- Campaign imagery should feel authentic to crafting, making, home projects, and seasonal activities.
+- Use a dark overlay only when required for text contrast.
 
-**`product-tile-parchment`** — Same as `{component.product-tile-light}` but on `{colors.canvas-parchment}` (#f5f5f7). Used to break two consecutive white tiles.
+### Category cards
 
-**`product-tile-dark`** — Full-bleed dark tile. Background `{colors.surface-tile-1}` (#272729), text `{colors.on-dark}`, rounded `{rounded.none}`, vertical padding `{spacing.section}` (80px). Same content stack as the light tile but with `{component.text-link-on-dark}` for inline copy and `{component.button-primary}` (Action Blue still works on the dark surface). Used on the homepage product grid as the alternating dark band.
+**`category-card`** — A visual entry point into a department or product category.
 
-**`product-tile-dark-2`** — Variant on `{colors.surface-tile-2}` (#2a2a2c). Used where a dark tile sits directly above or below `{component.product-tile-dark}` to create the faintest separation through micro-step lightness change.
+- Use a category image or illustration, category name, and optional short descriptor.
+- Keep image ratios consistent within a row.
+- Use white cards with a light border; hover may add a subtle shadow or blue border.
+- The entire card may link to the category destination.
+- Use a variety of relevant craft imagery, materials, tools, and finished projects.
+- Do not force every category into the same bright accent color. Let the imagery provide variety.
 
-**`product-tile-dark-3`** — Variant on `{colors.surface-tile-3}` (#252527). Used at the bottom of the stack and in embedded video/player frames.
+### Product cards
 
-**`store-utility-card`** — Used in store grid and accessories grid. Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` border, rounded `{rounded.lg}` (18px), padding `{spacing.lg}` (24px). Top: product image (1:1 crop with `{rounded.sm}` (8px) inner image radius). Below: product name in `{typography.body-strong}` (17px / 600), price in `{typography.body}` (17px / 400), and a `{component.text-link}` ("Buy" or "Learn more"). No shadow by default; product render itself carries the system product-shadow.
+**`product-card`** — The primary reusable catalog unit for featured shelves, category pages, and search results.
 
-**`product-card-image`** — The Primary Image atop a `{component.store-utility-card}` (the Storefront's catalog card). 1:1 aspect ratio, rounded `{rounded.sm}` (8px) — the same inner image radius the card's prose already calls for, `object-fit: cover`, background `{colors.canvas-parchment}` (#f5f5f7) visible while the picture loads. Spans the card's padding box; `{spacing.sm}` (12px) margin-bottom separates it from the Product name below.
+Recommended content order:
 
-**`product-card-image-placeholder`** — Shown instead of `{component.product-card-image}` when a Product has no pictures (see GLOSSARY.md "Product Image"). Identical geometry and background to `{component.product-card-image}` — same 1:1 aspect ratio, `{rounded.sm}`, `{colors.canvas-parchment}` — but no icon, text, or image inside it, so a Product without pictures reads as neutral rather than broken.
+1. Product image.
+2. Optional badge such as Sale (orange), New (blue), or Best seller.
+3. Product name, allowed to wrap to two or three lines; names are ink-colored and turn blue on hover.
+4. Optional rating/review count when reliable data exists.
+5. Price, with sale and previous price clearly distinguished where applicable.
+6. Stock or fulfillment information when available.
+7. Add to cart or a clear product-detail link, depending on the page context.
 
-**`category-cover-card`** — The Landing Page's "Shop by category" grid cell (ticket #20), sitting on the page's plain white canvas between the parchment hero and the parchment Featured Products band below: a cover picture — the Primary Image of that Category's lowest-id Product, no new Category column (ADR 0006) — using the same geometry as `{component.product-card-image}` (1:1, `{rounded.sm}`, `{colors.canvas-parchment}` background/placeholder) with the Category name in `{typography.body-strong}` below it. Links to the Search Results Page filtered to that Category. A Category with no Products, or whose lowest-id Product has no Primary Image, shows `{component.product-card-image-placeholder}`'s same neutral treatment rather than a broken image.
+Use a white surface, a thin neutral border, and `{rounded.md}`. Product images should use a consistent square ratio and a warm neutral placeholder background. Cards in the same row should align consistently even when names wrap to different lengths.
 
-**`featured-products-band`** — The Landing Page's Featured Products row (ticket #20): a full-bleed `{colors.canvas-parchment}` band (same background as `{component.product-tile-parchment}`, breaking up the two white/parchment sections on either side of it) holding a centered `{typography.tagline}` heading and a `{component.store-utility-card}`-style `product-grid` of Products flagged Featured, each card linking to its Product Detail Page.
+Do not invent ratings, stock status, discounts, or review counts. Hide optional metadata when it is not available.
 
-**`chat-invite-tile`** — The Landing Page's closing section (ticket #20), inviting the shopper to use the chat assistant. Reuses `{component.product-tile-dark}`'s full-bleed dark-tile grammar — background `{colors.surface-tile-1}`, text `{colors.on-dark}`, centered, vertical padding `{spacing.section}` (80px) — but with a heading in `{typography.display-lg}` (40px / 600) and a short body paragraph in `{colors.body-muted}` instead of a product render and CTA pair: there is nothing to buy here, just an invitation to open the chat icon. Completes the Landing Page's alternating tile rhythm: parchment hero → white "Shop by category" → parchment Featured Products → this dark tile.
+### Badges
 
-**`product-gallery-main`** — The Product Detail Page's large picture (ticket #19), the Primary Image by default (see GLOSSARY.md "Primary Image"). Same `{colors.canvas-parchment}` background and `{rounded.sm}` inner-image radius as `{component.product-card-image}`, just larger (up to ~480px, still a 1:1 `object-fit: cover` crop) so the gallery reads as an enlarged card rather than a new visual language. A Product with no pictures shows `{component.product-card-image-placeholder}`'s same neutral treatment at this larger size, never a broken-image icon.
+- **`product-badge`** — Orange, for Sale and limited-time offers.
+- **`product-badge-new`** — Blue, for New and Featured.
+- Keep badge text short and in `{typography.caption-strong}`. Never show more than one badge per product card image.
 
-**`product-gallery-thumb`** — The thumbnail strip beneath `{component.product-gallery-main}`: one small (72px) square per picture, in gallery order (Primary Image first, then `SortOrder`, then `Id` — see ADR 0006), same `{colors.canvas-parchment}` background and `{rounded.sm}` radius, 1px solid `{colors.hairline}` border. Each thumbnail is a plain link to `?image={index}` — clicking it re-renders the page with that picture as the large image, no JavaScript (ADR 0005). The thumbnail for whichever picture is currently large gets a 2px solid `{colors.primary-focus}` border. A Product with only one picture (or none) shows no thumbnail strip at all — a gallery of one never gets a strip.
+### Product imagery
 
-**`buy-box`** — The Product Detail Page's action card (ticket #19): price, stock status, a quantity field, an Add to cart button posting to the existing Cart handler (`/Cart?handler=Add`), and the Aisle. Same hairline-card grammar as `{component.store-utility-card}` — background `{colors.canvas}`, 1px solid `{colors.hairline}` border, rounded `{rounded.lg}`, padding `{spacing.lg}`. The quantity field reuses the Cart page's pill-shaped number-input grammar (`{rounded.pill}`, 1px solid `{colors.hairline}`, 44px height); the Add to cart button is a `{component.button-primary}`. Out of stock: the quantity field and button are both disabled and the button's label changes to "Out of stock" rather than being removed, so the shopper still sees the price and Aisle.
+**`product-card-image`** — Square catalog image with `object-fit: contain` for isolated products on neutral backgrounds, or `cover` for lifestyle and category photography. Use the same image treatment consistently within a product shelf.
 
-**`configurator-option-chip`** — Pill-shaped tappable cell used in the iPhone 17 Pro buy page. Background `{colors.canvas}`, text `{colors.ink}` in `{typography.caption}`, rounded `{rounded.pill}`, padding 12px × 16px. Contains a small product thumbnail + label + price delta. Arranged in a grid of 4–5 options per row.
+**`product-card-image-placeholder`** — A neutral warm-gray placeholder with no broken-image icon or misleading product artwork.
 
-**`configurator-option-chip-selected`** — Selected state. Border upgrades to 2px solid `{colors.primary-focus}`. Same shape, same content.
+Images should be crisp and well-lit. Product images should show the actual item clearly; lifestyle imagery should be reserved for campaign, category, and inspiration sections.
 
-**`environment-quote-card`** — A photographic-canvas hero specific to the environment page. Dark photographic backdrop (mountain vista at dawn) with `{colors.surface-tile-1}` as the fallback color, centered white-text headline in `{typography.display-lg}` (40px), small green "Apple 2030" pictographic logo above the headline, single `{component.button-primary}` below. Padding `{spacing.section}` (80px).
+### Featured products band
 
-**`floating-sticky-bar`** — Floats at the bottom of the viewport on the iPhone 17 Pro buy page during scroll. Background `{colors.canvas-parchment}` at 80% opacity with `backdrop-filter: blur(N)`, height 64px, padding 12px × 32px. Left: running price total in `{typography.body}`. Right: `{component.button-primary}` ("Add to Bag").
+**`featured-products-band`** — A warm neutral section containing a heading, optional short description, and a row/grid of featured products.
 
-### Inputs & Forms
+- Keep the heading aligned with the page content container.
+- Include a "View all" link (blue) when there is a broader collection.
+- Use the standard product-card component.
+- The background may be `{colors.canvas-warm}` to separate the shelf from adjacent white sections.
 
-**`search-input`** — The accessories search input. Background `{colors.canvas}`, text `{colors.ink}` in `{typography.body}` (17px), 1px solid `rgba(0, 0, 0, 0.08)` border, rounded `{rounded.pill}` (full pill — search is also pill-shaped, matching the CTA grammar), padding 12px × 20px, height 44px. Leading icon: search glyph at 14px, muted tint.
+### Search results and filters
 
-**`search-sidebar`** — The Search Results Page's left filter column (Search text, Category, price range, in-stock-only, and sort order). Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` border, rounded `{rounded.lg}` (18px), padding `{spacing.lg}` (24px) — the same hairline-card grammar as `{component.store-utility-card}`, just without the product photo slot. No card shadow, no second accent: the heading ("Filters") uses `{typography.tagline}` (21px / 600); each field label uses `{typography.caption}` (14px) in `{colors.ink-muted-80}`. Its Search text, Category, min/max price, in-stock-only, and Sort by controls reuse the `{component.search-input}`-derived pill grammar already defined for `.filters select`/`input[type="number"]` (height 44px, rounded `{rounded.pill}`, 1px solid `{colors.hairline}` border) — a plain `<input type="text">` joins that same rule rather than inventing a new input style. Sits in a two-column grid with the results area (260px fixed column on desktop; stacks full-width below 834px, matching the existing `.catalog` breakpoint). The form carries no page-number field, so applying a filter, search, or sort always resubmits to page one.
+**`filter-sidebar`** — A practical filter panel for category, price range, availability, and sorting.
 
-**`pagination-link`** — A numbered Search Results Page link. Background `{colors.canvas}`, text `{colors.primary}` in `{typography.body}` (17px / 400), rounded `{rounded.pill}` (full pill, matching `{component.button-primary}`'s grammar), 1px solid `{colors.hairline}` border, 44px square minimum (meets the touch-target floor). Links sit in a centered, wrapping row below the product grid and carry the current search text, filters, and sort order in their query string, so paging never drops the shopper's context.
-- Active state: `{component.pagination-link-active}` — background `{colors.primary}`, text `{colors.on-primary}`, border `{colors.primary}`; marks the current page (`aria-current="page"`).
-- Focus state: 2px solid `{colors.primary-focus}` border, no outline.
+- Use a white background, neutral border, and compact spacing.
+- Group related filters under clear headings.
+- Use checkboxes for multi-select filters and select controls for single-choice options. Checked boxes, selected radio buttons, and the price slider use `{colors.blue}`.
+- Make the selected state obvious: `filter-control-selected` uses a soft blue fill with blue text.
+- Include a clear-all action as a blue quiet button.
+- On mobile, collapse filters into a button that opens a drawer or expandable panel.
+- Applying filters should preserve the current search query and other selected filters.
 
-Error and validation states were not surfaced in the analyzed pages.
+Search results should show the query, result count when available, sort control, and product grid. Avoid inserting a large promotional hero above search results.
+
+### Product detail page
+
+**`product-gallery-main`** — Large product image with a neutral background, modest rounding, and `object-fit: contain` where the full item needs to remain visible.
+
+**`product-gallery-thumb`** — Small square thumbnails below or beside the main image. Clearly mark the selected image with a blue border. Thumbnails should remain usable on touch screens.
+
+**`buy-box`** — A bordered white panel containing the product's purchase information:
+
+- Product title and optional rating information.
+- Current price and previous price when applicable.
+- Stock status and fulfillment details when available.
+- Quantity selector.
+- Prominent teal Add to cart button.
+- Secondary wishlist or shipping information where supported, styled as blue links or an outline button.
+
+Keep the buy box visually distinct but not oversized. On desktop, it should sit beside the gallery; on mobile, it should appear directly after the product title and image.
+
+### Cart and checkout patterns
+
+Use a straightforward retail layout with clear line items, quantity controls, item subtotals, and an order summary. Make the next step obvious.
+
+- Keep prices aligned and easy to compare.
+- Make remove and quantity controls accessible; Remove and Save for later are blue text links.
+- Distinguish subtotal, shipping, tax, and total.
+- Do not hide important costs behind decorative interactions.
+- Use the primary teal button for the main checkout action.
+- Use an `info-banner` (soft blue) for shipping thresholds, delivery notes, and pickup information.
+
+### Pagination
+
+Use compact rectangular page controls with blue text and a clear active state (solid blue with white text). Preserve search text, category, filters, and sorting when navigating between pages. Ensure controls have accessible labels and visible focus states.
+
+### Chat assistant invitation
+
+**`chat-invite-tile`** — A friendly section that invites shoppers to ask for product help, project suggestions, or recommendations.
+
+- Use the soft blue surface (`{colors.surface-blue}`).
+- Use a concise heading and a short explanation of what the assistant can help with.
+- Keep the tone helpful and approachable, not overly promotional.
+- Make the action clear with a solid blue or blue outline button, but do not make the section compete with Add to cart or other core shopping actions.
 
 ### Footer
 
-**`footer`** — Background `{colors.canvas-parchment}` (#f5f5f7), text `{colors.ink-muted-80}`. Link columns in `{typography.dense-link}` (17px / 400 / 2.41 line-height — the relaxed leading is what makes the dense columns scannable). Column headings in `{typography.caption-strong}` (14px / 600). Legal row at the very bottom in `{typography.fine-print}` (12px / 400) with `{colors.ink-muted-48}` text. Vertical padding 64px.
+**`footer`** — A deep slate blue footer with white text and clearly grouped link columns.
 
-## Do's and Don'ts
+- Organize links into useful groups such as Customer service, Shopping, About, and Account.
+- Use readable column headings and compact but comfortable link spacing. Links use white or `{colors.blue-on-dark}`, with underline on hover.
+- Include contact/help information and legal links where available.
+- On mobile, stack columns or use accessible expandable groups.
+- Avoid oversized footer typography or excessive vertical padding.
 
-### Do
-- Use `{colors.primary}` (Action Blue #0066cc) for every interactive element — links, pill CTAs, focus signals — and nothing else. The single accent is non-negotiable.
-- Set headlines in `{typography.hero-display}` or `{typography.display-lg}` with negative letter-spacing (`-0.28 → -0.374px`) to get the signature "Apple tight" cadence.
-- Run body copy at `{typography.body}` (17px / 400 / 1.47 / -0.374px) — not 16px. The extra pixel defines the brand's reading pace.
-- Alternate `{component.product-tile-light}` (or parchment) and `{component.product-tile-dark}` for full-bleed section rhythm. The color change IS the divider.
-- Reserve `{rounded.pill}` for the primary blue CTA and any other element that should read as an "action" (configurator chips, search input, sticky bar CTA).
-- Apply the single product-shadow (`rgba(0, 0, 0, 0.22) 3px 5px 30px`) only to product renders resting on a surface — never on cards, buttons, or text.
-- Use `transform: scale(0.95)` as the active/press state on every button — it's the system-wide micro-interaction.
-- Keep `{component.top-bar}` row one at `{colors.surface-black}` (true black) — it's the only place pure black appears on most pages.
+## Interaction and Accessibility
 
-### Don't
-- Don't introduce a second accent color; every "click me" signal is `{colors.primary}` (Action Blue).
-- Don't add shadows to cards, buttons, or text — shadow is reserved for product imagery.
-- Don't use gradients as decorative backgrounds; atmosphere comes from photography.
-- Don't set body copy at weight 500 — Apple's ladder is 300 / 400 / 600 / 700, with 500 deliberately absent. Body is always 400; strong inline is 600; display is 600.
-- Don't round full-bleed tiles — tiles are rectangular and edge-to-edge; the color change is the divider.
-- Don't tighten line-height below 1.47 for body copy — the editorial leading is part of the brand.
-- Don't mix radii grammars — use `{rounded.sm}` for compact utility, `{rounded.lg}` for utility cards, `{rounded.pill}` for pills, and nothing in between (except the rare `{rounded.md}` Pearl Button).
-- Don't use `{colors.primary-on-dark}` (Sky Link Blue) on light surfaces — it's the dark-tile-only variant. Action Blue is for light surfaces.
+- Every interactive control must have a visible hover and keyboard-focus state.
+- Use `{colors.focus}` for a clear 2px focus outline with a 2px offset so it remains distinguishable from blue selected states.
+- Maintain at least 44 × 44px touch targets for primary mobile controls.
+- Do not communicate status or selection by color alone; pair colors with labels, underlines, check marks, or icons. This applies especially to blue links and selected states.
+- Use semantic headings in order and descriptive labels for form controls.
+- Product images require meaningful alt text when they convey product information; decorative images should use empty alt text.
+- Ensure text contrast meets WCAG AA where practical. `{colors.blue}` on white and white on `{colors.blue}` both meet AA for normal text; use `{colors.blue-on-dark}` for blue text on the dark surface.
+- Disabled controls must look disabled and must not appear clickable.
+- Provide clear empty, loading, error, and success states for search, cart, and forms.
 
 ## Responsive Behavior
 
 ### Breakpoints
 
-| Name | Width | Key Changes |
-|---|---|---|
-| Small phone | ≤ 419px | Single-column tiles; sub-nav collapses to category name + primary CTA only; hero typography drops to 28px |
-| Phone | 420–640px | Single-column stack; product renders scale to 80% of tile width; hero h1 drops to 34px |
-| Large phone | 641–735px | Tiles transition to tighter padding (48px vertical vs 80px); fine-print wraps |
-| Tablet portrait | 736–833px | Global nav collapses to hamburger; sub-nav hides category chips, keeps primary CTA |
-| Tablet landscape | 834–1023px | Global nav returns fully expanded; 3-column utility grids become 2-column |
-| Small desktop | 1024–1068px | Product tiles use 2/3 width with margin gutters; hero h1 stays at 40px |
-| Desktop | 1069–1440px | Full layout; 4–5 column store grids; 1440px content max |
-| Wide desktop | ≥ 1441px | Content locks at 1440px, margins absorb extra width |
+| Name | Width | Key changes |
+|---|---:|---|
+| Small phone | ≤ 419px | Single-column content where necessary; compact header; 2-column product grid when cards remain usable |
+| Phone | 420–639px | Two-column product grid; search occupies its own row; category strip scrolls horizontally |
+| Tablet | 640–833px | Two- or three-column product grid; filters collapse or move above results |
+| Small desktop | 834–1067px | Three-column product grid; compact sidebar |
+| Desktop | 1068–1439px | Four-column product grid; full navigation |
+| Wide desktop | ≥ 1440px | Five-column product grid where product card width remains readable; content max width approximately 1440px |
 
-The structural breakpoints that matter for agents: 1440px (content lock), 1068px (small-desktop), 833px (tablet landscape switch), 734px (tablet portrait), 640px (phone), 480px (small phone).
+### Responsive rules
 
-### Touch Targets
-- Minimum 44 × 44px. `{component.button-primary}` lands at ~44 × 100px (with the full-pill radius making the visible hit area more generous than the label suggests).
-- `{component.button-icon-circular}` is exactly 44 × 44px.
-- `{component.top-bar}` account links are smaller (~32 × 80px) — they deliberately sit at a tighter target because they're precision desktop actions; the native `<details>` account menu replaces them at ≤ 833px, with each revealed link at full 44px touch height.
+- Header: logo and utility actions remain visible; search moves to a full-width row on smaller screens.
+- Category navigation: horizontally scrollable on mobile, never wrapped into multiple crowded rows.
+- Product grids: maintain a minimum usable card width; reduce columns before shrinking text or controls.
+- Filters: desktop sidebar becomes a drawer, disclosure panel, or horizontal filter row on mobile.
+- Product details: gallery and buy box become a single column on mobile.
+- Hero: stack image and copy vertically on narrow screens; keep the CTA visible without excessive scrolling.
+- Footer: stack link groups and maintain comfortable touch spacing.
 
-### Collapsing Strategy
-- **Top bar**: logo + Search box + Cart/account cluster share one row on desktop → the Search box drops to its own full-width line and the login/register-or-email links collapse into a native `<details>` menu at 833px and below (Cart stays visible throughout); the `{component.category-strip}` beneath it scrolls horizontally whenever its links overflow the viewport. Pure CSS, no script, at any width.
-- **Sub-nav**: category name + inline links + primary CTA → category name + primary CTA only at mobile; inline links move into a hamburger tray.
-- **Product tiles**: stack from 2-column to 1-column at 834px; vertical padding tightens from 80px → 48px at small-phone.
-- **Utility grids** (store, accessories): 5-col → 4-col (1440px) → 3-col (1068px) → 2-col (834px) → 1-col (640px).
-- **Hero typography**: `{typography.hero-display}` (56px) → `{typography.display-lg}` (40px) at 1068px → 34px at 640px → 28px at 419px.
+### Image behavior
 
-### Image Behavior
-- All product imagery uses responsive `srcset` with breakpoint-matched crops.
-- Hero photography may switch art direction at mobile (e.g., the environment page's vista crops to a taller aspect ratio on mobile, framing the subject differently).
-- Product renders maintain their 1:1 or 4:3 aspect ratios across breakpoints; only scale changes.
-- Lazy-loading is default; the above-fold hero loads eagerly.
+- Use responsive image sizes and lazy-load below-the-fold images.
+- Load the primary hero image eagerly when it is visible on initial page load.
+- Preserve product aspect ratios and avoid cropping out important parts of an item.
+- Use `object-fit: contain` for isolated product photography and `cover` for lifestyle/campaign imagery.
+- Provide consistent placeholders while images load or when a product has no image.
+
+## Do's and Don'ts
+
+### Do
+
+- Make search, categories, product listings, prices, and cart actions easy to find.
+- Use deep teal for purchase actions, blue for links, selection, and secondary actions, and orange for selected promotions.
+- Use blue consistently across every page: links, active navigation, filters, pagination, info messages, and the assistant tile.
+- Use warm neutral backgrounds to create a friendly retail atmosphere.
+- Keep product cards consistent and information-rich.
+- Use promotional banners to highlight seasonal projects, sales, and featured collections.
+- Show multiple products above the fold when the page's purpose is browsing.
+- Use subtle borders and restrained shadows to distinguish cards.
+- Keep product names, prices, and availability readable at a glance.
+- Preserve existing shopping behavior and navigation patterns when changing visual styling.
+
+### Don't
+
+- Do not use Apple's alternating full-screen black and white product-tile presentation.
+- Do not make the page feel like a luxury technology launch or minimalist portfolio.
+- Do not use blue as the only accent or retain the Apple pill-button grammar.
+- Do not use blue for the Add to cart button or any other purchase-completing action; that role belongs to teal.
+- Do not place equal-weight solid teal and solid blue buttons next to each other.
+- Do not use oversized whitespace that pushes products far below the fold.
+- Do not make every control a pill or every card dramatically rounded.
+- Do not add strong shadows to every component.
+- Do not overuse orange, gold, pink, or lilac; teal and blue remain the primary UI colors.
+- Do not use more than two shades of blue within a single component.
+- Do not let promotional content obscure search, navigation, pricing, or product actions.
+- Do not fabricate ratings, sale prices, availability, shipping promises, or product details.
+
+## Content and Merchandising Direction
+
+The visual language should support a broad range of retail products and craft supplies.
+
+- Use category imagery that communicates the department immediately.
+- Feature seasonal collections and project inspiration where relevant.
+- Use concise, benefit-oriented product descriptions.
+- Make sale pricing and savings clear without relying on aggressive visual clutter.
+- Keep promotional labels short: Sale, New, Featured, Best seller, or similar.
+- Use photography of materials, tools, finished projects, and people making things to create a welcoming craft-store atmosphere.
+- Avoid generic technology imagery, abstract gradients, and sterile product renders when real product or project photography is available.
 
 ## Iteration Guide
 
-1. Focus on ONE component at a time. Reference its YAML key directly (`{component.product-tile-dark}`, `{component.search-input}`).
-2. Variants of an existing component (`-active`, `-focus`, `-2`, `-3`) live as separate entries in `components:`.
-3. Use `{token.refs}` everywhere — never inline hex.
-4. Never document hover. Default and Active/Pressed states only.
-5. Display headlines stay SF Pro Display 600 with negative letter-spacing. Body stays SF Pro Text 400 at 17px. The boundary is unbreakable.
-6. The single drop-shadow (`rgba(0, 0, 0, 0.22) 3px 5px 30px`) is reserved for product photography only.
-7. When in doubt about emphasis: alternate surface (light → dark tile) before adding chrome.
+1. Change one component or page pattern at a time.
+2. Reuse the YAML tokens above rather than introducing one-off colors, radii, and spacing values.
+3. Keep the header, category navigation, product cards, buttons, and form controls consistent across pages.
+4. Test the design at mobile, tablet, and desktop widths after each significant change.
+5. Prioritize usability and shopping clarity over decorative effects.
+6. Preserve the existing routes, form behavior, query-string handling, cart handlers, and data relationships unless a separate functional change is requested.
+7. When adding a new component, document its purpose, visual states, and responsive behavior.
+8. When introducing a new interactive state, decide first whether it is a purchase action (teal), navigation or selection (blue), or promotion (orange).
 
 ## Known Gaps
 
-- Form validation and error states were not surfaced on the analyzed pages; only the neutral search input is documented.
-- The homepage's embedded video/player frame uses `{colors.surface-black}`; interior player controls are not documented (they're a platform widget, not a web-design token).
-- Some component imagery is dynamic (rotating product hero) and its specific copy varies per surface — component specs name the structure, not the rotating content.
-- Dark-mode counterparts for store and accessories utility cards were not surfaced on the analyzed pages; the system documented is the daytime/light-dominant variant Apple ships by default.
-- Atmospheric photography (environment page mountain vista) is a content asset, not a design token; the documented `{component.environment-quote-card}` describes the structural surface only.
-- The exact backdrop-filter blur radius on `{component.sub-nav-frosted}` and `{component.floating-sticky-bar}` is platform-dependent; production CSS uses `saturate(180%) blur(20px)` as a typical baseline but the value isn't formalized as a token.
+- Exact brand assets, logo, and final campaign photography have not been specified; use existing assets where available.
+- Product ratings, review counts, stock messaging, shipping estimates, and promotional pricing depend on actual application data and must not be fabricated.
+- The final breakpoint behavior should be validated against the site's existing layout and implementation.
+- Checkout-specific validation and payment states should follow the behavior of the existing checkout implementation.
+- Seasonal campaign colors may be introduced for specific content, but should not become permanent replacements for the core palette.
+- The blue values (#2A6FB0 family) and the deep slate blue surface (#1F3B4D) should be checked against final logo and photography colors and adjusted if they clash.
