@@ -139,7 +139,7 @@ public class CartFreshnessAndStockTests : CartTestBase
     public async Task CatalogAddForms_PostBackToTheSameFilteredView()
     {
         var browser = _factory.CreateBrowser();
-        var catalogUrl = "/Catalog?categoryId=2&inStockOnly=true";
+        var catalogUrl = "/SearchResults?categoryId=2&inStockOnly=true";
 
         var page = WebUtility.HtmlDecode(await (await browser.GetAsync(catalogUrl)).Content.ReadAsStringAsync());
         var response = await AddAsync(browser, productId: 4, returnUrl: catalogUrl);
@@ -154,7 +154,7 @@ public class CartFreshnessAndStockTests : CartTestBase
         var inStockId = await SeedProductAsync("Available Awl", 4m, stock: 5);
         var outOfStockId = await SeedProductAsync("Depleted Dowel", 4m, stock: 0);
 
-        var page = WebUtility.HtmlDecode(await (await _factory.CreateBrowser().GetAsync("/Catalog")).Content.ReadAsStringAsync());
+        var page = WebUtility.HtmlDecode(await (await _factory.CreateBrowser().GetAsync("/SearchResults")).Content.ReadAsStringAsync());
 
         Assert.Contains($"name=\"productId\" value=\"{inStockId}\"", page);
         Assert.DoesNotContain($"name=\"productId\" value=\"{outOfStockId}\"", page);

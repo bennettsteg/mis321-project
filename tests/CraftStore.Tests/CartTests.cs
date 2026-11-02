@@ -125,7 +125,7 @@ public class CartTests : CartTestBase
     /// <summary>An add-to-cart POST from a browser whose jar was seeded with <paramref name="plantedToken"/> by an attacker.</summary>
     private static async Task<HttpResponseMessage> AddWithPlantedCookieAsync(HttpClient browser, int productId, string plantedToken)
     {
-        var antiforgery = await browser.GetAntiforgeryTokenAsync("/Catalog");
+        var antiforgery = await browser.GetAntiforgeryTokenAsync("/SearchResults");
         var request = new HttpRequestMessage(HttpMethod.Post, "/Cart?handler=Add")
         {
             Content = new FormUrlEncodedContent(

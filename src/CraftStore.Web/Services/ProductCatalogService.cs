@@ -6,7 +6,7 @@ namespace CraftStore.Web.Services;
 
 public class ProductCatalogService(CraftStoreDbContext context) : IProductCatalogService
 {
-    public async Task<IReadOnlyList<ProductDto>> GetProductsAsync(ProductFilter filter)
+    public async Task<ProductSearchResult> GetProductsAsync(ProductFilter filter)
     {
         var query = context.Products.AsQueryable();
 
@@ -22,9 +22,23 @@ public class ProductCatalogService(CraftStoreDbContext context) : IProductCatalo
         if (filter.InStockOnly)
             query = query.Where(p => p.StockQuantity > 0);
 
-        return await query
+        if (!string.IsNullOrWhiteSpace(filter.SearchText))
+        {
+            var searchText = filter.SearchText.Trim().ToLowerInvariant();
+            query = query.Where(p =>
+                p.Name.ToLower().Contains(searchText) ||
+                p.Brand.ToLower().Contains(searchText) ||
+                p.Description.ToLower().Contains(searchText) ||
+                p.Category!.Name.ToLower().Contains(searchText));
+        }
+
+        var totalCount = await query.CountAsync();
+
+        var items = await query
             .Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Category!.Name, p.Aisle, p.StockQuantity > 0))
             .ToListAsync();
+
+        return new ProductSearchResult(items, totalCount);
     }
 
     public async Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync()

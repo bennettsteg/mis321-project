@@ -121,11 +121,11 @@ public class CustomerAuthTests : IClassFixture<CraftStoreWebApplicationFactory>
         };
 
         var local = await _factory.CreateBrowser().SubmitFormAsync(
-            "/Account/Login", new Dictionary<string, string>(fields) { ["ReturnUrl"] = "/Catalog" });
+            "/Account/Login", new Dictionary<string, string>(fields) { ["ReturnUrl"] = "/SearchResults" });
         var external = await _factory.CreateBrowser().SubmitFormAsync(
             "/Account/Login", new Dictionary<string, string>(fields) { ["ReturnUrl"] = "https://evil.example/phish" });
 
-        Assert.Equal("/Catalog", local.Headers.Location?.OriginalString);
+        Assert.Equal("/SearchResults", local.Headers.Location?.OriginalString);
         Assert.Equal("/", external.Headers.Location?.OriginalString);
     }
 

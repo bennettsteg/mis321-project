@@ -32,7 +32,7 @@ public abstract class CartTestBase : IClassFixture<CraftStoreWebApplicationFacto
     {
         var fields = new Dictionary<string, string> { ["productId"] = productId.ToString() };
         if (returnUrl is not null) fields["returnUrl"] = returnUrl;
-        return client.SubmitFormAsync("/Catalog", fields, "/Cart?handler=Add");
+        return client.SubmitFormAsync("/SearchResults", fields, "/Cart?handler=Add");
     }
 
     protected static Task<HttpResponseMessage> SetQuantityAsync(HttpClient client, int productId, int quantity) =>

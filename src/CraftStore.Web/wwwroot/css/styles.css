@@ -114,6 +114,25 @@ body {
   margin: 0 auto;
 }
 
+/* {component.search-sidebar} */
+.search-sidebar {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--spacing-lg);
+  align-self: start;
+}
+
+.search-sidebar__heading {
+  margin: 0 0 var(--spacing-lg);
+  font-family: var(--font-family-display);
+  font-size: var(--type-tagline-size);
+  font-weight: var(--type-tagline-weight);
+  line-height: var(--type-tagline-line);
+  letter-spacing: var(--type-tagline-tracking);
+  color: var(--color-ink);
+}
+
 /* Filter panel */
 .filters {
   display: flex;
@@ -134,9 +153,10 @@ body {
   color: var(--color-ink-muted-80);
 }
 
-/* {component.search-input}-derived: select/number inputs share the pill grammar */
+/* {component.search-input}-derived: select/number/text inputs share the pill grammar */
 .filters select,
-.filters input[type="number"] {
+.filters input[type="number"],
+.filters input[type="text"] {
   height: 44px;
   padding: 0 var(--spacing-md);
   line-height: normal;
@@ -153,7 +173,8 @@ body {
 }
 
 .filters select:focus,
-.filters input[type="number"]:focus {
+.filters input[type="number"]:focus,
+.filters input[type="text"]:focus {
   outline: none;
   border-color: var(--color-primary-focus);
 }
@@ -219,6 +240,20 @@ body {
 .filters__apply:active,
 .filters__reset:active {
   transform: scale(0.95);
+}
+
+.search-results {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.search-results__count {
+  margin: 0;
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  letter-spacing: var(--type-caption-strong-tracking);
+  color: var(--color-ink-muted-80);
 }
 
 /* Product grid */

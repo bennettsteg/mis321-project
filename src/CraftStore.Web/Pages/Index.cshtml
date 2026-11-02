@@ -7,12 +7,12 @@
 <section class="hero">
   <h1>Everything for your next project.</h1>
   <p>Paint, yarn, fabric, beads and more &mdash; find it here, or ask our assistant where it lives in the store.</p>
-  <a class="button-store-hero" asp-page="/Catalog">Shop the catalog</a>
+  <a class="button-store-hero" asp-page="/SearchResults">Shop the catalog</a>
 </section>
 
 <section class="category-tiles" aria-label="Browse by category">
   @foreach (var category in Model.Categories)
   {
-    <a class="category-tile" asp-page="/Catalog" asp-route-categoryId="@category.Id">@category.Name</a>
+    <a class="category-tile" asp-page="/SearchResults" asp-route-categoryId="@category.Id">@category.Name</a>
   }
 </section>

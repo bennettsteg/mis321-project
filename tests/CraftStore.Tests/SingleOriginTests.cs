@@ -15,7 +15,7 @@ public class SingleOriginTests : IClassFixture<CraftStoreWebApplicationFactory>
     [Fact]
     public async Task Host_BootsWithOnlyTheConnectionString_AndServesTheCatalog()
     {
-        var response = await _factory.CreateBrowser().GetAsync("/Catalog");
+        var response = await _factory.CreateBrowser().GetAsync("/SearchResults");
 
         Assert.Equal(HttpStatusCode.OK, response.StatusCode);
     }
@@ -23,7 +23,7 @@ public class SingleOriginTests : IClassFixture<CraftStoreWebApplicationFactory>
     [Fact]
     public async Task CrossOriginRequest_GetsNoCorsHeaders()
     {
-        var request = new HttpRequestMessage(HttpMethod.Get, "/Catalog");
+        var request = new HttpRequestMessage(HttpMethod.Get, "/SearchResults");
         request.Headers.Add("Origin", "http://localhost:5500");
 
         var response = await _factory.CreateBrowser().SendAsync(request);

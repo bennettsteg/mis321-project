@@ -8,6 +8,10 @@ namespace CraftStore.Tests;
 
 public class ProductCatalogServiceTests
 {
+    // Fixture notes for the search-text tests below: each Product's Name, Brand, and Description are deliberately
+    // distinct strings so a search term can be chosen that hits exactly one field. The "Fiber Arts" Category name
+    // contains "arts", a substring that appears in no Product's Name/Brand/Description, so a search for "arts" can
+    // only match via the Category-name join.
     private static CraftStoreDbContext CreateContext(string dbName)
     {
         var options = new DbContextOptionsBuilder<CraftStoreDbContext>()
@@ -16,28 +20,29 @@ public class ProductCatalogServiceTests
         var context = new CraftStoreDbContext(options);
 
         var paint = new Category { Id = 1, Name = "Paint" };
-        var yarn = new Category { Id = 2, Name = "Yarn" };
-        context.Categories.AddRange(paint, yarn);
+        var fiberArts = new Category { Id = 2, Name = "Fiber Arts" };
+        context.Categories.AddRange(paint, fiberArts);
 
         context.Products.AddRange(
-            new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 10, Description = "Test product.", Brand = "Test Brand" },
-            new Product { Id = 2, Name = "Watercolor Tubes", Price = 24.50m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 0, Description = "Test product.", Brand = "Test Brand" },
-            new Product { Id = 3, Name = "Wool Yarn Skein", Price = 6.00m, CategoryId = 2, Category = yarn, Aisle = "Aisle 2", StockQuantity = 40, Description = "Test product.", Brand = "Test Brand" },
-            new Product { Id = 4, Name = "Cotton Yarn Skein", Price = 8.25m, CategoryId = 2, Category = yarn, Aisle = "Aisle 2", StockQuantity = 15, Description = "Test product.", Brand = "Test Brand" }
+            new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 10, Description = "Nine vivid tones for canvas work.", Brand = "Prismatic" },
+            new Product { Id = 2, Name = "Watercolor Tubes", Price = 24.50m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 0, Description = "Smooth pigment in collapsible tubes.", Brand = "AquaHue" },
+            new Product { Id = 3, Name = "Wool Skein", Price = 6.00m, CategoryId = 2, Category = fiberArts, Aisle = "Aisle 2", StockQuantity = 40, Description = "Chunky skeins for cold-weather knits.", Brand = "CozyCraft" },
+            new Product { Id = 4, Name = "Cotton Skein", Price = 8.25m, CategoryId = 2, Category = fiberArts, Aisle = "Aisle 2", StockQuantity = 15, Description = "Lightweight skeins for summer crochet.", Brand = "ThreadWorks" }
         );
         context.SaveChanges();
         return context;
     }
 
     [Fact]
-    public async Task GetProducts_WithNoFilters_ReturnsAllProducts()
+    public async Task GetProducts_WithNoFilters_ReturnsAllProductsAndTotalCount()
     {
-        await using var context = CreateContext(nameof(GetProducts_WithNoFilters_ReturnsAllProducts));
+        await using var context = CreateContext(nameof(GetProducts_WithNoFilters_ReturnsAllProductsAndTotalCount));
         var service = new ProductCatalogService(context);
 
         var result = await service.GetProductsAsync(new ProductFilter());
 
-        Assert.Equal(4, result.Count);
+        Assert.Equal(4, result.Items.Count);
+        Assert.Equal(4, result.TotalCount);
     }
 
     [Fact]
@@ -48,8 +53,8 @@ public class ProductCatalogServiceTests
 
         var result = await service.GetProductsAsync(new ProductFilter { CategoryId = 2 });
 
-        Assert.Equal(2, result.Count);
-        Assert.All(result, p => Assert.Equal("Yarn", p.CategoryName));
+        Assert.Equal(2, result.Items.Count);
+        Assert.All(result.Items, p => Assert.Equal("Fiber Arts", p.CategoryName));
     }
 
     [Fact]
@@ -60,7 +65,7 @@ public class ProductCatalogServiceTests
 
         var result = await service.GetProductsAsync(new ProductFilter { MinPrice = 7m, MaxPrice = 20m });
 
-        Assert.Equal(new[] { "Acrylic Paint Set", "Cotton Yarn Skein" }, result.Select(p => p.Name).OrderBy(n => n));
+        Assert.Equal(new[] { "Acrylic Paint Set", "Cotton Skein" }, result.Items.Select(p => p.Name).OrderBy(n => n));
     }
 
     [Fact]
@@ -71,8 +76,8 @@ public class ProductCatalogServiceTests
 
         var result = await service.GetProductsAsync(new ProductFilter { InStockOnly = true });
 
-        Assert.Equal(3, result.Count);
-        Assert.DoesNotContain(result, p => p.Name == "Watercolor Tubes");
+        Assert.Equal(3, result.Items.Count);
+        Assert.DoesNotContain(result.Items, p => p.Name == "Watercolor Tubes");
     }
 
     [Fact]
@@ -88,7 +93,7 @@ public class ProductCatalogServiceTests
             MaxPrice = 50m
         });
 
-        var product = Assert.Single(result);
+        var product = Assert.Single(result.Items);
         Assert.Equal("Acrylic Paint Set", product.Name);
     }
 
@@ -100,6 +105,113 @@ public class ProductCatalogServiceTests
 
         var result = await service.GetProductsAsync(new ProductFilter());
 
-        Assert.All(result, p => Assert.False(string.IsNullOrWhiteSpace(p.Aisle)));
+        Assert.All(result.Items, p => Assert.False(string.IsNullOrWhiteSpace(p.Aisle)));
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_MatchesNameCaseInsensitively()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesNameCaseInsensitively));
+        var service = new ProductCatalogService(context);
+
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "aCrYlIc" });
+
+        var product = Assert.Single(result.Items);
+        Assert.Equal("Acrylic Paint Set", product.Name);
+        Assert.Equal(1, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_MatchesBrandCaseInsensitively()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesBrandCaseInsensitively));
+        var service = new ProductCatalogService(context);
+
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "AQUAHUE" });
+
+        var product = Assert.Single(result.Items);
+        Assert.Equal("Watercolor Tubes", product.Name);
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_MatchesDescriptionCaseInsensitively()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesDescriptionCaseInsensitively));
+        var service = new ProductCatalogService(context);
+
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "crochet" });
+
+        var product = Assert.Single(result.Items);
+        Assert.Equal("Cotton Skein", product.Name);
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_MatchesCategoryNameCaseInsensitively()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_MatchesCategoryNameCaseInsensitively));
+        var service = new ProductCatalogService(context);
+
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "ARTS" });
+
+        Assert.Equal(2, result.Items.Count);
+        Assert.All(result.Items, p => Assert.Equal("Fiber Arts", p.CategoryName));
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_CombinedWithCategoryFilter_AppliesBoth()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_CombinedWithCategoryFilter_AppliesBoth));
+        var service = new ProductCatalogService(context);
+
+        // "skein" matches both Fiber Arts products by name, but CategoryId narrows it to one Category
+        // (a no-op here since both already share that Category) while proving search and filter compose.
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "skein", CategoryId = 2 });
+
+        Assert.Equal(2, result.Items.Count);
+
+        var excluded = await service.GetProductsAsync(new ProductFilter { SearchText = "skein", CategoryId = 1 });
+        Assert.Empty(excluded.Items);
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_CombinedWithPriceAndStockFilters_AppliesAll()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_CombinedWithPriceAndStockFilters_AppliesAll));
+        var service = new ProductCatalogService(context);
+
+        // Both paint Products' descriptions share "tones"/"pigment"? No - search on "Paint" (category name,
+        // also present in Product 1's name) combined with price/stock narrows to the single in-stock match.
+        var result = await service.GetProductsAsync(new ProductFilter
+        {
+            SearchText = "paint",
+            InStockOnly = true,
+            MaxPrice = 20m
+        });
+
+        var product = Assert.Single(result.Items);
+        Assert.Equal("Acrylic Paint Set", product.Name);
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_WhenNothingMatches_ReturnsEmptyResultWithZeroTotalCount()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_WhenNothingMatches_ReturnsEmptyResultWithZeroTotalCount));
+        var service = new ProductCatalogService(context);
+
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "no-such-product-exists" });
+
+        Assert.Empty(result.Items);
+        Assert.Equal(0, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetProducts_SearchText_BlankOrWhitespace_ReturnsTheWholeCatalog()
+    {
+        await using var context = CreateContext(nameof(GetProducts_SearchText_BlankOrWhitespace_ReturnsTheWholeCatalog));
+        var service = new ProductCatalogService(context);
+
+        var result = await service.GetProductsAsync(new ProductFilter { SearchText = "   " });
+
+        Assert.Equal(4, result.TotalCount);
     }
 }
