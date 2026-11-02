@@ -1,6 +1,16 @@
 @inject CraftStore.Web.Services.Carts.ICartService CartService
+@inject CraftStore.Web.Services.IProductCatalogService CatalogService
 @{
     var cartItemCount = (await CartService.GetCartAsync(CraftStore.Web.Services.Carts.CartCookie.OwnerOf(Context))).ItemCount;
+
+    // The top bar is shared chrome, not part of any one page's model, so its Category links/dropdown are
+    // fetched independently here rather than by coupling to SearchResultsModel (ticket #18).
+    var topBarCategories = await CatalogService.GetCategoriesAsync();
+
+    var topBarSearchText = Context.Request.Query["searchText"].ToString();
+    var topBarCategoryId = int.TryParse(Context.Request.Query["categoryId"].ToString(), out var topBarParsedCategoryId)
+        ? topBarParsedCategoryId
+        : (int?)null;
 }
 <!doctype html>
 <html lang="en">
@@ -15,24 +25,65 @@
   @await RenderSectionAsync("Head", required: false)
 </head>
 <body>
-  <header class="global-nav">
-    <a class="global-nav__title" asp-page="/Index">Craft Store</a>
-    <nav class="global-nav__links" aria-label="Primary">
-      <a asp-page="/SearchResults">Shop</a>
-    </nav>
-    <nav class="global-nav__auth" aria-label="Account">
-      <a class="global-nav__cart" asp-page="/Cart">Cart (@cartItemCount)</a>
-      @if (User.Identity?.IsAuthenticated == true)
+  <header class="top-bar">
+    <div class="top-bar__row-one">
+      <a class="top-bar__logo" asp-page="/Index">Craft Store</a>
+
+      <form class="top-bar__search" method="get" asp-page="/SearchResults" role="search">
+        <select name="categoryId" class="top-bar__search-category" aria-label="Category">
+          <option value="">All categories</option>
+          @foreach (var category in topBarCategories)
+          {
+            <option value="@category.Id" selected="@(topBarCategoryId == category.Id)">@category.Name</option>
+          }
+        </select>
+        <input class="top-bar__search-input" type="text" name="searchText" value="@topBarSearchText" placeholder="Search products" aria-label="Search products" />
+        <button class="top-bar__search-button" type="submit">Search</button>
+      </form>
+
+      <div class="top-bar__account-area">
+        <a class="top-bar__cart" asp-page="/Cart">Cart (@cartItemCount)</a>
+
+        <nav class="top-bar__account-links" aria-label="Account">
+          @if (User.Identity?.IsAuthenticated == true)
+          {
+            <span class="top-bar__account-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
+            <form method="post" asp-page="/Account/Logout" class="top-bar__account-form">
+              <button type="submit" class="top-bar__account-button">Log out</button>
+            </form>
+          }
+          else
+          {
+            <a asp-page="/Account/Login">Log in</a>
+            <a asp-page="/Account/Register">Register</a>
+          }
+        </nav>
+
+        <details class="top-bar__account-menu">
+          <summary>Account</summary>
+          <div class="top-bar__account-menu-content">
+            @if (User.Identity?.IsAuthenticated == true)
+            {
+              <span class="top-bar__account-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
+              <form method="post" asp-page="/Account/Logout" class="top-bar__account-form">
+                <button type="submit" class="top-bar__account-button">Log out</button>
+              </form>
+            }
+            else
+            {
+              <a asp-page="/Account/Login">Log in</a>
+              <a asp-page="/Account/Register">Register</a>
+            }
+          </div>
+        </details>
+      </div>
+    </div>
+
+    <nav class="top-bar__categories" aria-label="Categories">
+      <a asp-page="/SearchResults">All products</a>
+      @foreach (var category in topBarCategories)
       {
-        <span class="global-nav__auth-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
-        <form method="post" asp-page="/Account/Logout" class="global-nav__auth-form">
-          <button type="submit" class="global-nav__auth-button">Log out</button>
-        </form>
-      }
-      else
-      {
-        <a asp-page="/Account/Login">Log in</a>
-        <a asp-page="/Account/Register">Register</a>
+        <a asp-page="/SearchResults" asp-route-categoryId="@category.Id">@category.Name</a>
       }
     </nav>
   </header>
