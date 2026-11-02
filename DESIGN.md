@@ -237,6 +237,14 @@ components:
     typography: "{typography.body-strong}"
     rounded: "{rounded.lg}"
     padding: 24px
+  product-card-image:
+    backgroundColor: "{colors.canvas-parchment}"
+    rounded: "{rounded.sm}"
+    aspectRatio: "1 / 1"
+  product-card-image-placeholder:
+    backgroundColor: "{colors.canvas-parchment}"
+    rounded: "{rounded.sm}"
+    aspectRatio: "1 / 1"
   configurator-option-chip:
     backgroundColor: "{colors.canvas}"
     textColor: "{colors.ink}"
@@ -471,6 +479,10 @@ Apple's whitespace is the product's pedestal. Every tile begins with at least 64
 **`product-tile-dark-3`** — Variant on `{colors.surface-tile-3}` (#252527). Used at the bottom of the stack and in embedded video/player frames.
 
 **`store-utility-card`** — Used in store grid and accessories grid. Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` border, rounded `{rounded.lg}` (18px), padding `{spacing.lg}` (24px). Top: product image (1:1 crop with `{rounded.sm}` (8px) inner image radius). Below: product name in `{typography.body-strong}` (17px / 600), price in `{typography.body}` (17px / 400), and a `{component.text-link}` ("Buy" or "Learn more"). No shadow by default; product render itself carries the system product-shadow.
+
+**`product-card-image`** — The Primary Image atop a `{component.store-utility-card}` (the Storefront's catalog card). 1:1 aspect ratio, rounded `{rounded.sm}` (8px) — the same inner image radius the card's prose already calls for, `object-fit: cover`, background `{colors.canvas-parchment}` (#f5f5f7) visible while the picture loads. Spans the card's padding box; `{spacing.sm}` (12px) margin-bottom separates it from the Product name below.
+
+**`product-card-image-placeholder`** — Shown instead of `{component.product-card-image}` when a Product has no pictures (see GLOSSARY.md "Product Image"). Identical geometry and background to `{component.product-card-image}` — same 1:1 aspect ratio, `{rounded.sm}`, `{colors.canvas-parchment}` — but no icon, text, or image inside it, so a Product without pictures reads as neutral rather than broken.
 
 **`configurator-option-chip`** — Pill-shaped tappable cell used in the iPhone 17 Pro buy page. Background `{colors.canvas}`, text `{colors.ink}` in `{typography.caption}`, rounded `{rounded.pill}`, padding 12px × 16px. Contains a small product thumbnail + label + price delta. Arranged in a grid of 4–5 options per row.
 

@@ -112,6 +112,12 @@ The storefront's catalog is a standard, reproducible test catalog: 10 Categories
 
 Tests load the exact same catalog by calling `ProductCatalogSeeder.EnsureSeededAsync` directly (see [`ProductCatalogSeederTests.cs`](tests/CraftStore.Tests/ProductCatalogSeederTests.cs)), or indirectly: `CraftStoreWebApplicationFactory` boots the real host in the Development environment, so the catalog is already seeded before a test's first request (see [`ProductCatalogSeedingTests.cs`](tests/CraftStore.Tests/ProductCatalogSeedingTests.cs)).
 
+## Product images
+
+Each Product has one or more Product Images, one of them the Primary Image (see `GLOSSARY.md`). Picture bytes are files, never database BLOBs - see [ADR 0006](docs/adr/0006-product-images-as-files-with-database-metadata.md). All reads and writes go through [`IProductImageStore`](src/CraftStore.Web/Services/Media/IProductImageStore.cs); the only implementation today, [`FileProductImageStore`](src/CraftStore.Web/Services/Media/FileProductImageStore.cs), writes files under the folder configured by **`ProductImages:Root`** (`appsettings.Development.json`, currently `ProductImageStorage`, resolved relative to the app's content root if it isn't already an absolute path). That folder is **gitignored** (see `.gitignore`) and lives outside `wwwroot`, so the public static-file middleware never serves it directly; instead [`ProductImageMedia.MapProductImages`](src/CraftStore.Web/Services/Media/ProductImageMedia.cs) serves it at `/media/product-images/` with a one-year `public, max-age=31536000, immutable` cache header, relying on content-hashed filenames (identical bytes always produce the same key) to bust the cache whenever a picture actually changes.
+
+No picture binaries are committed to this repo. The standard catalog's pictures are small SVG placeholders, generated at seed time by `ProductCatalogSeeder` through `IProductImageStore` (one to four per Product, category-tinted, showing the Product's name, exactly one marked primary) - the same idempotent, Development-only seeding described above, so a fresh clone gets pictures on first run with no manual steps.
+
 ## Automated tests
 
 Run from the root of the repo. No MySQL, Docker or Ollama is needed: the integration tests boot the real app in-process on an in-memory database with a fake chat model.
@@ -185,7 +191,8 @@ Flow goes -
 │   ├── Services           (Business/website logic)
 │   │   ├── Auth           (Cookie schemes, logins, hashing, etc.)
 │   │   ├── Carts          (Guest and Customer Cart)
-│   │   └── Chat           (Handles prompt building, AI tools, etc.)
+│   │   ├── Chat           (Handles prompt building, AI tools, etc.)
+│   │   └── Media          (Product Image storage: IProductImageStore, FileProductImageStore, /media/product-images/)
 │   └── wwwroot            (Public static files: CSS and the chat widget script)
 └── tests                  (Integration tests boot the app in-process; unit tests for the services)
 ```

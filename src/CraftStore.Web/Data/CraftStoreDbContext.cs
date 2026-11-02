@@ -12,6 +12,7 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
     public DbSet<PolicyDocument> PolicyDocuments => Set<PolicyDocument>();
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
+    public DbSet<ProductImage> ProductImages => Set<ProductImage>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -63,6 +64,24 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
                 .WithMany()
                 .HasForeignKey(i => i.ProductId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        // See ADR 0006. PrimaryOwner is a stored generated column (Product id when IsPrimary, otherwise NULL) that
+        // exists only at the database layer - there is no CLR property for it. MySQL allows many NULLs in a unique
+        // index, so this is how the database guarantees at most one Primary Image per Product. EF Core's InMemory
+        // provider (used by this repo's test suite) does not evaluate computed columns or enforce this index; that
+        // guarantee can only be verified against real MySQL (ticket #15).
+        modelBuilder.Entity<ProductImage>(image =>
+        {
+            image.HasOne(i => i.Product)
+                .WithMany()
+                .HasForeignKey(i => i.ProductId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            image.Property<int?>("PrimaryOwner")
+                .HasComputedColumnSql("IF(IsPrimary, ProductId, NULL)", stored: true);
+
+            image.HasIndex("PrimaryOwner").IsUnique();
         });
 
         SeedData.Apply(modelBuilder);
