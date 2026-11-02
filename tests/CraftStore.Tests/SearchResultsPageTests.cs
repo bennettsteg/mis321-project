@@ -29,7 +29,11 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
         Assert.Contains("Paint Brush Variety Pack", html);
         Assert.Contains("$18.31", html);
         Assert.Contains("Aisle 5", html);
-        Assert.Contains("Floral Pick Assortment - Deluxe", html); // id 100, last Category (Floral & Garden)
+
+        // id 100, last Category (Floral & Garden) - that Category has only 16 Products (fewer than one page of
+        // 24, ticket #17), so filtering to it keeps this assertion independent of pagination/sort order.
+        var floralCategory = await GetHtmlAsync("/SearchResults?categoryId=10");
+        Assert.Contains("Floral Pick Assortment - Deluxe", floralCategory);
     }
 
     [Fact]
@@ -68,11 +72,12 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
     }
 
     [Fact]
-    public async Task SearchResults_ShowsAllHundredProductsAcrossAllTenCategoriesWithTheirCount()
+    public async Task SearchResults_ShowsOnePageOfTheHundredProductsAcrossAllTenCategoriesWithTheirTotalCount()
     {
         var html = await GetHtmlAsync("/SearchResults");
 
-        Assert.Equal(100, Regex.Matches(html, "product-card__name\">").Count);
+        // 24 per page (ticket #17's pagination), but the count and Category list reflect the whole catalog.
+        Assert.Equal(24, Regex.Matches(html, "product-card__name\">").Count);
         Assert.Equal(10, Regex.Matches(html, "<option value=\"\\d+\"").Count); // one <option> per Category, plus "All categories"
         Assert.Contains("100 results", html);
     }
@@ -194,5 +199,118 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
         var response = await _factory.CreateBrowser().GetAsync("/api/products");
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+    }
+
+    // Sort tests (ticket #17). Expected orderings below are computed independently from
+    // src/CraftStore.Web/Data/Catalog/standard-catalog.json, not derived from the sorting code itself.
+
+    [Fact]
+    public async Task SearchResults_DefaultSort_PutsFeaturedProductsBeforeNonFeaturedOnes()
+    {
+        var html = await GetHtmlAsync("/SearchResults"); // no "sort" param - Featured is the default
+
+        // Id 13 ("Bamboo Yarn Skein") is Featured; Id 1 ("Paint Brush Variety Pack") is not. Both are on page one.
+        Assert.True(html.IndexOf("Bamboo Yarn Skein") < html.IndexOf("Paint Brush Variety Pack"));
+    }
+
+    [Fact]
+    public async Task SearchResults_SortPriceLowToHigh_OrdersByAscendingPrice()
+    {
+        var html = await GetHtmlAsync("/SearchResults?sort=PriceLowToHigh");
+
+        // Id 17 ("Novelty Eyelash Yarn", $4.79) is the cheapest; Id 75 ("Candle Wick Pack", $5.06) is next.
+        Assert.True(html.IndexOf("Novelty Eyelash Yarn") < html.IndexOf("Candle Wick Pack"));
+    }
+
+    [Fact]
+    public async Task SearchResults_SortPriceHighToLow_OrdersByDescendingPrice()
+    {
+        var html = await GetHtmlAsync("/SearchResults?sort=PriceHighToLow");
+
+        // Id 18 ("Fabric Marker Set", $78.68) is the priciest; Id 52 ("Chipboard Letter Set", $78.08) is next.
+        Assert.True(html.IndexOf("Fabric Marker Set") < html.IndexOf("Chipboard Letter Set"));
+    }
+
+    [Fact]
+    public async Task SearchResults_SortNameAToZ_OrdersAlphabetically()
+    {
+        var html = await GetHtmlAsync("/SearchResults?sort=NameAToZ");
+
+        // "Acrylic Yarn Bundle" sorts first alphabetically across the whole catalog, "Artificial Succulent Pick" next.
+        Assert.True(html.IndexOf("Acrylic Yarn Bundle") < html.IndexOf("Artificial Succulent Pick"));
+    }
+
+    [Fact]
+    public async Task SearchResults_SortSelect_MarksTheActiveOptionSelected()
+    {
+        var html = await GetHtmlAsync("/SearchResults?sort=NameAToZ");
+
+        Assert.Matches(new Regex(@"<option value=""NameAToZ""[^>]*selected", RegexOptions.IgnoreCase), html);
+    }
+
+    // Pagination tests (ticket #17): 24 results per page, against the unfiltered 100-Product catalog.
+
+    [Fact]
+    public async Task SearchResults_FirstPage_Shows24ProductsAndTheFullTotalCount()
+    {
+        var html = await GetHtmlAsync("/SearchResults");
+
+        Assert.Equal(24, Regex.Matches(html, "product-card__name\">").Count);
+        Assert.Contains("100 results", html);
+    }
+
+    [Fact]
+    public async Task SearchResults_LastPage_ShowsOnlyThePartialRemainder()
+    {
+        // ceil(100 / 24) = 5 pages; the fifth holds the remaining 4 (indices 96-99 under the default Featured sort).
+        var html = await GetHtmlAsync("/SearchResults?page=5");
+
+        Assert.Equal(4, Regex.Matches(html, "product-card__name\">").Count);
+        Assert.Contains("100 results", html); // TotalCount stays the full count, not the page size.
+        Assert.Contains("Floral Pick Assortment - Deluxe", html); // id 100, confirmed on page 5 of the default sort
+    }
+
+    [Fact]
+    public async Task SearchResults_PageNumberPastTheEnd_ShowsTheLastPageInsteadOfErroring()
+    {
+        var html = await GetHtmlAsync("/SearchResults?page=9999");
+
+        Assert.Equal(4, Regex.Matches(html, "product-card__name\">").Count); // same as the real last page (5)
+        Assert.Contains("100 results", html);
+        Assert.Contains("Floral Pick Assortment - Deluxe", html);
+    }
+
+    [Fact]
+    public async Task SearchResults_NonNumericPage_DoesNotErrorAndFallsBackToPageOne()
+    {
+        var html = await GetHtmlAsync("/SearchResults?page=not-a-number");
+
+        // Model binding failure on a non-numeric int leaves Page at its default (1) rather than throwing.
+        Assert.Equal(24, Regex.Matches(html, "product-card__name\">").Count);
+        Assert.Contains("100 results", html);
+    }
+
+    [Fact]
+    public async Task SearchResults_PageLinks_PreserveFiltersAndSortInTheQueryString()
+    {
+        // inStockOnly leaves ~90 Products - still enough for a second page - combined with an explicit sort.
+        var html = await GetHtmlAsync("/SearchResults?inStockOnly=true&sort=PriceHighToLow");
+
+        var pageTwoLink = Regex.Match(html, @"<a[^>]*search-results__page-link[^>]*href=""([^""]*page=2[^""]*)""");
+        Assert.True(pageTwoLink.Success, "Expected a page-2 link in the rendered pager.");
+
+        var href = pageTwoLink.Groups[1].Value;
+        Assert.Contains("inStockOnly=true", href);
+        Assert.Contains("sort=PriceHighToLow", href);
+    }
+
+    [Fact]
+    public async Task SearchResults_FilterForm_OmitsAPageFieldSoSubmittingItResetsToPageOne()
+    {
+        var html = await GetHtmlAsync("/SearchResults?page=3");
+
+        var formMatch = Regex.Match(html, @"<form class=""filters"".*?</form>", RegexOptions.Singleline);
+        Assert.True(formMatch.Success, "Expected the filters form to be present.");
+        Assert.DoesNotContain("name=\"page\"", formMatch.Value);
     }
 }

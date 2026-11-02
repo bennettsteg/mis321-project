@@ -34,7 +34,20 @@ public class ProductCatalogService(CraftStoreDbContext context) : IProductCatalo
 
         var totalCount = await query.CountAsync();
 
+        query = filter.Sort switch
+        {
+            ProductSortOption.PriceLowToHigh => query.OrderBy(p => p.Price).ThenBy(p => p.Id),
+            ProductSortOption.PriceHighToLow => query.OrderByDescending(p => p.Price).ThenBy(p => p.Id),
+            ProductSortOption.NameAToZ => query.OrderBy(p => p.Name).ThenBy(p => p.Id),
+            _ => query.OrderByDescending(p => p.Featured).ThenBy(p => p.Id)
+        };
+
+        var page = Paging.ClampPage(filter.Page, totalCount);
+        var skip = (page - 1) * Paging.PageSize;
+
         var items = await query
+            .Skip(skip)
+            .Take(Paging.PageSize)
             .Select(p => new ProductDto(p.Id, p.Name, p.Price, p.Category!.Name, p.Aisle, p.StockQuantity > 0))
             .ToListAsync();
 

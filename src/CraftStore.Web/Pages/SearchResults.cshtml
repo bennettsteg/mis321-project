@@ -50,6 +50,18 @@
         <label for="in-stock-filter">In stock only</label>
       </div>
 
+      <div class="filters__group">
+        <label for="sort-filter">Sort by</label>
+        <select id="sort-filter" name="sort">
+          <option value="Featured" selected="@(Model.Sort == ProductSortOption.Featured)">Featured</option>
+          <option value="PriceLowToHigh" selected="@(Model.Sort == ProductSortOption.PriceLowToHigh)">Price: Low to High</option>
+          <option value="PriceHighToLow" selected="@(Model.Sort == ProductSortOption.PriceHighToLow)">Price: High to Low</option>
+          <option value="NameAToZ" selected="@(Model.Sort == ProductSortOption.NameAToZ)">Name: A to Z</option>
+        </select>
+      </div>
+
+      @* No "page" field here on purpose - submitting this form (a filter, search, or sort change) always lands
+         back on page one, per ticket #17. Numbered page links below carry "page" explicitly instead. *@
       <div class="filters__actions">
         <button class="filters__apply" type="submit">Apply filters</button>
         <a class="filters__reset" asp-page="/SearchResults">Reset filters</a>
@@ -96,5 +108,17 @@
         </article>
       }
     </div>
+
+    @if (Model.TotalPages > 1)
+    {
+      <nav class="search-results__pager" aria-label="Pagination">
+        @for (var page = 1; page <= Model.TotalPages; page++)
+        {
+          <a class="search-results__page-link@(page == Model.CurrentPage ? " search-results__page-link--active" : "")"
+             aria-current="@(page == Model.CurrentPage ? "page" : null)"
+             href="@Model.PageLinkHref(page)">@(page)</a>
+        }
+      </nav>
+    }
   </section>
 </main>
