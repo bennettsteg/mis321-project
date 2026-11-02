@@ -15,6 +15,26 @@ _Avoid_: Item (when referring to the catalog entry itself, as opposed to a line 
 **Category**:
 A grouping used to organize and filter Products in the storefront (e.g. "Yarn", "Paint").
 
+**Product Image**:
+A picture of a Product. A Product has one or more, shown together as its gallery on the Product Detail Page.
+
+**Primary Image**:
+The one Product Image designated as a Product's main display picture. Shown on Product cards and as the first picture of the gallery. Every Product is expected to have exactly one.
+
+**Featured Product**:
+A Product flagged for highlighting on the Landing Page.
+
+**Landing Page**:
+The Storefront's home page and the first thing a visitor sees: an overview of the store with Categories and Featured Products to start browsing from.
+
+**Search Results Page**:
+The Storefront page a visitor reaches by searching for a Product from the top bar. A filterable, sortable, paginated grid of matching Products. Also the page that lists a whole Category or the full catalog when no search text is given.
+_Avoid_: Catalog page, shop page
+
+**Product Detail Page**:
+The Storefront page for a single Product: its images, description, price, stock status, Aisle, and Add to cart.
+_Avoid_: Item page
+
 **Cart**:
 A customer's in-progress selection of Products, held before Checkout. Belongs to a Guest or a Customer, and a Guest's Cart is merged into their Customer Cart on login.
 
