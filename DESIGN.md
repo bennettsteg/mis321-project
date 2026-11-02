@@ -254,6 +254,11 @@ components:
     rounded: "{rounded.pill}"
     padding: 12px 20px
     height: 44px
+  search-sidebar:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink}"
+    rounded: "{rounded.lg}"
+    padding: "{spacing.lg}"
   floating-sticky-bar:
     backgroundColor: "{colors.canvas-parchment}"
     textColor: "{colors.ink}"
@@ -478,6 +483,8 @@ Apple's whitespace is the product's pedestal. Every tile begins with at least 64
 ### Inputs & Forms
 
 **`search-input`** — The accessories search input. Background `{colors.canvas}`, text `{colors.ink}` in `{typography.body}` (17px), 1px solid `rgba(0, 0, 0, 0.08)` border, rounded `{rounded.pill}` (full pill — search is also pill-shaped, matching the CTA grammar), padding 12px × 20px, height 44px. Leading icon: search glyph at 14px, muted tint.
+
+**`search-sidebar`** — The Search Results Page's left filter column (Search text, Category, price range, in-stock-only). Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` border, rounded `{rounded.lg}` (18px), padding `{spacing.lg}` (24px) — the same hairline-card grammar as `{component.store-utility-card}`, just without the product photo slot. No card shadow, no second accent: the heading ("Filters") uses `{typography.tagline}` (21px / 600); each field label uses `{typography.caption}` (14px) in `{colors.ink-muted-80}`. Its Search text, Category, min/max price, and in-stock-only controls reuse the `{component.search-input}`-derived pill grammar already defined for `.filters select`/`input[type="number"]` (height 44px, rounded `{rounded.pill}`, 1px solid `{colors.hairline}` border) — a plain `<input type="text">` joins that same rule rather than inventing a new input style. Sits in a two-column grid with the results area (260px fixed column on desktop; stacks full-width below 834px, matching the existing `.catalog` breakpoint).
 
 Error and validation states were not surfaced in the analyzed pages.
 

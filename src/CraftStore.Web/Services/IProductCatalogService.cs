@@ -4,6 +4,6 @@ namespace CraftStore.Web.Services;
 
 public interface IProductCatalogService
 {
-    Task<IReadOnlyList<ProductDto>> GetProductsAsync(ProductFilter filter);
+    Task<ProductSearchResult> GetProductsAsync(ProductFilter filter);
     Task<IReadOnlyList<CategoryDto>> GetCategoriesAsync();
 }
