@@ -26,7 +26,7 @@ namespace CraftStore.Web.Data.Migrations
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     Width = table.Column<int>(type: "int", nullable: false),
                     Height = table.Column<int>(type: "int", nullable: false),
-                    PrimaryOwner = table.Column<int>(type: "int", nullable: true, computedColumnSql: "IF(IsPrimary, ProductId, NULL)", stored: true)
+                    PrimaryOwner = table.Column<int>(type: "int", nullable: true, computedColumnSql: "IF(IsPrimary, ProductId, NULL)", stored: false)
                 },
                 constraints: table =>
                 {

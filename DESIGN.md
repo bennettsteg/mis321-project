@@ -195,11 +195,14 @@ components:
     backgroundColor: transparent
     textColor: "{colors.primary-on-dark}"
     typography: "{typography.body}"
-  global-nav:
+  top-bar:
     backgroundColor: "{colors.surface-black}"
     textColor: "{colors.on-dark}"
     typography: "{typography.nav-link}"
-    height: 44px
+  category-strip:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.ink-muted-80}"
+    typography: "{typography.nav-link}"
   sub-nav-frosted:
     backgroundColor: "{colors.canvas-parchment}"
     textColor: "{colors.ink}"
@@ -280,6 +283,16 @@ components:
     textColor: "{colors.ink}"
     rounded: "{rounded.lg}"
     padding: "{spacing.lg}"
+  pagination-link:
+    backgroundColor: "{colors.canvas}"
+    textColor: "{colors.primary}"
+    typography: "{typography.body}"
+    rounded: "{rounded.pill}"
+    height: 44px
+  pagination-link-active:
+    backgroundColor: "{colors.primary}"
+    textColor: "{colors.on-primary}"
+    rounded: "{rounded.pill}"
   floating-sticky-bar:
     backgroundColor: "{colors.canvas-parchment}"
     textColor: "{colors.ink}"
@@ -314,7 +327,7 @@ Store and shop surfaces retain the same chassis but switch modes. The product co
 - Two button grammars: tiny blue pill CTAs (`{rounded.pill}`) and compact utility rects (`{rounded.sm}`).
 - SF Pro Display + SF Pro Text — negative letter-spacing at display sizes for the signature "Apple tight" headline feel.
 - Whisper-soft elevation used only when a product image needs to breathe — exactly one drop-shadow in the entire system.
-- Tight two-row nav: slim `{component.global-nav}` + product-specific `{component.sub-nav-frosted}` with persistent right-aligned primary CTA.
+- Tight two-row nav: the shared Storefront `{component.top-bar}` (logo, search, account) with its `{component.category-strip}` underneath + the product-specific `{component.sub-nav-frosted}` with persistent right-aligned primary CTA.
 - Section rhythm across multiple pages: light hero → dark product tile → light utility tile → dark tile → parchment footer — a predictable pulse.
 
 ## Colors
@@ -455,7 +468,11 @@ Apple's whitespace is the product's pedestal. Every tile begins with at least 64
 
 ### Top Navigation
 
-**`global-nav`** — Persistent, ultra-thin black nav bar pinned to the top of every page. Background `{colors.surface-black}`, height 44px, text `{colors.on-dark}` in `{typography.nav-link}` (12px / 400 / -0.12px tracking). Links are quiet, spaced ~20px apart, running edge-to-edge across the top. Right-aligned cluster: Search, Bag icons — always visible. On mobile, collapses to hamburger at ~834px and the Apple logo centers.
+**`top-bar`** — The shared Storefront header: identical markup on every page (home, Search Results, Cart, Account) and **not sticky** — it scrolls away with the rest of the page, unlike Apple's pinned `global-nav`. Row one: background `{colors.surface-black}`, text `{colors.on-dark}` in `{typography.nav-link}` (12px / 400 / -0.12px tracking), padding `{spacing.sm}` × `{spacing.lg}` (12px / 24px). Left: the store logo in `{typography.caption-strong}` (14px / 600). Center: a wide pill Search box built from the `{component.search-input}` grammar (`{rounded.pill}`, `{colors.canvas}` background, 44px height) — a Category `<select>` and a text input share one pill border, submitting by `GET` to the Search Results Page with both `SearchText` and `CategoryId` preserved in the query string. Right: Cart with its item count, then either login/register links or the signed-in customer's email and a log out button.
+- Narrow state (≤ 833px, no script): the Search box drops to its own full-width line below the logo and account cluster, and the login/register-or-email links collapse into a native `<details>`/`<summary>` menu — pure CSS, the same pattern `{component.search-sidebar}` already relies on for its no-JS filtering.
+
+**`category-strip`** — Row two of the `{component.top-bar}`, directly beneath row one on every Storefront page. Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` bottom border, text `{colors.ink-muted-80}` in `{typography.nav-link}`. A horizontally-scrolling strip (`overflow-x: auto`, `white-space: nowrap` — scrolls at any width where its content overflows, which is most of the time on narrow screens) holding one link per Category plus a leading "All products" link, all to the Search Results Page.
+- Hover: link color shifts to `{colors.primary}`; no underline, no second accent.
 
 **`sub-nav-frosted`** — Surface-specific nav that sticks below the global nav. Background `{colors.canvas-parchment}` at 80% opacity with backdrop-filter blur, creating a frosted-glass effect. Height 52px. Content on left: product category name ("iPhone", "Store", "Accessories") in `{typography.tagline}` (21px / 600). Content right: inline nav links in `{typography.button-utility}` (14px), ending in a persistent `{component.button-primary}` ("Buy") or a utility link.
 
@@ -515,7 +532,11 @@ Apple's whitespace is the product's pedestal. Every tile begins with at least 64
 
 **`search-input`** — The accessories search input. Background `{colors.canvas}`, text `{colors.ink}` in `{typography.body}` (17px), 1px solid `rgba(0, 0, 0, 0.08)` border, rounded `{rounded.pill}` (full pill — search is also pill-shaped, matching the CTA grammar), padding 12px × 20px, height 44px. Leading icon: search glyph at 14px, muted tint.
 
-**`search-sidebar`** — The Search Results Page's left filter column (Search text, Category, price range, in-stock-only). Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` border, rounded `{rounded.lg}` (18px), padding `{spacing.lg}` (24px) — the same hairline-card grammar as `{component.store-utility-card}`, just without the product photo slot. No card shadow, no second accent: the heading ("Filters") uses `{typography.tagline}` (21px / 600); each field label uses `{typography.caption}` (14px) in `{colors.ink-muted-80}`. Its Search text, Category, min/max price, and in-stock-only controls reuse the `{component.search-input}`-derived pill grammar already defined for `.filters select`/`input[type="number"]` (height 44px, rounded `{rounded.pill}`, 1px solid `{colors.hairline}` border) — a plain `<input type="text">` joins that same rule rather than inventing a new input style. Sits in a two-column grid with the results area (260px fixed column on desktop; stacks full-width below 834px, matching the existing `.catalog` breakpoint).
+**`search-sidebar`** — The Search Results Page's left filter column (Search text, Category, price range, in-stock-only, and sort order). Background `{colors.canvas}` (white), 1px solid `{colors.hairline}` border, rounded `{rounded.lg}` (18px), padding `{spacing.lg}` (24px) — the same hairline-card grammar as `{component.store-utility-card}`, just without the product photo slot. No card shadow, no second accent: the heading ("Filters") uses `{typography.tagline}` (21px / 600); each field label uses `{typography.caption}` (14px) in `{colors.ink-muted-80}`. Its Search text, Category, min/max price, in-stock-only, and Sort by controls reuse the `{component.search-input}`-derived pill grammar already defined for `.filters select`/`input[type="number"]` (height 44px, rounded `{rounded.pill}`, 1px solid `{colors.hairline}` border) — a plain `<input type="text">` joins that same rule rather than inventing a new input style. Sits in a two-column grid with the results area (260px fixed column on desktop; stacks full-width below 834px, matching the existing `.catalog` breakpoint). The form carries no page-number field, so applying a filter, search, or sort always resubmits to page one.
+
+**`pagination-link`** — A numbered Search Results Page link. Background `{colors.canvas}`, text `{colors.primary}` in `{typography.body}` (17px / 400), rounded `{rounded.pill}` (full pill, matching `{component.button-primary}`'s grammar), 1px solid `{colors.hairline}` border, 44px square minimum (meets the touch-target floor). Links sit in a centered, wrapping row below the product grid and carry the current search text, filters, and sort order in their query string, so paging never drops the shopper's context.
+- Active state: `{component.pagination-link-active}` — background `{colors.primary}`, text `{colors.on-primary}`, border `{colors.primary}`; marks the current page (`aria-current="page"`).
+- Focus state: 2px solid `{colors.primary-focus}` border, no outline.
 
 Error and validation states were not surfaced in the analyzed pages.
 
@@ -533,7 +554,7 @@ Error and validation states were not surfaced in the analyzed pages.
 - Reserve `{rounded.pill}` for the primary blue CTA and any other element that should read as an "action" (configurator chips, search input, sticky bar CTA).
 - Apply the single product-shadow (`rgba(0, 0, 0, 0.22) 3px 5px 30px`) only to product renders resting on a surface — never on cards, buttons, or text.
 - Use `transform: scale(0.95)` as the active/press state on every button — it's the system-wide micro-interaction.
-- Keep the global nav `{colors.surface-black}` (true black) — it's the only place pure black appears on most pages.
+- Keep `{component.top-bar}` row one at `{colors.surface-black}` (true black) — it's the only place pure black appears on most pages.
 
 ### Don't
 - Don't introduce a second accent color; every "click me" signal is `{colors.primary}` (Action Blue).
@@ -565,10 +586,10 @@ The structural breakpoints that matter for agents: 1440px (content lock), 1068px
 ### Touch Targets
 - Minimum 44 × 44px. `{component.button-primary}` lands at ~44 × 100px (with the full-pill radius making the visible hit area more generous than the label suggests).
 - `{component.button-icon-circular}` is exactly 44 × 44px.
-- Global nav utility links are smaller (~32 × 80px) — they deliberately sit at a tighter target because they're precision desktop actions, and the mobile hamburger replaces them at ≤ 833px.
+- `{component.top-bar}` account links are smaller (~32 × 80px) — they deliberately sit at a tighter target because they're precision desktop actions; the native `<details>` account menu replaces them at ≤ 833px, with each revealed link at full 44px touch height.
 
 ### Collapsing Strategy
-- **Global nav**: full horizontal link row on desktop → collapses to Apple logo + hamburger + bag icon at 834px and below.
+- **Top bar**: logo + Search box + Cart/account cluster share one row on desktop → the Search box drops to its own full-width line and the login/register-or-email links collapse into a native `<details>` menu at 833px and below (Cart stays visible throughout); the `{component.category-strip}` beneath it scrolls horizontally whenever its links overflow the viewport. Pure CSS, no script, at any width.
 - **Sub-nav**: category name + inline links + primary CTA → category name + primary CTA only at mobile; inline links move into a hamburger tray.
 - **Product tiles**: stack from 2-column to 1-column at 834px; vertical padding tightens from 80px → 48px at small-phone.
 - **Utility grids** (store, accessories): 5-col → 4-col (1440px) → 3-col (1068px) → 2-col (834px) → 1-col (640px).

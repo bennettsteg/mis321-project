@@ -215,6 +215,182 @@ public class ProductCatalogServiceTests
         Assert.Equal(4, result.TotalCount);
     }
 
+    // Fixture for sort tests (ticket #17): Id10 and Id11 deliberately share a Price (10.00) so the price-sort
+    // assertions also prove the stable tiebreak (ascending Id) runs when the primary key ties.
+    private static CraftStoreDbContext CreateSortContext(string dbName)
+    {
+        var options = new DbContextOptionsBuilder<CraftStoreDbContext>()
+            .UseInMemoryDatabase(dbName)
+            .Options;
+        var context = new CraftStoreDbContext(options);
+
+        var category = new Category { Id = 1, Name = "Craft" };
+        context.Categories.Add(category);
+
+        context.Products.AddRange(
+            new Product { Id = 5, Name = "Banana Yarn", Price = 20.00m, CategoryId = 1, Category = category, Aisle = "Aisle 1", StockQuantity = 5, Description = "d", Brand = "b", Featured = false },
+            new Product { Id = 3, Name = "Apple Thread", Price = 20.00m, CategoryId = 1, Category = category, Aisle = "Aisle 1", StockQuantity = 5, Description = "d", Brand = "b", Featured = false },
+            new Product { Id = 8, Name = "Cedar Beads", Price = 5.00m, CategoryId = 1, Category = category, Aisle = "Aisle 1", StockQuantity = 5, Description = "d", Brand = "b", Featured = true },
+            new Product { Id = 1, Name = "Delta Felt", Price = 35.00m, CategoryId = 1, Category = category, Aisle = "Aisle 1", StockQuantity = 5, Description = "d", Brand = "b", Featured = false }
+        );
+        context.SaveChanges();
+        return context;
+    }
+
+    [Fact]
+    public async Task GetProducts_SortedByPriceLowToHigh_OrdersByPriceThenBreaksTiesById()
+    {
+        await using var context = CreateSortContext(nameof(GetProducts_SortedByPriceLowToHigh_OrdersByPriceThenBreaksTiesById));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.PriceLowToHigh });
+
+        // Id8 (5.00), then the 20.00 tie broken by ascending Id (Id3 before Id5), then Id1 (35.00).
+        Assert.Equal(new[] { 8, 3, 5, 1 }, result.Items.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetProducts_SortedByPriceHighToLow_OrdersByPriceDescendingThenBreaksTiesById()
+    {
+        await using var context = CreateSortContext(nameof(GetProducts_SortedByPriceHighToLow_OrdersByPriceDescendingThenBreaksTiesById));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.PriceHighToLow });
+
+        // Id1 (35.00), then the 20.00 tie still broken by ascending Id (Id3 before Id5), then Id8 (5.00).
+        Assert.Equal(new[] { 1, 3, 5, 8 }, result.Items.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetProducts_SortedByNameAToZ_OrdersAlphabetically()
+    {
+        await using var context = CreateSortContext(nameof(GetProducts_SortedByNameAToZ_OrdersAlphabetically));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.NameAToZ });
+
+        Assert.Equal(new[] { "Apple Thread", "Banana Yarn", "Cedar Beads", "Delta Felt" }, result.Items.Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task GetProducts_SortedByFeatured_PutsFeaturedFirstThenBreaksTiesById()
+    {
+        await using var context = CreateSortContext(nameof(GetProducts_SortedByFeatured_PutsFeaturedFirstThenBreaksTiesById));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Sort = ProductSortOption.Featured });
+
+        // Id8 is the only Featured Product; the rest are ordered by ascending Id as the tiebreak.
+        Assert.Equal(new[] { 8, 1, 3, 5 }, result.Items.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetProducts_DefaultSort_IsFeatured()
+    {
+        await using var context = CreateSortContext(nameof(GetProducts_DefaultSort_IsFeatured));
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter());
+
+        Assert.Equal(new[] { 8, 1, 3, 5 }, result.Items.Select(p => p.Id));
+    }
+
+    // Fixture for pagination tests (ticket #17): generates `count` Products with sequential Ids 1..count, so the
+    // default (Featured) sort - none of these are Featured - falls back entirely to the ascending-Id tiebreak,
+    // making page contents predictable (page N holds Ids ((N-1)*24+1) through min(N*24, count)).
+    private static CraftStoreDbContext CreateManyProductsContext(string dbName, int count)
+    {
+        var options = new DbContextOptionsBuilder<CraftStoreDbContext>()
+            .UseInMemoryDatabase(dbName)
+            .Options;
+        var context = new CraftStoreDbContext(options);
+
+        var category = new Category { Id = 1, Name = "Craft" };
+        context.Categories.Add(category);
+
+        for (var id = 1; id <= count; id++)
+        {
+            context.Products.Add(new Product
+            {
+                Id = id,
+                Name = $"Product {id:D3}",
+                Price = 10.00m,
+                CategoryId = 1,
+                Category = category,
+                Aisle = "Aisle 1",
+                StockQuantity = 5,
+                Description = "d",
+                Brand = "b"
+            });
+        }
+
+        context.SaveChanges();
+        return context;
+    }
+
+    [Fact]
+    public async Task GetProducts_ExactlyOnePageOfResults_ReturnsAllOfThemOnPageOne()
+    {
+        await using var context = CreateManyProductsContext(nameof(GetProducts_ExactlyOnePageOfResults_ReturnsAllOfThemOnPageOne), 24);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Page = 1 });
+
+        Assert.Equal(24, result.Items.Count);
+        Assert.Equal(24, result.TotalCount);
+        Assert.Equal(Enumerable.Range(1, 24), result.Items.Select(p => p.Id));
+    }
+
+    [Fact]
+    public async Task GetProducts_OneOverAPage_FirstPageHasAFullPageAndSecondPageHasTheRemainder()
+    {
+        await using var context = CreateManyProductsContext(nameof(GetProducts_OneOverAPage_FirstPageHasAFullPageAndSecondPageHasTheRemainder), 25);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var firstPage = await service.GetProductsAsync(new ProductFilter { Page = 1 });
+        var secondPage = await service.GetProductsAsync(new ProductFilter { Page = 2 });
+
+        Assert.Equal(Enumerable.Range(1, 24), firstPage.Items.Select(p => p.Id));
+        Assert.Equal(25, firstPage.TotalCount);
+        Assert.Equal(new[] { 25 }, secondPage.Items.Select(p => p.Id));
+        Assert.Equal(25, secondPage.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetProducts_LastPageIsPartial_ReturnsOnlyTheRemainingItems()
+    {
+        await using var context = CreateManyProductsContext(nameof(GetProducts_LastPageIsPartial_ReturnsOnlyTheRemainingItems), 100);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var lastPage = await service.GetProductsAsync(new ProductFilter { Page = 5 });
+
+        Assert.Equal(new[] { 97, 98, 99, 100 }, lastPage.Items.Select(p => p.Id));
+        Assert.Equal(100, lastPage.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetProducts_PageNumberPastTheEnd_ClampsToTheLastPageInsteadOfErroring()
+    {
+        await using var context = CreateManyProductsContext(nameof(GetProducts_PageNumberPastTheEnd_ClampsToTheLastPageInsteadOfErroring), 25);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Page = 999 });
+
+        Assert.Equal(new[] { 25 }, result.Items.Select(p => p.Id)); // page 2, the actual last page
+        Assert.Equal(25, result.TotalCount);
+    }
+
+    [Fact]
+    public async Task GetProducts_NonPositivePage_ClampsToPageOneInsteadOfErroring()
+    {
+        await using var context = CreateManyProductsContext(nameof(GetProducts_NonPositivePage_ClampsToPageOneInsteadOfErroring), 25);
+        var service = new ProductCatalogService(context, new FakeProductImageStore());
+
+        var result = await service.GetProductsAsync(new ProductFilter { Page = 0 });
+
+        Assert.Equal(Enumerable.Range(1, 24), result.Items.Select(p => p.Id));
+    }
+
     [Fact]
     public async Task GetProducts_ProductWithNoImages_HasANullPrimaryImageUrl()
     {

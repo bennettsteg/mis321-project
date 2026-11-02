@@ -4,8 +4,9 @@ namespace CraftStore.Web.Models;
 /// One picture of a Product (see GLOSSARY.md "Product Image"). Picture bytes live behind
 /// <see cref="Services.Media.IProductImageStore"/>; this row only carries the storage key and display metadata.
 /// Cascade-deleted with its Product. At most one row per Product may have <see cref="IsPrimary"/> set - enforced at
-/// the database layer by a stored generated column with a unique index (see ADR 0006 and
-/// <see cref="Data.CraftStoreDbContext"/>), not by anything in this class.
+/// the database layer by a virtual generated column with a unique index (see ADR 0006 and
+/// <see cref="Data.CraftStoreDbContext"/>), not by anything in this class. The column is VIRTUAL rather than STORED
+/// because MySQL rejects a STORED generated column that reads a cascade-deleted FK's own column (ticket #15).
 /// </summary>
 public class ProductImage
 {

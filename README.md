@@ -124,6 +124,28 @@ Run from the root of the repo. No MySQL, Docker or Ollama is needed: the integra
 
         dotnet test
 
+### Verifying the one-Primary-Image rule on real MySQL
+
+EF Core's InMemory provider (used by `dotnet test` above) does not evaluate generated columns or enforce unique indexes, so it cannot prove the database-level guarantee behind ADR 0006/the `ProductImage` model: at most one Primary Image per Product. [`MySqlProductImagePrimaryConstraintTests`](tests/CraftStore.Tests/MySqlProductImagePrimaryConstraintTests.cs) proves it against a real MySQL instance instead - that a second Primary Image for the same Product is rejected, that a different Product can independently have its own primary, that any number of non-primary pictures are allowed, that deleting a Product cascade-deletes its pictures, and that the migration applies cleanly.
+
+These tests are **skipped by default** in CI and in a normal `dotnet test` run: with no MySQL connection configured, each one writes a line to test output explaining why and returns (xUnit 2.9.3, this project's version, has no built-in conditional skip, so this shows up as a quick "Passed" rather than a "Skipped" - the test output line is how you tell the difference). To actually run them against real MySQL:
+
+1. Start a MySQL container (the dev one from One-Time Setup works, or a disposable one so you don't touch dev data):
+
+        docker run --name craftstore-mysql-test -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore_test -p 3307:3306 -d mysql:8
+
+2. Point the tests at it with the `CRAFTSTORE_MYSQL_TEST_CONNECTION` environment variable (not a user-secret - these tests read the environment directly, nothing is committed):
+
+        export CRAFTSTORE_MYSQL_TEST_CONNECTION="server=localhost;port=3307;database=craftstore_test;user=root;password=devpassword"
+
+   (PowerShell: `$env:CRAFTSTORE_MYSQL_TEST_CONNECTION = "..."`)
+
+3. Run just these tests (or omit the filter to run the whole suite with them included):
+
+        dotnet test --filter "FullyQualifiedName~MySqlProductImagePrimaryConstraintTests"
+
+Each test creates and deletes its own throwaway Product/ProductImage rows, so the database is left clean either way. The tests call `Database.MigrateAsync()` themselves, so an empty database is fine - no need to run `dotnet ef database update` first.
+
 # Database
 
 Using a MySQL Database 

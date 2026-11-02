@@ -66,11 +66,17 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // See ADR 0006. PrimaryOwner is a stored generated column (Product id when IsPrimary, otherwise NULL) that
-        // exists only at the database layer - there is no CLR property for it. MySQL allows many NULLs in a unique
-        // index, so this is how the database guarantees at most one Primary Image per Product. EF Core's InMemory
-        // provider (used by this repo's test suite) does not evaluate computed columns or enforce this index; that
-        // guarantee can only be verified against real MySQL (ticket #15).
+        // See ADR 0006. PrimaryOwner is a generated column (Product id when IsPrimary, otherwise NULL) that exists
+        // only at the database layer - there is no CLR property for it. MySQL allows many NULLs in a unique index,
+        // so this is how the database guarantees at most one Primary Image per Product.
+        //
+        // This is VIRTUAL (computed on read), not STORED, because ticket #15 verified against real MySQL that
+        // InnoDB rejects a STORED generated column that reads a FK's own column (ProductId here) when that FK has
+        // ON DELETE CASCADE: "Cannot add foreign key constraint" (errno 1215). A VIRTUAL generated column has no
+        // such restriction and still supports a secondary unique index (MySQL 5.7+), so it gives the same guarantee
+        // without blocking cascade delete. EF Core's InMemory provider (used by this repo's test suite) does not
+        // evaluate computed columns or enforce this index; that guarantee can only be verified against real MySQL -
+        // see MySqlProductImagePrimaryConstraintTests, which runs only when a MySQL connection is configured.
         modelBuilder.Entity<ProductImage>(image =>
         {
             image.HasOne(i => i.Product)
@@ -79,7 +85,7 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
                 .OnDelete(DeleteBehavior.Cascade);
 
             image.Property<int?>("PrimaryOwner")
-                .HasComputedColumnSql("IF(IsPrimary, ProductId, NULL)", stored: true);
+                .HasComputedColumnSql("IF(IsPrimary, ProductId, NULL)", stored: false);
 
             image.HasIndex("PrimaryOwner").IsUnique();
         });

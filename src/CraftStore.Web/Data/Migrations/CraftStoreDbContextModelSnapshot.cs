@@ -282,7 +282,7 @@ namespace CraftStore.Web.Data.Migrations
                     b.Property<int?>("PrimaryOwner")
                         .ValueGeneratedOnAddOrUpdate()
                         .HasColumnType("int")
-                        .HasComputedColumnSql("IF(IsPrimary, ProductId, NULL)", true);
+                        .HasComputedColumnSql("IF(IsPrimary, ProductId, NULL)", false);
 
                     b.Property<int>("ProductId")
                         .HasColumnType("int");
