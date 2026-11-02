@@ -62,6 +62,11 @@ if (app.Environment.IsDevelopment())
         scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
         scope.ServiceProvider.GetRequiredService<IPasswordHasher>(),
         scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(DevStaffSeeder)));
+
+    // The standard 100-Product test/dev catalog exists only in Development; it is never in a migration (see SeedData).
+    await ProductCatalogSeeder.EnsureSeededAsync(
+        scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
+        scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(ProductCatalogSeeder)));
 }
 
 app.UseHttpsRedirection();

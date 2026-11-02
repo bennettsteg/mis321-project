@@ -151,10 +151,13 @@ public class CartFreshnessAndStockTests : CartTestBase
     [Fact]
     public async Task CatalogAddForm_IsNotOfferedForOutOfStockProducts()
     {
+        var inStockId = await SeedProductAsync("Available Awl", 4m, stock: 5);
+        var outOfStockId = await SeedProductAsync("Depleted Dowel", 4m, stock: 0);
+
         var page = WebUtility.HtmlDecode(await (await _factory.CreateBrowser().GetAsync("/Catalog")).Content.ReadAsStringAsync());
 
-        Assert.Contains("name=\"productId\" value=\"4\"", page);       // Wool Yarn Skein, in stock
-        Assert.DoesNotContain("name=\"productId\" value=\"5\"", page); // Cotton Yarn Skein, out of stock
+        Assert.Contains($"name=\"productId\" value=\"{inStockId}\"", page);
+        Assert.DoesNotContain($"name=\"productId\" value=\"{outOfStockId}\"", page);
     }
 
     [Fact]

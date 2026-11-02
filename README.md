@@ -106,6 +106,12 @@ Commands to run before every new test run.
 
 These credentials are public in this repo and are for local development only. Earlier migrations (`AddAuthAndChatEntities`, `SeedDevCashier`) did insert them; the `RemoveDevStaffSeed` migration deletes those rows, so run `dotnet ef database update` through to it before going to production, and create real Staff accounts directly. Visiting `/admin` while logged out redirects to `/admin/login`. The Staff Portal currently shows role-based placeholder screens (the POS and Inventory Reporting screens are not built yet), so the Cashier and Manager see different menus.
 
+## Standard test catalog
+
+The storefront's catalog is a standard, reproducible test catalog: 10 Categories (fixed ids, seeded via the model's `HasData`, see [`SeedData.cs`](src/CraftStore.Web/Data/SeedData.cs)) and 100 Products with explicit ids 1-100, defined in the checked-in [`standard-catalog.json`](src/CraftStore.Web/Data/Catalog/standard-catalog.json). Unlike the Categories, the 100 Products are **not** part of a migration - [`ProductCatalogSeeder`](src/CraftStore.Web/Data/ProductCatalogSeeder.cs) loads the JSON file and inserts whichever Products are missing (matched by id), the same dev-startup pattern `DevStaffSeeder` uses for the dev Staff accounts. It runs automatically at app startup, and only in the Development environment, so a fresh clone gets the full catalog on first run with no manual steps. It is safe to run repeatedly: existing Products (matched by id) are left alone, so restarts never duplicate them.
+
+Tests load the exact same catalog by calling `ProductCatalogSeeder.EnsureSeededAsync` directly (see [`ProductCatalogSeederTests.cs`](tests/CraftStore.Tests/ProductCatalogSeederTests.cs)), or indirectly: `CraftStoreWebApplicationFactory` boots the real host in the Development environment, so the catalog is already seeded before a test's first request (see [`ProductCatalogSeedingTests.cs`](tests/CraftStore.Tests/ProductCatalogSeedingTests.cs)).
+
 ## Automated tests
 
 Run from the root of the repo. No MySQL, Docker or Ollama is needed: the integration tests boot the real app in-process on an in-memory database with a fake chat model.

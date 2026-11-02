@@ -19,7 +19,7 @@ public abstract class CartTestBase : IClassFixture<CraftStoreWebApplicationFacto
         var id = Interlocked.Increment(ref _nextProductId);
         await _factory.SeedAsync(db =>
         {
-            db.Products.Add(new Product { Id = id, Name = name, Price = price, CategoryId = 1, Aisle = "Aisle 5", StockQuantity = stock });
+            db.Products.Add(new Product { Id = id, Name = name, Price = price, CategoryId = 1, Aisle = "Aisle 5", StockQuantity = stock, Description = "Test product.", Brand = "Test Brand" });
             return Task.CompletedTask;
         });
         return id;

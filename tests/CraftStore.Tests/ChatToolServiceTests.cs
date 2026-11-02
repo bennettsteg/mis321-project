@@ -17,7 +17,7 @@ public class ChatToolServiceTests
 
         var paint = new Category { Id = 1, Name = "Paint" };
         context.Categories.Add(paint);
-        context.Products.Add(new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 24 });
+        context.Products.Add(new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 24, Description = "Test product.", Brand = "Test Brand" });
 
         context.PolicyDocuments.AddRange(
             new PolicyDocument { Id = 1, Key = "returns", Title = "Return Policy", Content = "Returns accepted within 30 days." },

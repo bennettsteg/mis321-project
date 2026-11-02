@@ -20,10 +20,10 @@ public class ProductCatalogServiceTests
         context.Categories.AddRange(paint, yarn);
 
         context.Products.AddRange(
-            new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 10 },
-            new Product { Id = 2, Name = "Watercolor Tubes", Price = 24.50m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 0 },
-            new Product { Id = 3, Name = "Wool Yarn Skein", Price = 6.00m, CategoryId = 2, Category = yarn, Aisle = "Aisle 2", StockQuantity = 40 },
-            new Product { Id = 4, Name = "Cotton Yarn Skein", Price = 8.25m, CategoryId = 2, Category = yarn, Aisle = "Aisle 2", StockQuantity = 15 }
+            new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 10, Description = "Test product.", Brand = "Test Brand" },
+            new Product { Id = 2, Name = "Watercolor Tubes", Price = 24.50m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 0, Description = "Test product.", Brand = "Test Brand" },
+            new Product { Id = 3, Name = "Wool Yarn Skein", Price = 6.00m, CategoryId = 2, Category = yarn, Aisle = "Aisle 2", StockQuantity = 40, Description = "Test product.", Brand = "Test Brand" },
+            new Product { Id = 4, Name = "Cotton Yarn Skein", Price = 8.25m, CategoryId = 2, Category = yarn, Aisle = "Aisle 2", StockQuantity = 15, Description = "Test product.", Brand = "Test Brand" }
         );
         context.SaveChanges();
         return context;

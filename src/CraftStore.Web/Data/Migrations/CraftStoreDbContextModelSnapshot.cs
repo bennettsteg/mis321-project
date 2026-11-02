@@ -116,6 +116,36 @@ namespace CraftStore.Web.Data.Migrations
                         {
                             Id = 4,
                             Name = "Beads & Jewelry"
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Name = "Drawing & Sketching"
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Name = "Paper & Scrapbooking"
+                        },
+                        new
+                        {
+                            Id = 7,
+                            Name = "Sewing Notions"
+                        },
+                        new
+                        {
+                            Id = 8,
+                            Name = "Candle & Soap Making"
+                        },
+                        new
+                        {
+                            Id = 9,
+                            Name = "Woodcraft"
+                        },
+                        new
+                        {
+                            Id = 10,
+                            Name = "Floral & Garden"
                         });
                 });
 
@@ -199,8 +229,19 @@ namespace CraftStore.Web.Data.Migrations
                         .IsRequired()
                         .HasColumnType("longtext");
 
+                    b.Property<string>("Brand")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
                     b.Property<int>("CategoryId")
                         .HasColumnType("int");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasColumnType("longtext");
+
+                    b.Property<bool>("Featured")
+                        .HasColumnType("tinyint(1)");
 
                     b.Property<string>("Name")
                         .IsRequired()
@@ -218,98 +259,6 @@ namespace CraftStore.Web.Data.Migrations
                     b.HasIndex("CategoryId");
 
                     b.ToTable("Products");
-
-                    b.HasData(
-                        new
-                        {
-                            Id = 1,
-                            Aisle = "Aisle 5",
-                            CategoryId = 1,
-                            Name = "Acrylic Paint Set (12 Colors)",
-                            Price = 12.99m,
-                            StockQuantity = 24
-                        },
-                        new
-                        {
-                            Id = 2,
-                            Aisle = "Aisle 5",
-                            CategoryId = 1,
-                            Name = "Watercolor Tube Set",
-                            Price = 24.50m,
-                            StockQuantity = 10
-                        },
-                        new
-                        {
-                            Id = 3,
-                            Aisle = "Aisle 5",
-                            CategoryId = 1,
-                            Name = "Paint Brush Variety Pack",
-                            Price = 9.75m,
-                            StockQuantity = 40
-                        },
-                        new
-                        {
-                            Id = 4,
-                            Aisle = "Aisle 2",
-                            CategoryId = 2,
-                            Name = "Wool Yarn Skein - Cream",
-                            Price = 6.00m,
-                            StockQuantity = 60
-                        },
-                        new
-                        {
-                            Id = 5,
-                            Aisle = "Aisle 2",
-                            CategoryId = 2,
-                            Name = "Cotton Yarn Skein - Blue",
-                            Price = 8.25m,
-                            StockQuantity = 0
-                        },
-                        new
-                        {
-                            Id = 6,
-                            Aisle = "Aisle 2",
-                            CategoryId = 2,
-                            Name = "Chunky Knit Yarn - Grey",
-                            Price = 14.00m,
-                            StockQuantity = 18
-                        },
-                        new
-                        {
-                            Id = 7,
-                            Aisle = "Aisle 8",
-                            CategoryId = 3,
-                            Name = "Cotton Fabric Bundle (5 yd)",
-                            Price = 29.99m,
-                            StockQuantity = 15
-                        },
-                        new
-                        {
-                            Id = 8,
-                            Aisle = "Aisle 8",
-                            CategoryId = 3,
-                            Name = "Felt Sheets (Assorted Colors)",
-                            Price = 5.50m,
-                            StockQuantity = 50
-                        },
-                        new
-                        {
-                            Id = 9,
-                            Aisle = "Aisle 11",
-                            CategoryId = 4,
-                            Name = "Glass Bead Assortment",
-                            Price = 11.25m,
-                            StockQuantity = 33
-                        },
-                        new
-                        {
-                            Id = 10,
-                            Aisle = "Aisle 11",
-                            CategoryId = 4,
-                            Name = "Jewelry Wire Spool",
-                            Price = 7.00m,
-                            StockQuantity = 0
-                        });
                 });
 
             modelBuilder.Entity("CraftStore.Web.Models.Staff", b =>

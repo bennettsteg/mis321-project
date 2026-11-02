@@ -14,4 +14,10 @@ public class Product
 
     public int StockQuantity { get; set; }
     public bool InStock => StockQuantity > 0;
+
+    public required string Description { get; set; }
+    public required string Brand { get; set; }
+
+    /// <summary>Whether this Product appears in the Landing Page's Featured Products row (see GLOSSARY.md).</summary>
+    public bool Featured { get; set; }
 }
