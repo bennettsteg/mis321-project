@@ -13,6 +13,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <!-- The standard 100-Product test/dev catalog (see ProductCatalogSeeder); embedded so it loads the same way
+         regardless of the process's working directory (repo root for `dotnet test`, src/CraftStore.Web for `dotnet run`). -->
+    <EmbeddedResource Include="Data\Catalog\standard-catalog.json" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="BCrypt.Net-Next" Version="4.0.3" />
     <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="9.0.0">

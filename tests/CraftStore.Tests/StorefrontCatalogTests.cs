@@ -21,10 +21,10 @@ public class StorefrontCatalogTests : IClassFixture<CraftStoreWebApplicationFact
     {
         var html = await GetHtmlAsync("/Catalog");
 
-        Assert.Contains("Acrylic Paint Set (12 Colors)", html);
-        Assert.Contains("$12.99", html);
+        Assert.Contains("Paint Brush Variety Pack", html);
+        Assert.Contains("$18.31", html);
         Assert.Contains("Aisle 5", html);
-        Assert.Contains("Jewelry Wire Spool", html);
+        Assert.Contains("Floral Pick Assortment - Deluxe", html); // id 100, last Category (Floral & Garden)
     }
 
     [Fact]
@@ -32,8 +32,8 @@ public class StorefrontCatalogTests : IClassFixture<CraftStoreWebApplicationFact
     {
         var html = await GetHtmlAsync("/Catalog?categoryId=2");
 
-        Assert.Contains("Wool Yarn Skein - Cream", html);
-        Assert.DoesNotContain("Acrylic Paint Set (12 Colors)", html);
+        Assert.Contains("Wool Yarn Skein", html);
+        Assert.DoesNotContain("Paint Brush Variety Pack", html);
         Assert.Matches(new Regex(@"<option[^>]*value=""2""[^>]*selected", RegexOptions.IgnoreCase), html);
     }
 
@@ -42,10 +42,10 @@ public class StorefrontCatalogTests : IClassFixture<CraftStoreWebApplicationFact
     {
         var html = await GetHtmlAsync("/Catalog?minPrice=10&maxPrice=15");
 
-        Assert.Contains("Acrylic Paint Set (12 Colors)", html);   // 12.99
-        Assert.Contains("Chunky Knit Yarn - Grey", html);          // 14.00
-        Assert.DoesNotContain("Watercolor Tube Set", html);        // 24.50
-        Assert.DoesNotContain("Felt Sheets (Assorted Colors)", html); // 5.50
+        Assert.Contains("Satin Ribbon Fabric Pack", html);   // 14.96
+        Assert.Contains("Sandpaper Variety Pack", html);     // 13.62
+        Assert.DoesNotContain("Metallic Paint Pen Set", html);  // 58.63
+        Assert.DoesNotContain("Novelty Eyelash Yarn", html);    // 4.79
         Assert.Matches(new Regex(@"name=""minPrice""[^>]*value=""10"""), html);
         Assert.Matches(new Regex(@"name=""maxPrice""[^>]*value=""15"""), html);
     }
@@ -56,10 +56,19 @@ public class StorefrontCatalogTests : IClassFixture<CraftStoreWebApplicationFact
         var all = await GetHtmlAsync("/Catalog");
         var inStock = await GetHtmlAsync("/Catalog?inStockOnly=true");
 
-        Assert.Contains("Cotton Yarn Skein - Blue", all);
-        Assert.DoesNotContain("Cotton Yarn Skein - Blue", inStock);
+        Assert.Contains("Puffy Paint Set", all);          // id 4, StockQuantity == 0 in the standard catalog
+        Assert.DoesNotContain("Puffy Paint Set", inStock);
         Assert.Matches(new Regex(@"name=""inStockOnly""[^>]*checked", RegexOptions.IgnoreCase), inStock);
         Assert.DoesNotMatch(new Regex(@"name=""inStockOnly""[^>]*checked", RegexOptions.IgnoreCase), all);
+    }
+
+    [Fact]
+    public async Task Catalog_ShowsAllHundredProductsAcrossAllTenCategories()
+    {
+        var html = await GetHtmlAsync("/Catalog");
+
+        Assert.Equal(100, Regex.Matches(html, "product-card__name\">").Count);
+        Assert.Equal(10, Regex.Matches(html, "<option value=\"\\d+\"").Count); // one <option> per Category, plus "All categories"
     }
 
     [Fact]
