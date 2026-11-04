@@ -32,7 +32,7 @@
             }
             else if (line.LimitedByStock)
             {
-              <span class="cart-line__note">Only @line.Stock in stock, so the quantity was reduced.</span>
+              <span class="cart-line__note">Only @line.Stock in stock, so the quantity was reduced. Select Update to keep @line.Quantity.</span>
             }
           </div>
 
@@ -56,7 +56,18 @@
       }
     </ul>
 
-    <p class="cart__subtotal">Subtotal <strong>@Model.Cart.Subtotal.ToString("C2", us)</strong></p>
+    <partial name="_OrderTotals" model="Model.Cart.Totals" />
+    <div class="cart__actions">
+      <a class="cart__button-secondary" asp-page="/Catalog">Keep shopping</a>
+      @if (Model.Cart.CanCheckout)
+      {
+        <a class="cart__button-primary" asp-page="/Checkout/Index">Proceed to Checkout</a>
+      }
+    </div>
+    @if (!Model.Cart.CanCheckout)
+    {
+      <p class="cart__note">Remove out-of-stock items and update any reduced quantities to continue to Checkout.</p>
+    }
     <p class="cart__note">Checkout is a demo: no real payment is processed.</p>
   }
 </main>

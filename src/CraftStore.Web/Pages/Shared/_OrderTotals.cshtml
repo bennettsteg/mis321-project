@@ -1,0 +1,14 @@
+@using System.Globalization
+@using CraftStore.Web.Services.Orders
+@model OrderTotals
+@* Subtotal / Shipping / Tax / Total, shared by the Cart, Checkout and Confirmation pages (styles in cart.css). *@
+@{
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var taxPercent = (OrderPricing.SalesTaxRate * 100).ToString("0.##", us);
+}
+<dl class="order-totals">
+  <dt>Subtotal</dt><dd data-total="subtotal">@Model.Subtotal.ToString("C2", us)</dd>
+  <dt>Shipping</dt><dd data-total="shipping">@Model.Shipping.ToString("C2", us)</dd>
+  <dt>Tax (@taxPercent%)</dt><dd data-total="tax">@Model.Tax.ToString("C2", us)</dd>
+  <dt class="order-totals__total">Total</dt><dd class="order-totals__total" data-total="total">@Model.Total.ToString("C2", us)</dd>
+</dl>

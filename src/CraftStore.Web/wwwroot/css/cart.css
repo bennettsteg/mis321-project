@@ -165,9 +165,68 @@
   transform: scale(0.95);
 }
 
-.cart__subtotal {
-  margin: var(--spacing-xl) 0 0;
+/* {component.button-primary}: the one blue CTA on the page */
+.cart__button-primary {
+  display: inline-block;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: 1px solid var(--color-primary);
+  border-radius: var(--rounded-pill);
+  padding: 11px 22px;
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-size);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cart__button-primary:focus-visible {
+  outline: 2px solid var(--color-primary-focus);
+}
+
+.cart__button-primary:active {
+  transform: scale(0.95);
+}
+
+.cart__actions {
+  margin: var(--spacing-lg) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+/* The secondary pill is also used as a link here. */
+a.cart__button-secondary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* Subtotal / Shipping / Tax / Total, shared by the Cart, Checkout and Confirmation pages. */
+.order-totals {
+  margin: var(--spacing-xl) 0 0 auto;
+  max-width: 320px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--color-ink-muted-80);
+}
+
+.order-totals dt,
+.order-totals dd {
+  margin: 0;
+}
+
+.order-totals dd {
   text-align: right;
+}
+
+.order-totals .order-totals__total {
+  padding-top: var(--spacing-xs);
+  border-top: 1px solid var(--color-hairline);
+  color: var(--color-ink);
   font-size: var(--type-tagline-size);
   font-weight: var(--type-tagline-weight);
   line-height: var(--type-tagline-line);
