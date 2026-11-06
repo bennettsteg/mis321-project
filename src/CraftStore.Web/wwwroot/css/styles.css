@@ -116,10 +116,15 @@ body {
   gap: var(--spacing-lg);
 }
 
-.top-bar__cart {
+.top-bar__cart,
+.top-bar__returns {
   color: var(--color-on-dark);
   text-decoration: none;
   font-size: var(--type-body-small-size);
+}
+
+.top-bar__returns:hover {
+  color: var(--color-blue-on-dark);
 }
 
 .top-bar__account-links {
