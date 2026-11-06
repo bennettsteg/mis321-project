@@ -1,0 +1,122 @@
+@page
+@using System.Globalization
+@model CraftStore.Web.Pages.Checkout.IndexModel
+@{
+    ViewData["Title"] = "Checkout";
+    var us = CultureInfo.GetCultureInfo("en-US");
+}
+
+@section Head {
+  <link rel="stylesheet" href="~/css/checkout.css" />
+  <script src="~/js/checkout-format.js" defer></script>
+}
+
+<section class="catalog-header">
+  <h1>Checkout</h1>
+  <p>Demo checkout: no real payment is processed.</p>
+</section>
+
+<main class="checkout">
+  @* One form around both columns, so the Place order button in the summary submits every field. *@
+  <form method="post" class="checkout__layout" novalidate>
+    <div class="checkout__details">
+      @if (Model.Notice is not null)
+      {
+        <p class="checkout__notice" role="alert">@Model.Notice</p>
+      }
+      <div asp-validation-summary="ModelOnly" class="checkout__error"></div>
+
+      <fieldset class="checkout__panel">
+        <legend>Contact</legend>
+        <div class="checkout__field">
+          <label asp-for="Input.Email">Email</label>
+          <input asp-for="Input.Email" type="email" autocomplete="email" required />
+          <span asp-validation-for="Input.Email" class="checkout__error"></span>
+        </div>
+      </fieldset>
+
+      <fieldset class="checkout__panel">
+        <legend>Shipping address</legend>
+        <div class="checkout__field">
+          <label asp-for="Input.FullName">Full name</label>
+          <input asp-for="Input.FullName" autocomplete="name" required />
+          <span asp-validation-for="Input.FullName" class="checkout__error"></span>
+        </div>
+        <div class="checkout__field">
+          <label asp-for="Input.AddressLine1">Street address</label>
+          <input asp-for="Input.AddressLine1" autocomplete="address-line1" required />
+          <span asp-validation-for="Input.AddressLine1" class="checkout__error"></span>
+        </div>
+        <div class="checkout__field">
+          <label asp-for="Input.AddressLine2">Apartment, suite, etc. (optional)</label>
+          <input asp-for="Input.AddressLine2" autocomplete="address-line2" />
+          <span asp-validation-for="Input.AddressLine2" class="checkout__error"></span>
+        </div>
+        <div class="checkout__row">
+          <div class="checkout__field checkout__field--wide">
+            <label asp-for="Input.City">City</label>
+            <input asp-for="Input.City" autocomplete="address-level2" required />
+            <span asp-validation-for="Input.City" class="checkout__error"></span>
+          </div>
+          <div class="checkout__field">
+            <label asp-for="Input.State">State</label>
+            <input asp-for="Input.State" autocomplete="address-level1" maxlength="2" placeholder="AL" required />
+            <span asp-validation-for="Input.State" class="checkout__error"></span>
+          </div>
+          <div class="checkout__field">
+            <label asp-for="Input.PostalCode">ZIP code</label>
+            <input asp-for="Input.PostalCode" autocomplete="postal-code" inputmode="numeric" required />
+            <span asp-validation-for="Input.PostalCode" class="checkout__error"></span>
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="checkout__panel">
+        <legend>Payment (demo)</legend>
+        <p class="checkout__hint">Nothing is charged. Use card 4242 4242 4242 4242, any future expiry and any 3-digit code.</p>
+        <div class="checkout__field">
+          <label asp-for="Input.CardName">Name on card</label>
+          <input asp-for="Input.CardName" autocomplete="cc-name" required />
+          <span asp-validation-for="Input.CardName" class="checkout__error"></span>
+        </div>
+        @* Card number and security code are written by hand (no asp-for) so a re-shown form never echoes them back. *@
+        <div class="checkout__field">
+          <label for="Input_CardNumber">Card number</label>
+          <input id="Input_CardNumber" name="Input.CardNumber" value="" autocomplete="cc-number" inputmode="numeric" placeholder="1234 5678 9012 3456" data-format="card-number" required />
+          <span asp-validation-for="Input.CardNumber" class="checkout__error"></span>
+        </div>
+        <div class="checkout__row">
+          <div class="checkout__field">
+            <label asp-for="Input.CardExpiry">Expiry (MM/YY)</label>
+            <input asp-for="Input.CardExpiry" autocomplete="cc-exp" inputmode="numeric" placeholder="MM/YY" data-format="card-expiry" required />
+            <span asp-validation-for="Input.CardExpiry" class="checkout__error"></span>
+          </div>
+          <div class="checkout__field">
+            <label for="Input_CardCvc">Security code</label>
+            <input id="Input_CardCvc" name="Input.CardCvc" value="" autocomplete="cc-csc" inputmode="numeric" maxlength="4" required />
+            <span asp-validation-for="Input.CardCvc" class="checkout__error"></span>
+          </div>
+        </div>
+      </fieldset>
+    </div>
+
+    <aside class="checkout__panel checkout__summary" aria-label="Order summary">
+      <h2>Order summary</h2>
+      <ul class="checkout__lines">
+        @foreach (var line in Model.Cart.Lines)
+        {
+          <li class="checkout__line">
+            <span>@line.Name <span class="checkout__qty">&times; @line.Quantity</span></span>
+            <span>@line.LineTotal.ToString("C2", us)</span>
+          </li>
+        }
+      </ul>
+      <partial name="_OrderTotals" model="Model.Cart.Totals" />
+
+      @* Always the total on screen now (not the posted one), so after a price change the shopper confirms the new total. *@
+      <input type="hidden" name="ExpectedTotal" value="@Model.Cart.Totals.Total.ToString(CultureInfo.InvariantCulture)" />
+      <button type="submit" class="checkout__submit">Place order</button>
+      <a class="checkout__back" asp-page="/Cart">Back to cart</a>
+    </aside>
+  </form>
+</main>

@@ -1,0 +1,24 @@
+@using System.Globalization
+@using CraftStore.Web.Models
+@using CraftStore.Web.Services.Orders
+@model OrderSummary
+@{
+    var us = CultureInfo.GetCultureInfo("en-US");
+    var returned = Model.Status == OrderStatus.Returned;
+}
+<article class="order-card" data-order-code="@Model.ConfirmationCode">
+  <header class="order-card__header">
+    <div class="order-card__identity">
+      <a class="order-card__code" asp-page="/Checkout/Confirmation" asp-route-code="@Model.ConfirmationCode">@Model.ConfirmationCode</a>
+      <span class="order-card__date">Placed @Model.PlacedAtUtc.ToString("MMMM d, yyyy", us)</span>
+    </div>
+    <span class="order-card__status@(returned ? " order-card__status--returned" : "")" data-order-status>@(returned ? "Returned" : "Order placed")</span>
+  </header>
+  <ul class="order-card__lines">
+    @foreach (var line in Model.Lines)
+    {
+      <li>@line.ProductName <span class="order-card__qty">&times; @line.Quantity</span></li>
+    }
+  </ul>
+  <p class="order-card__total">@Model.Total.ToString("C2", us)</p>
+</article>

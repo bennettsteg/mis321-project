@@ -1,0 +1,84 @@
+@page
+@model CraftStore.Web.Pages.Orders.IndexModel
+@{
+    ViewData["Title"] = "Orders & Returns";
+}
+
+@section Head {
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="~/css/orders.css" />
+}
+
+<section class="catalog-header">
+  <h1>Orders &amp; Returns</h1>
+  <p>Check where an order is, or see what you've sent back.</p>
+</section>
+
+<main class="orders">
+  @if (Model.IsSignedIn)
+  {
+    <section class="orders__section" aria-labelledby="orders-heading">
+      <h2 id="orders-heading">Your orders</h2>
+      @if (Model.Orders.Count == 0)
+      {
+        <p class="orders__empty">You haven't placed any orders yet. <a asp-page="/SearchResults">Start shopping</a>.</p>
+      }
+      else
+      {
+        <ul class="orders__list">
+          @foreach (var order in Model.Orders)
+          {
+            <li><partial name="_OrderCard" model="order" /></li>
+          }
+        </ul>
+      }
+    </section>
+
+    <section class="orders__section" aria-labelledby="returns-heading">
+      <h2 id="returns-heading">Your returns</h2>
+      @if (Model.Returns.Count == 0)
+      {
+        <p class="orders__empty">You have no returns. Need to send something back? Read our <a asp-page="/Returns">return policy</a>.</p>
+      }
+      else
+      {
+        <ul class="orders__list">
+          @foreach (var order in Model.Returns)
+          {
+            <li><partial name="_OrderCard" model="order" /></li>
+          }
+        </ul>
+      }
+    </section>
+  }
+  else
+  {
+    <section class="orders__panel" aria-labelledby="login-heading">
+      <h2 id="login-heading">Log in to see your orders</h2>
+      <p>Your account keeps every order and return in one place.</p>
+      <a class="cart__button-primary" asp-page="/Account/Login" asp-route-returnUrl="/Orders">Log in</a>
+      <p class="orders__hint">No account? <a asp-page="/Account/Register" asp-route-returnUrl="/Orders">Create one</a>.</p>
+    </section>
+
+    <section class="orders__panel" aria-labelledby="lookup-heading">
+      <h2 id="lookup-heading">Look up an order</h2>
+      <p>Checked out as a guest? Enter the order confirmation code from your confirmation page.</p>
+      <form class="orders__lookup" method="get" asp-page="/Orders/Index" role="search">
+        <label for="order-code" class="orders__label">Order confirmation code</label>
+        <div class="orders__lookup-row">
+          <input id="order-code" name="code" value="@Model.Code" placeholder="CS-XXXXXXXX" autocomplete="off" autocapitalize="characters" spellcheck="false" required />
+          <button type="submit" class="cart__button-primary">Find order</button>
+        </div>
+      </form>
+
+      @if (Model.LookupMissed)
+      {
+        <p class="orders__error" role="alert">We couldn't find an order with that code. Check it and try again.</p>
+      }
+      @if (Model.LookedUp is { } found)
+      {
+        <partial name="_OrderCard" model="found" />
+      }
+    </section>
+  }
+</main>

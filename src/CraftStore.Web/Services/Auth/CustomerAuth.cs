@@ -31,12 +31,19 @@ public static class CustomerAuth
 
     public static Task SignInAsync(HttpContext httpContext, Customer customer)
     {
-        var identity = new ClaimsIdentity(
-        [
-            new Claim(ClaimTypes.NameIdentifier, customer.Id.ToString()),
-            new Claim(ClaimTypes.Email, customer.Email),
-            new Claim(ChatIdentityClaims.Tier, ChatIdentityClaims.TierCustomer)
-        ], Scheme);
+        var claims = new List<Claim>
+        {
+            new(ClaimTypes.NameIdentifier, customer.Id.ToString()),
+            new(ClaimTypes.Email, customer.Email),
+            new(ChatIdentityClaims.Tier, ChatIdentityClaims.TierCustomer)
+        };
+
+        // Customers who registered before names existed have an empty Name; they simply get no Name claim, and the
+        // top bar falls back to their email.
+        if (!string.IsNullOrWhiteSpace(customer.Name))
+            claims.Add(new Claim(ClaimTypes.Name, customer.Name));
+
+        var identity = new ClaimsIdentity(claims, Scheme);
 
         return httpContext.SignInAsync(
             Scheme,

@@ -4,6 +4,7 @@ using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Chat;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Mvc;
+using CraftStore.Web.Services.Chat.Providers;
 
 namespace CraftStore.Web.Controllers;
 

@@ -21,7 +21,7 @@ public class RegisterModel(IAuthService authService, ICartService cartService) :
         if (!ModelState.IsValid)
             return Page();
 
-        var result = await authService.RegisterCustomerAsync(Input.Email, Input.Password);
+        var result = await authService.RegisterCustomerAsync(Input.Name, Input.Email, Input.Password);
         if (!result.Success)
         {
             ModelState.AddModelError(string.Empty, result.ErrorMessage!);
@@ -35,6 +35,10 @@ public class RegisterModel(IAuthService authService, ICartService cartService) :
 
     public class InputModel
     {
+        [Required(ErrorMessage = "Enter your name.")]
+        [StringLength(100, ErrorMessage = "Name must be 100 characters or fewer.")]
+        public string Name { get; set; } = "";
+
         [Required(ErrorMessage = "Enter your email.")]
         [EmailAddress(ErrorMessage = "Enter a valid email address.")]
         public string Email { get; set; } = "";

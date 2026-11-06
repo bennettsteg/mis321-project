@@ -1,4 +1,6 @@
 using System.Text.Json;
+using CraftStore.Web.Services.Chat.Providers;
+using CraftStore.Web.Services.Chat.Tools;
 
 namespace CraftStore.Web.Services.Chat;
 

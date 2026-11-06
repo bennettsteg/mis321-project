@@ -172,9 +172,84 @@
   outline-offset: 2px;
 }
 
-.cart__subtotal {
-  margin: var(--spacing-xl) 0 0;
+/* {component.button-primary}: the one primary CTA on the page (same treatment as the product card's Add to cart) */
+.cart__button-primary {
+  display: inline-block;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: none;
+  border-radius: var(--rounded-md);
+  padding: 12px 20px;
+  font-family: var(--font-family-text);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.cart__button-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.cart__button-primary:active {
+  background: var(--color-primary-active);
+}
+
+.cart__button-primary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.cart__actions {
+  margin: var(--spacing-lg) 0 0;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--spacing-sm);
+}
+
+/* The secondary button is also used as a link here. */
+a.cart__button-secondary {
+  display: inline-block;
+  text-decoration: none;
+}
+
+/* Subtotal / Shipping / Tax / Total, shared by the Cart, Checkout and Confirmation pages. */
+.order-totals {
+  margin: var(--spacing-xl) 0 0 auto;
+  max-width: 320px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: var(--spacing-xs) var(--spacing-lg);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+  letter-spacing: var(--type-body-tracking);
+  color: var(--color-body-muted);
+}
+
+.order-totals dt,
+.order-totals dd {
+  margin: 0;
+}
+
+.order-totals dd {
   text-align: right;
+}
+
+.order-totals .order-totals__total {
+  padding-top: var(--spacing-xs);
+  border-top: 1px solid var(--color-border);
+  color: var(--color-ink);
+}
+
+.order-totals dt.order-totals__total {
+  font-size: var(--type-body-strong-size);
+  font-weight: var(--type-body-strong-weight);
+  line-height: var(--type-body-strong-line);
+  align-self: end;
+}
+
+.order-totals dd.order-totals__total {
   font-size: var(--type-price-large-size);
   font-weight: var(--type-price-large-weight);
   line-height: var(--type-price-large-line);

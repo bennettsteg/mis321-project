@@ -16,6 +16,11 @@
     <form method="post" class="auth__form" novalidate>
       <input type="hidden" asp-for="ReturnUrl" />
       <div class="auth__field">
+        <label asp-for="Input.Name">Name</label>
+        <input asp-for="Input.Name" type="text" autocomplete="name" maxlength="100" required />
+        <span asp-validation-for="Input.Name" class="auth__error"></span>
+      </div>
+      <div class="auth__field">
         <label asp-for="Input.Email">Email</label>
         <input asp-for="Input.Email" type="email" autocomplete="email" required />
         <span asp-validation-for="Input.Email" class="auth__error"></span>

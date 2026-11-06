@@ -54,7 +54,7 @@ _Avoid_: Chatbot, AI agent
 Staff-facing reporting on stock levels. Scope not yet finalized.
 
 **Order**:
-A completed purchase, created either through storefront Checkout or through POS. Carries a Channel.
+A completed purchase, created either through storefront Checkout or through POS. Carries a Channel. Carries a Status: Placed, or Returned once its items have come back. A Customer sees their Orders (and which were returned) on the Orders & Returns page; a Guest finds one by its Order Confirmation Code.
 _Avoid_: Transaction, sale, POS transaction (as a separate concept from Order)
 
 **Channel**:
@@ -67,7 +67,7 @@ The physical in-store location of a Product (e.g. "Aisle 5"), used by the AI Cha
 The identifier given to a guest customer at storefront Checkout, used to look up an Order's status later (including via the AI Chat Assistant). The sole lookup key for guest order status — no email or account needed.
 
 **Customer**:
-A storefront visitor with a registered account (email + password), distinct from a Guest. Logging in is optional — Checkout does not require an account.
+A storefront visitor with a registered account (name + email + password), distinct from a Guest. The name is required at registration and is shown in the storefront top bar after login in place of the email. Logging in is optional — Checkout does not require an account.
 _Avoid_: User (as the generic term — see Staff)
 
 **Guest**:

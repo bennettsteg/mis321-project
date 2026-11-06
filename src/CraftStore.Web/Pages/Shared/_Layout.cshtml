@@ -1,6 +1,10 @@
 @inject CraftStore.Web.Services.Carts.ICartService CartService
 @inject CraftStore.Web.Services.IProductCatalogService CatalogService
 @{
+    // Logged-in Customers see their name in the top bar; accounts created before names existed fall back to the email.
+    var accountLabel = User.FindFirst(System.Security.Claims.ClaimTypes.Name)?.Value
+        ?? User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value;
+    var isSignedIn = User.Identity?.IsAuthenticated == true;
     var cartItemCount = (await CartService.GetCartAsync(CraftStore.Web.Services.Carts.CartCookie.OwnerOf(Context))).ItemCount;
 
     // The top bar is shared chrome, not part of any one page's model, so its Category links/dropdown are
@@ -49,41 +53,47 @@
       </form>
 
       <div class="top-bar__account-area">
-        <a class="top-bar__returns" asp-page="/Returns">Returns</a>
-        <a class="top-bar__cart" asp-page="/Cart">Cart (@cartItemCount)</a>
-
-        <nav class="top-bar__account-links" aria-label="Account">
-          @if (User.Identity?.IsAuthenticated == true)
-          {
-            <span class="top-bar__account-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
-            <form method="post" asp-page="/Account/Logout" class="top-bar__account-form">
-              <button type="submit" class="top-bar__account-button">Log out</button>
-            </form>
-          }
-          else
-          {
-            <a asp-page="/Account/Login">Log in</a>
-            <a asp-page="/Account/Register">Register</a>
-          }
-        </nav>
-
-        <details class="top-bar__account-menu">
-          <summary>Account</summary>
-          <div class="top-bar__account-menu-content">
-            @if (User.Identity?.IsAuthenticated == true)
-            {
-              <span class="top-bar__account-email">@User.FindFirst(System.Security.Claims.ClaimTypes.Email)?.Value</span>
+        @if (isSignedIn)
+        {
+          @* Signed in: a native <details> dropdown (no script) greeting the Customer by name, email for old accounts. *@
+          <details class="top-bar__account-menu">
+            <summary>
+              <span class="top-bar__line-small">Hello, @accountLabel</span>
+              <span class="top-bar__line-large">Account</span>
+            </summary>
+            <div class="top-bar__account-menu-content">
               <form method="post" asp-page="/Account/Logout" class="top-bar__account-form">
                 <button type="submit" class="top-bar__account-button">Log out</button>
               </form>
-            }
-            else
-            {
-              <a asp-page="/Account/Login">Log in</a>
-              <a asp-page="/Account/Register">Register</a>
-            }
-          </div>
-        </details>
+            </div>
+          </details>
+        }
+        else
+        {
+          @* Signed out: the whole box is a link straight to the login page, which offers "Create one" below the form. *@
+          <a class="top-bar__account-link" asp-page="/Account/Login">
+            <span class="top-bar__line-small">Hello, sign in</span>
+            <span class="top-bar__line-large">Account</span>
+          </a>
+        }
+
+        @* The Orders & Returns page handles signed-out visitors itself (log in, or look up an order by its code). *@
+        <a class="top-bar__returns" asp-page="/Orders/Index">
+          <span class="top-bar__line-small">Returns</span>
+          <span class="top-bar__line-large">&amp; Orders</span>
+        </a>
+
+        <a class="top-bar__cart" asp-page="/Cart" aria-label="Cart, @cartItemCount items">
+          <span class="top-bar__cart-icon" aria-hidden="true">
+            <svg viewBox="0 0 32 32" width="34" height="34" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M2 4h4.5l3.4 15.2a2 2 0 0 0 2 1.6h11.4a2 2 0 0 0 1.9-1.4L27.5 10H8" />
+              <circle cx="13" cy="26" r="1.8" />
+              <circle cx="23" cy="26" r="1.8" />
+            </svg>
+            <span class="top-bar__cart-count">@cartItemCount</span>
+          </span>
+          <span class="top-bar__cart-label">Cart</span>
+        </a>
       </div>
     </div>
 
@@ -105,6 +115,9 @@
 
   <footer class="site-footer">
     <p>&copy; Craft Store. Demo checkout only &mdash; no real payments are processed.</p>
+    <nav class="site-footer__links" aria-label="Store policies">
+      <a asp-page="/Returns">Returns &amp; exchanges policy</a>
+    </nav>
   </footer>
 
   <script src="~/js/chat-widget.js"></script>

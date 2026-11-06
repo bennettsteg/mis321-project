@@ -97,6 +97,17 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         await RemoveLineAsync(cart, item);
     }
 
+    public async Task ClearAsync(CartOwner owner)
+    {
+        var cart = await FindCartAsync(owner);
+        if (cart is null)
+            return;
+
+        // Removing the Cart row also removes its lines (cascade delete); the next add starts a fresh Cart.
+        db.Carts.Remove(cart);
+        await db.SaveChangesAsync();
+    }
+
     public Task<bool> GuestCartExistsAsync(string guestToken) =>
         db.Carts.AnyAsync(c => c.GuestToken == guestToken && c.CustomerId == null);
 

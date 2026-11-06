@@ -17,6 +17,9 @@ public interface ICartService
 
     Task RemoveAsync(CartOwner owner, int productId);
 
+    /// <summary>Deletes the owner's Cart and all its lines (after a successful Checkout). An owner with no Cart is left alone.</summary>
+    Task ClearAsync(CartOwner owner);
+
     /// <summary>Whether a Guest Cart (live or expired) exists for this token: how a client-supplied token is told apart from one the server issued.</summary>
     Task<bool> GuestCartExistsAsync(string guestToken);
 

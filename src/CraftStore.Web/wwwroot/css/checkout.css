@@ -1,0 +1,271 @@
+/* Checkout page. Tokens only (see tokens.css / DESIGN.md); field and button styles follow auth.css. */
+
+.checkout {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.checkout__layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: var(--spacing-lg);
+  align-items: start;
+}
+
+.checkout__details {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+/* {component.store-utility-card} */
+.checkout__panel {
+  margin: 0;
+  min-width: 0;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  padding: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-md);
+}
+
+.checkout__panel legend,
+.checkout__summary h2 {
+  float: left;   /* keeps the legend inside the card instead of on its border */
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-section-title-line);
+  letter-spacing: var(--type-section-title-tracking);
+  color: var(--color-ink);
+}
+
+.checkout__hint {
+  margin: 0;
+  font-size: var(--type-caption-size);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-body-subtle);
+}
+
+.checkout__row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-md);
+}
+
+.checkout__row > .checkout__field {
+  flex: 1 1 120px;
+}
+
+.checkout__row > .checkout__field--wide {
+  flex: 2 1 200px;
+}
+
+.checkout__field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.checkout__field label {
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-strong-weight);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-body-muted);
+}
+
+.checkout__field input {
+  height: 44px;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-size);
+  color: var(--color-ink);
+  background: var(--color-canvas);
+}
+
+.checkout__field input:focus {
+  outline: none;
+  border-color: var(--color-focus);
+}
+
+.checkout__field input.input-validation-error {
+  border-color: var(--color-error);
+}
+
+.checkout__error {
+  margin: 0;
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  color: var(--color-error);
+}
+
+.checkout__error ul {
+  margin: 0;
+  padding-left: var(--spacing-md);
+}
+
+.checkout__notice {
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-lg);
+  background: var(--color-warning-soft);
+  border-radius: var(--rounded-md);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  color: var(--color-body-muted);
+}
+
+/* Order summary column */
+.checkout__summary {
+  position: sticky;
+  top: var(--spacing-lg);
+}
+
+.checkout__summary .order-totals {
+  margin: 0;
+  max-width: none;
+}
+
+.checkout__lines {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+.checkout__line {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  font-size: var(--type-caption-size);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-body-muted);
+}
+
+.checkout__qty {
+  color: var(--color-body-subtle);
+}
+
+/* {component.button-primary} */
+.checkout__submit {
+  height: 44px;
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  border: none;
+  border-radius: var(--rounded-md);
+  font-family: var(--font-family-text);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  cursor: pointer;
+}
+
+.checkout__submit:hover {
+  background: var(--color-primary-hover);
+}
+
+.checkout__submit:active {
+  background: var(--color-primary-active);
+}
+
+.checkout__submit:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* {component.text-link}: blue, like the other in-page links (auth.css, cart.css) */
+.checkout__back {
+  text-align: center;
+  font-size: var(--type-caption-size);
+  color: var(--color-blue);
+  text-decoration: none;
+}
+
+.checkout__back:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
+}
+
+/* Confirmation page */
+.confirmation {
+  max-width: 640px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-lg);
+}
+
+.confirmation__text {
+  margin: 0;
+  color: var(--color-body-muted);
+}
+
+.confirmation__text a {
+  color: var(--color-blue);
+  text-decoration: none;
+}
+
+.confirmation__text a:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
+}
+
+.confirmation__code-panel {
+  align-items: center;
+  text-align: center;
+}
+
+.confirmation__label {
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  letter-spacing: var(--type-caption-strong-tracking);
+  color: var(--color-body-subtle);
+}
+
+.confirmation__code {
+  font-family: var(--font-family-display);
+  font-size: var(--type-display-lg-size);
+  font-weight: var(--type-display-lg-weight);
+  line-height: var(--type-display-lg-line);
+  letter-spacing: var(--type-display-lg-tracking);
+  color: var(--color-ink);
+  overflow-wrap: anywhere;   /* never wider than a phone screen */
+}
+
+.confirmation__heading {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-section-title-line);
+  letter-spacing: var(--type-section-title-tracking);
+}
+
+.confirmation .order-totals {
+  margin: 0;
+  max-width: none;
+}
+
+.confirmation__continue {
+  align-self: center;
+}
+
+/* Tablet portrait and below: one column, summary after the form. */
+@media (max-width: 833px) {
+  .checkout__layout {
+    grid-template-columns: 1fr;
+  }
+
+  .checkout__summary {
+    position: static;
+  }
+}

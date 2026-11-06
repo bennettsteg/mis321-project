@@ -1,0 +1,56 @@
+@page "{code}"
+@using System.Globalization
+@model CraftStore.Web.Pages.Checkout.ConfirmationModel
+@{
+    ViewData["Title"] = Model.Order is null ? "Order not found" : "Order placed";
+    var us = CultureInfo.GetCultureInfo("en-US");
+}
+
+@section Head {
+  <meta name="robots" content="noindex" />
+  <link rel="stylesheet" href="~/css/checkout.css" />
+}
+
+@if (Model.Order is not { } order)
+{
+  <section class="catalog-header">
+    <h1>Order not found</h1>
+    <p>We couldn't find an order with that confirmation code.</p>
+  </section>
+  <main class="confirmation">
+    <p class="confirmation__text">Check the code and try again, or <a asp-page="/SearchResults">keep shopping</a>.</p>
+  </main>
+}
+else
+{
+  <section class="catalog-header">
+    <h1>Thank you for your order</h1>
+    <p>Placed @order.PlacedAtUtc.ToString("MMMM d, yyyy", us). Shipping to @order.ShipName, @order.ShipCity.</p>
+  </section>
+
+  <main class="confirmation">
+    <div class="checkout__panel confirmation__code-panel">
+      <span class="confirmation__label">Order confirmation code</span>
+      <strong class="confirmation__code" data-confirmation-code>@order.ConfirmationCode</strong>
+      <p class="checkout__hint">Save this code. You'll need it to check your order status or to make a return.</p>
+    </div>
+
+    <section class="checkout__panel" aria-label="Order summary">
+      <h2 class="confirmation__heading">Order summary</h2>
+      <ul class="checkout__lines">
+        @foreach (var line in order.Lines)
+        {
+          <li class="checkout__line">
+            <span>@line.ProductName <span class="checkout__qty">&times; @line.Quantity at @line.UnitPrice.ToString("C2", us)</span></span>
+            <span>@line.LineTotal.ToString("C2", us)</span>
+          </li>
+        }
+      </ul>
+      @* The amounts saved on the Order when it was placed, never recalculated with today's prices or rates. *@
+      <partial name="_OrderTotals" model="order.Totals" />
+      <p class="checkout__hint">Paid with demo card ending @order.PaymentCardLast4. No real payment was charged.</p>
+    </section>
+
+    <a class="cart__button-primary confirmation__continue" asp-page="/SearchResults">Continue shopping</a>
+  </main>
+}

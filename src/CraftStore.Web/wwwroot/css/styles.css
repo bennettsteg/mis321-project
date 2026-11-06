@@ -113,63 +113,154 @@ body {
   justify-self: end;
   display: flex;
   align-items: center;
-  gap: var(--spacing-lg);
-}
-
-.top-bar__cart,
-.top-bar__returns {
-  color: var(--color-on-dark);
-  text-decoration: none;
-  font-size: var(--type-body-small-size);
-}
-
-.top-bar__returns:hover {
-  color: var(--color-blue-on-dark);
-}
-
-.top-bar__account-links {
-  display: flex;
-  align-items: center;
-  gap: var(--spacing-lg);
-}
-
-.top-bar__account-menu {
-  display: none;
-}
-
-.top-bar__account-email {
-  color: var(--color-blue-on-dark);
-}
-
-.top-bar__account-links a,
-.top-bar__account-button,
-.top-bar__account-menu summary,
-.top-bar__account-menu-content a {
-  background: none;
-  border: none;
-  padding: 0;
-  color: var(--color-on-dark);
+  gap: var(--spacing-xs);
   font-family: var(--font-family-text);
-  font-size: var(--type-body-small-size);
+  line-height: var(--type-caption-line);
+}
+
+/* Every item in the cluster is a box: the padded, rounded area is the click target, and it outlines on hover or
+   keyboard focus. Two-line items stack a small caption over a bold label ("Hello, Sam" / "Account"). */
+.top-bar__account-menu summary,
+.top-bar__account-link,
+.top-bar__returns,
+.top-bar__cart {
+  display: flex;
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border: 1px solid transparent;
+  border-radius: var(--rounded-md);
+  color: var(--color-on-dark);
   text-decoration: none;
   cursor: pointer;
 }
 
-.top-bar__account-links a:hover,
-.top-bar__account-menu-content a:hover {
-  color: var(--color-blue-on-dark);
+.top-bar__account-menu summary,
+.top-bar__account-link,
+.top-bar__returns {
+  flex-direction: column;
+}
+
+.top-bar__account-menu summary:hover,
+.top-bar__account-link:hover,
+.top-bar__returns:hover,
+.top-bar__cart:hover,
+.top-bar__account-menu[open] summary {
+  border-color: var(--color-on-dark);
+}
+
+.top-bar__account-menu summary:focus-visible,
+.top-bar__account-link:focus-visible,
+.top-bar__returns:focus-visible,
+.top-bar__cart:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 1px;
+}
+
+.top-bar__line-small {
+  max-width: 140px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--type-caption-size);
+  font-weight: var(--type-caption-weight);
+}
+
+.top-bar__line-large {
+  font-size: var(--type-body-small-size);
+  font-weight: var(--type-body-strong-weight);
+  line-height: var(--type-body-small-line);
+}
+
+/* Account dropdown: a native <details>, panel anchored under the summary and opening to the left */
+.top-bar__account-menu {
+  position: relative;
+}
+
+.top-bar__account-menu summary {
+  list-style: none;
+}
+
+.top-bar__account-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.top-bar__account-menu .top-bar__line-large::after {
+  content: "";
+  display: inline-block;
+  margin-left: var(--spacing-xs);
+  vertical-align: middle;
+  border: 4px solid transparent;
+  border-top-color: currentColor;
+  border-bottom: 0;
+}
+
+.top-bar__account-menu-content {
+  position: absolute;
+  top: calc(100% + var(--spacing-xs));
+  right: 0;
+  z-index: 10;
+  min-width: 200px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--spacing-sm);
+  padding: var(--spacing-md);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  color: var(--color-ink);
+}
+
+.top-bar__account-menu-content a,
+.top-bar__account-button {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--color-blue);
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-small-size);
+  font-weight: var(--type-button-weight);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.top-bar__account-menu-content a:hover,
+.top-bar__account-button:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
 }
 
 .top-bar__account-form {
   margin: 0;
 }
 
-.top-bar__account-menu-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: var(--spacing-xs);
-  padding: var(--spacing-xs) 0 0;
+/* Cart: outline icon with the item count in gold above it, label to the right */
+.top-bar__cart {
+  align-items: flex-end;
+  gap: var(--spacing-xxs);
+}
+
+.top-bar__cart-icon {
+  position: relative;
+  display: block;
+  line-height: 0;
+}
+
+.top-bar__cart-count {
+  position: absolute;
+  top: -4px;
+  left: 11px;
+  min-width: 16px;
+  text-align: center;
+  line-height: 1;
+  color: var(--color-accent-gold);
+  font-size: var(--type-body-small-size);
+  font-weight: var(--type-price-weight);
+}
+
+.top-bar__cart-label {
+  font-size: var(--type-body-small-size);
+  font-weight: var(--type-body-strong-weight);
+  line-height: var(--type-body-small-line);
 }
 
 /* {component.category-strip} row two: one link per Category plus "All products", scrolling horizontally when it
@@ -217,6 +308,7 @@ body {
 
   .top-bar__account-area {
     order: 2;
+    gap: var(--spacing-md);
   }
 
   .top-bar__search {
@@ -224,14 +316,6 @@ body {
     flex: 1 1 100%;
     width: auto;
     max-width: none;
-  }
-
-  .top-bar__account-links {
-    display: none;
-  }
-
-  .top-bar__account-menu {
-    display: block;
   }
 }
 
@@ -740,6 +824,29 @@ body {
   letter-spacing: var(--type-fine-print-tracking);
 }
 
+.site-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm) var(--spacing-lg);
+}
+
 .site-footer p {
   margin: 0;
+}
+
+.site-footer__links {
+  display: flex;
+  gap: var(--spacing-lg);
+}
+
+.site-footer__links a {
+  color: var(--color-on-dark);
+  text-decoration: none;
+}
+
+.site-footer__links a:hover {
+  color: var(--color-blue-on-dark);
+  text-decoration: underline;
 }
