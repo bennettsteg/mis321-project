@@ -1,0 +1,98 @@
+/* Returns page. Tokens only, per DESIGN.md. */
+
+/* {component.sub-nav-frosted}: same parchment header band as the catalog */
+.returns-header {
+  background: var(--color-canvas-parchment);
+  color: var(--color-ink);
+  padding: var(--spacing-xl) var(--spacing-lg);
+}
+
+.returns-header h1 {
+  margin: 0;
+  font-family: var(--font-family-display);
+  font-size: var(--type-display-lg-size);
+  font-weight: var(--type-display-lg-weight);
+  line-height: var(--type-display-lg-line);
+  letter-spacing: 0;
+}
+
+.returns-header p {
+  margin: var(--spacing-xs) 0 0;
+  font-family: var(--font-family-display);
+  font-size: var(--type-tagline-size);
+  font-weight: var(--type-tagline-weight);
+  line-height: var(--type-tagline-line);
+  letter-spacing: var(--type-tagline-tracking);
+  color: var(--color-ink-muted-80);
+}
+
+/* Text-heavy section: ~980px max content width */
+.returns {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: var(--spacing-xl) var(--spacing-lg) var(--spacing-xxl);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxl);
+}
+
+.returns__policies {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: var(--spacing-lg);
+}
+
+/* {component.store-utility-card} */
+.policy-card {
+  background: var(--color-canvas);
+  border: 1px solid var(--color-hairline);
+  border-radius: var(--rounded-lg);
+  padding: var(--spacing-lg);
+}
+
+/* {typography.body-strong} */
+.policy-card h2 {
+  margin: 0 0 var(--spacing-xs);
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-strong-size);
+  font-weight: var(--type-body-strong-weight);
+  line-height: var(--type-body-strong-line);
+  letter-spacing: var(--type-body-strong-tracking);
+}
+
+.policy-card p {
+  margin: 0;
+  color: var(--color-ink-muted-80);
+}
+
+.returns__empty {
+  margin: 0;
+  color: var(--color-ink-muted-80);
+}
+
+/* {typography.tagline} */
+.returns__steps h2 {
+  margin: 0 0 var(--spacing-md);
+  font-family: var(--font-family-display);
+  font-size: var(--type-tagline-size);
+  font-weight: var(--type-tagline-weight);
+  line-height: var(--type-tagline-line);
+  letter-spacing: var(--type-tagline-tracking);
+}
+
+.returns__steps ol {
+  margin: 0;
+  padding-left: var(--spacing-lg);
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xs);
+}
+
+/* {typography.caption} */
+.returns__assistant-hint {
+  margin: var(--spacing-lg) 0 0;
+  font-size: var(--type-caption-size);
+  line-height: var(--type-caption-line);
+  letter-spacing: var(--type-caption-tracking);
+  color: var(--color-ink-muted-48);
+}

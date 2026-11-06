@@ -4,6 +4,7 @@ using CraftStore.Web.Services;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
+using CraftStore.Web.Services.Policies;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -19,6 +20,7 @@ builder.Services.AddDbContext<CraftStoreDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
+builder.Services.AddScoped<IPolicyService, PolicyService>();
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();

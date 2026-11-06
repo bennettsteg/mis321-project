@@ -1,0 +1,43 @@
+@page
+@model ReturnsModel
+@{
+    ViewData["Title"] = "Returns";
+}
+
+@section Head {
+  <link rel="stylesheet" href="~/css/returns.css" />
+}
+
+<section class="returns-header">
+  <h1>Returns &amp; exchanges</h1>
+  <p>Changed your mind? Here's how returns and exchanges work at the store.</p>
+</section>
+
+<main class="returns">
+  <section class="returns__policies" aria-label="Store policies">
+    @if (Model.Policies.Count == 0)
+    {
+      <p class="returns__empty">Our return policy isn't available right now. Please ask a team member in store.</p>
+    }
+    else
+    {
+      @foreach (var policy in Model.Policies)
+      {
+        <article class="policy-card" id="policy-@policy.Key">
+          <h2>@policy.Title</h2>
+          <p>@policy.Content</p>
+        </article>
+      }
+    }
+  </section>
+
+  <section class="returns__steps" aria-labelledby="returns-steps-heading">
+    <h2 id="returns-steps-heading">How to make a return</h2>
+    <ol>
+      <li>Check the policy above to make sure your item qualifies.</li>
+      <li>Find your receipt, or the order confirmation code from your online order.</li>
+      <li>Bring the item and your receipt or code to the front counter, and a team member will process your return or exchange.</li>
+    </ol>
+    <p class="returns__assistant-hint">Have a question about a specific item? Open the chat assistant at the edge of the screen and ask, for example, &ldquo;Can I return opened paint?&rdquo;</p>
+  </section>
+</main>
