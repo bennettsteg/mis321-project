@@ -1,5 +1,6 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Tests;
 
@@ -11,8 +12,9 @@ public class CustomerAuthTests : IClassFixture<CraftStoreWebApplicationFactory>
 
     public CustomerAuthTests(CraftStoreWebApplicationFactory factory) => _factory = factory;
 
-    private static Dictionary<string, string> RegistrationFields(string email, string password, string? confirm = null) => new()
+    private static Dictionary<string, string> RegistrationFields(string email, string password, string? confirm = null, string name = "Sam Shopper") => new()
     {
+        ["Input.Name"] = name,
         ["Input.Email"] = email,
         ["Input.Password"] = password,
         ["Input.ConfirmPassword"] = confirm ?? password
@@ -36,6 +38,34 @@ public class CustomerAuthTests : IClassFixture<CraftStoreWebApplicationFactory>
         Assert.NotNull(CustomerSetCookie(response));
         var home = await BodyAsync(await client.GetAsync("/"));
         Assert.Contains("new-shopper@example.com", home);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("   ")]
+    public async Task Register_WithoutAName_ShowsAClearMessageAndSignsNobodyIn(string name)
+    {
+        var client = _factory.CreateBrowser();
+
+        var response = await client.SubmitFormAsync("/Account/Register",
+            RegistrationFields("nameless@example.com", "a-long-enough-password", name: name));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Contains("Enter your name.", await BodyAsync(response));
+        Assert.Null(CustomerSetCookie(response));
+    }
+
+    [Fact]
+    public async Task Register_StoresTheNameOnTheCustomer()
+    {
+        await _factory.CreateBrowser().SubmitFormAsync("/Account/Register",
+            RegistrationFields("named@example.com", "a-long-enough-password", name: "  Pat Crafter  "));
+
+        await _factory.SeedAsync(async db =>
+        {
+            var customer = await db.Customers.SingleAsync(c => c.Email == "named@example.com");
+            Assert.Equal("Pat Crafter", customer.Name);
+        });
     }
 
     [Fact]

@@ -1,8 +1,8 @@
-// The Staff Portal screens and who may see them. Both are placeholders for now: the POS and Inventory Reporting
-// screens themselves are deferred.
+// The Staff Portal screens and who may see them, in navigation order. All are placeholders for now: the screens
+// themselves are deferred.
 //
 // `roles` only decides what the shell shows. It is not security: every /api/admin/* endpoint enforces its own
-// policy (ManagerOnly for inventory data), so a Cashier who forces the URL still gets nothing from the API.
+// policy (ManagerOnly for Reporting and Products data), so a Cashier who forces the URL still gets nothing from the API.
 //
 // Each screen follows the same shape: it keeps one stored copy of its data (`initialData`), and `render` is a pure
 // function of that data that only writes to the DOM node it is given.
@@ -21,14 +21,38 @@ export const SCREENS = [
     }
   },
   {
-    id: "inventory",
-    title: "Inventory",
+    id: "reporting",
+    title: "Reporting",
     roles: ["Manager"],
     initialData: () => ({}),
     render(container) {
       container.replaceChildren(
-        heading("Inventory"),
-        paragraph("Inventory reporting will live here.")
+        heading("Reporting"),
+        paragraph("Inventory and sales reporting will live here.")
+      );
+    }
+  },
+  {
+    id: "products",
+    title: "Products",
+    roles: ["Manager"],
+    initialData: () => ({}),
+    render(container) {
+      container.replaceChildren(
+        heading("Products"),
+        paragraph("Product management will live here.")
+      );
+    }
+  },
+  {
+    id: "users",
+    title: "Users",
+    roles: ["Cashier", "Manager"],
+    initialData: () => ({}),
+    render(container) {
+      container.replaceChildren(
+        heading("Users"),
+        paragraph("User management will live here.")
       );
     }
   }
@@ -54,7 +78,7 @@ export function screensFor(role) {
 }
 
 /**
- * Maps a location hash ("#/inventory") to a screen the Role may see. Unknown routes and screens the Role cannot see
+ * Maps a location hash ("#/reporting") to a screen the Role may see. Unknown routes and screens the Role cannot see
  * fall back to the default screen.
  */
 export function resolveScreen(hash, role) {

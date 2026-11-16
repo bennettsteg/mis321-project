@@ -107,7 +107,7 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     public Task SeedCustomerAsync(string email, string password) =>
         SeedAsync(db =>
         {
-            db.Customers.Add(new Customer { Email = email, PasswordHash = Hasher.Hash(password) });
+            db.Customers.Add(new Customer { Name = "Test Customer", Email = email, PasswordHash = Hasher.Hash(password) });
             return Task.CompletedTask;
         });
 

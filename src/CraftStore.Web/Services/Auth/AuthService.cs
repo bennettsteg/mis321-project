@@ -6,7 +6,7 @@ namespace CraftStore.Web.Services.Auth;
 
 public class AuthService(CraftStoreDbContext context, IPasswordHasher passwordHasher) : IAuthService
 {
-    public async Task<CustomerAuthResult> RegisterCustomerAsync(string email, string password)
+    public async Task<CustomerAuthResult> RegisterCustomerAsync(string name, string email, string password)
     {
         var normalizedEmail = email.Trim().ToLowerInvariant();
 
@@ -16,6 +16,7 @@ public class AuthService(CraftStoreDbContext context, IPasswordHasher passwordHa
 
         var customer = new Customer
         {
+            Name = name.Trim(),
             Email = normalizedEmail,
             PasswordHash = passwordHasher.Hash(password)
         };

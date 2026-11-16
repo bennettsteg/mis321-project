@@ -24,7 +24,7 @@ public class AuthServiceTests
         await using var context = CreateContext(nameof(RegisterCustomer_StoresHashedPasswordNotPlaintext));
         var service = CreateService(context);
 
-        var result = await service.RegisterCustomerAsync("shopper@example.com", "correct horse battery staple");
+        var result = await service.RegisterCustomerAsync("Sam Shopper", "shopper@example.com", "correct horse battery staple");
 
         Assert.True(result.Success);
         var customer = await context.Customers.SingleAsync();
@@ -37,9 +37,9 @@ public class AuthServiceTests
     {
         await using var context = CreateContext(nameof(RegisterCustomer_DuplicateEmail_IsRejected));
         var service = CreateService(context);
-        await service.RegisterCustomerAsync("shopper@example.com", "password1");
+        await service.RegisterCustomerAsync("Sam Shopper", "shopper@example.com", "password1");
 
-        var result = await service.RegisterCustomerAsync("shopper@example.com", "password2");
+        var result = await service.RegisterCustomerAsync("Sam Shopper", "shopper@example.com", "password2");
 
         Assert.False(result.Success);
         Assert.Single(context.Customers);
@@ -50,7 +50,7 @@ public class AuthServiceTests
     {
         await using var context = CreateContext(nameof(LoginCustomer_WithCorrectPassword_Succeeds));
         var service = CreateService(context);
-        await service.RegisterCustomerAsync("shopper@example.com", "correct-password");
+        await service.RegisterCustomerAsync("Sam Shopper", "shopper@example.com", "correct-password");
 
         var result = await service.LoginCustomerAsync("shopper@example.com", "correct-password");
 
@@ -63,7 +63,7 @@ public class AuthServiceTests
     {
         await using var context = CreateContext(nameof(LoginCustomer_WithWrongPassword_Fails));
         var service = CreateService(context);
-        await service.RegisterCustomerAsync("shopper@example.com", "correct-password");
+        await service.RegisterCustomerAsync("Sam Shopper", "shopper@example.com", "correct-password");
 
         var result = await service.LoginCustomerAsync("shopper@example.com", "wrong-password");
 

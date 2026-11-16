@@ -67,7 +67,7 @@ The physical in-store location of a Product (e.g. "Aisle 5"), used by the AI Cha
 The identifier given to a guest customer at storefront Checkout, used to look up an Order's status later (including via the AI Chat Assistant). The sole lookup key for guest order status — no email or account needed.
 
 **Customer**:
-A storefront visitor with a registered account (email + password), distinct from a Guest. Logging in is optional — Checkout does not require an account.
+A storefront visitor with a registered account (name, email + password), distinct from a Guest. Logging in is optional — Checkout does not require an account.
 _Avoid_: User (as the generic term — see Staff)
 
 **Guest**:

@@ -157,6 +157,7 @@ public class CartLifecycleTests : CartTestBase
         var email = UniqueEmail();
         var register = await browser.SubmitFormAsync("/Account/Register", new Dictionary<string, string>
         {
+            ["Input.Name"] = "Cart Merger",
             ["Input.Email"] = email,
             ["Input.Password"] = "a-long-enough-password",
             ["Input.ConfirmPassword"] = "a-long-enough-password"
