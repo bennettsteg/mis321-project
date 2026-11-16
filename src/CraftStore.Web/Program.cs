@@ -5,6 +5,7 @@ using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
 using CraftStore.Web.Services.Media;
+using CraftStore.Web.Services.Orders;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -27,6 +28,7 @@ builder.Services.AddSingleton<IProductImageStore>(_ =>
 
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
+builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();

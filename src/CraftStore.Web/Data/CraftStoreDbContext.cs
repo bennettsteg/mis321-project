@@ -13,6 +13,8 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
     public DbSet<Cart> Carts => Set<Cart>();
     public DbSet<CartItem> CartItems => Set<CartItem>();
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
+    public DbSet<Order> Orders => Set<Order>();
+    public DbSet<OrderLine> OrderLines => Set<OrderLine>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -24,6 +26,11 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
             .HasOne(p => p.Category)
             .WithMany()
             .HasForeignKey(p => p.CategoryId);
+
+        // Checkout decrements stock with a read-then-write; the token makes a concurrent change fail the save instead of overselling.
+        modelBuilder.Entity<Product>()
+            .Property(p => p.StockQuantity)
+            .IsConcurrencyToken();
 
         modelBuilder.Entity<Customer>()
             .HasIndex(c => c.Email)
@@ -54,6 +61,38 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
                 .WithOne(i => i.Cart)
                 .HasForeignKey(i => i.CartId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Order>(order =>
+        {
+            order.HasIndex(o => o.ConfirmationCode).IsUnique();
+            order.HasIndex(o => o.PlacedUtc);
+            order.Property(o => o.ConfirmationCode).HasMaxLength(16);
+            order.Property(o => o.Total).HasPrecision(10, 2);
+            order.Property(o => o.Channel).HasConversion<string>().HasMaxLength(16);
+            order.Property(o => o.Status).HasConversion<string>().HasMaxLength(16);
+
+            // A Customer's Orders outlive any change to their account row, so the link never cascades.
+            order.HasOne(o => o.Customer)
+                .WithMany()
+                .HasForeignKey(o => o.CustomerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            order.HasMany(o => o.Lines)
+                .WithOne(l => l.Order)
+                .HasForeignKey(l => l.OrderId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<OrderLine>(line =>
+        {
+            line.Property(l => l.UnitPrice).HasPrecision(10, 2);
+
+            // Orders are never deleted, so a Product that has been sold cannot be either.
+            line.HasOne(l => l.Product)
+                .WithMany()
+                .HasForeignKey(l => l.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<CartItem>(item =>

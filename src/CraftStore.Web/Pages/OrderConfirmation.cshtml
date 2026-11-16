@@ -1,0 +1,19 @@
+@page
+@model OrderConfirmationModel
+@{
+    ViewData["Title"] = "Order placed";
+}
+
+@section Head {
+  <link rel="stylesheet" href="~/css/auth.css" />
+}
+
+<main class="auth">
+  <div class="auth__card">
+    <h1>Thank you for your order</h1>
+    <p>Keep this Order Confirmation Code. You can use it to check on your order later.</p>
+    <p><strong data-confirmation-code="@Model.Code">@Model.Code</strong></p>
+    <p>This is a demo: no payment was taken.</p>
+    <p class="auth__switch"><a asp-page="/SearchResults">Keep shopping</a></p>
+  </div>
+</main>

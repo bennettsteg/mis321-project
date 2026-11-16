@@ -58,5 +58,13 @@
 
     <p class="cart__subtotal">Subtotal <strong>@Model.Cart.Subtotal.ToString("C2", us)</strong></p>
     <p class="cart__note">Checkout is a demo: no real payment is processed.</p>
+    @if (Model.Cart.Lines.Any(l => l.OutOfStock))
+    {
+      <p class="cart__note">Remove the out-of-stock items to check out.</p>
+    }
+    else
+    {
+      <a class="cart__button-secondary" asp-page="/Checkout">Checkout</a>
+    }
   }
 </main>

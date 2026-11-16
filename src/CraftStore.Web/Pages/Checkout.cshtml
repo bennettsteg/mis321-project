@@ -1,0 +1,46 @@
+@page
+@using System.Globalization
+@model CheckoutModel
+@{
+    ViewData["Title"] = "Checkout";
+    var us = CultureInfo.GetCultureInfo("en-US");
+}
+
+@section Head {
+  <link rel="stylesheet" href="~/css/auth.css" />
+}
+
+<main class="auth">
+  <div class="auth__card">
+    <h1>Checkout</h1>
+    <p>This is a demo: no real payment is processed.</p>
+
+    <ul class="cart__lines">
+      @foreach (var line in Model.Cart.Lines)
+      {
+        <li>@line.Quantity &times; @line.Name &mdash; @line.LineTotal.ToString("C2", us)</li>
+      }
+    </ul>
+    <p class="cart__subtotal">Total <strong>@Model.Cart.Subtotal.ToString("C2", us)</strong></p>
+
+    <form method="post" class="auth__form" novalidate>
+      @if (Model.IsGuest)
+      {
+        <div class="auth__field">
+          <label asp-for="Input.Name">Name</label>
+          <input asp-for="Input.Name" type="text" autocomplete="name" required />
+          <span asp-validation-for="Input.Name" class="auth__error"></span>
+        </div>
+        <div class="auth__field">
+          <label asp-for="Input.Email">Email</label>
+          <input asp-for="Input.Email" type="email" autocomplete="email" required />
+          <span asp-validation-for="Input.Email" class="auth__error"></span>
+        </div>
+      }
+      <div asp-validation-summary="ModelOnly" class="auth__error"></div>
+      <button type="submit" class="auth__submit">Place order</button>
+    </form>
+
+    <p class="auth__switch"><a asp-page="/Cart">Back to your cart</a></p>
+  </div>
+</main>
