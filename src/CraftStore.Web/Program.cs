@@ -80,6 +80,15 @@ if (app.Environment.IsDevelopment())
         scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
         scope.ServiceProvider.GetRequiredService<IProductImageStore>(),
         scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(ProductCatalogSeeder)));
+
+    // Months of past Orders across both Channels so Reporting has data; Development only, after the catalog exists.
+    if (app.Configuration.GetValue(OrderHistorySeeder.EnabledSetting, defaultValue: true))
+    {
+        await OrderHistorySeeder.EnsureSeededAsync(
+            scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
+            scope.ServiceProvider.GetRequiredService<TimeProvider>(),
+            scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(OrderHistorySeeder)));
+    }
 }
 
 app.UseHttpsRedirection();
