@@ -1,9 +1,10 @@
-// Reporting screen (Manager only): KPI tiles and sales charts, refreshed about every 30 seconds while visible.
+// Reporting screen (Manager only): KPI tiles, sales charts and the inventory section, refreshed about every 30
+// seconds while visible.
 //
 // Stored data (one copy, in state.screenData.reporting):
 //   days          the sales range: 7, 30 or 90
 //   status        "idle" | "loading" | "ready" | "error"   ("error" only when nothing has ever loaded)
-//   kpis, sales   the last successful responses (see Contracts/Admin/ReportDtos.cs)
+//   kpis, sales, inventory   the last successful responses (see Contracts/Admin/ReportDtos.cs)
 //   lastUpdated   Date of the last successful refresh
 //   failedAt      Date of the last failed refresh, while the numbers on screen are older than it; else null
 //
@@ -31,7 +32,7 @@ export const reportingScreen = {
   id: "reporting",
   title: "Reporting",
   roles: ["Manager"],
-  initialData: () => ({ days: 30, status: "idle", kpis: null, sales: null, lastUpdated: null, failedAt: null }),
+  initialData: () => ({ days: 30, status: "idle", kpis: null, sales: null, inventory: null, lastUpdated: null, failedAt: null }),
 
   load(ctx) {
     poller.ctx = ctx;
@@ -66,7 +67,7 @@ export const reportingScreen = {
     const specs = [];
     const body = document.createElement("div");
     body.className = data.failedAt ? "report-body report-body--stale" : "report-body";
-    body.append(renderKpis(data), renderSales(data, specs));
+    body.append(renderKpis(data), renderSales(data, specs), renderInventory(data, specs));
 
     container.replaceChildren(title, renderStatus(data), body);
     requestAnimationFrame(() => mountCharts(specs));
@@ -120,9 +121,9 @@ async function refreshNow() {
   }
 
   try {
-    const [kpis, sales] = await Promise.all([api.getKpis(), api.getSales(data.days)]);
+    const [kpis, sales, inventory] = await Promise.all([api.getKpis(), api.getSales(data.days), api.getInventory()]);
     if (requestId !== poller.requestId) return;
-    Object.assign(data, { kpis, sales, status: "ready", lastUpdated: new Date(), failedAt: null });
+    Object.assign(data, { kpis, sales, inventory, status: "ready", lastUpdated: new Date(), failedAt: null });
   } catch (err) {
     if (requestId !== poller.requestId) return;
     console.error(err);
@@ -182,8 +183,142 @@ function renderKpis(data) {
     kpiTile("Revenue today", money.format(kpis.revenueToday), "Merchandise sales so far today"),
     kpiTile("Orders today", count.format(kpis.ordersToday), "Online and In-Store"),
     kpiTile(`Average order value · ${sales.days} days`, money.format(sales.totals.averageOrderValue),
-      `${count.format(sales.totals.orders)} orders, ${money.format(sales.totals.revenue)} revenue`));
+      `${count.format(sales.totals.orders)} orders, ${money.format(sales.totals.revenue)} revenue`),
+    kpiTile("Low Stock products", count.format(kpis.lowStockCount),
+      `${data.inventory.lowStockThreshold} or fewer units · plus ${count.format(kpis.outOfStockCount)} out of stock`,
+      kpis.lowStockCount + kpis.outOfStockCount > 0 ? "report-kpi--attention" : ""));
   return tiles;
+}
+
+function renderInventory(data, specs) {
+  const inv = data.inventory;
+  const section = document.createElement("section");
+  section.className = "report-section";
+  section.setAttribute("aria-label", "Inventory");
+
+  const header = document.createElement("div");
+  header.className = "report-section__header";
+  header.append(
+    heading("h2", "Inventory · right now"),
+    note("Stock value is retail value: units on hand times the current price (the store records no cost price).",
+      "report-section__note"));
+
+  const tiles = document.createElement("div");
+  tiles.className = "report-kpis report-kpis--inline";
+  tiles.append(
+    kpiTile("Total stock value", money.format(inv.totalStockValue), `${count.format(inv.totalUnits)} units on hand`),
+    kpiTile("Out of stock", count.format(inv.outOfStockCount), "Products with no units on hand",
+      inv.outOfStockCount > 0 ? "report-kpi--attention" : ""),
+    kpiTile(`Slow movers · ${inv.slowMoverDays} days`, count.format(inv.slowMovers.length),
+      `In stock with no sale in ${inv.slowMoverDays} days · ${money.format(inv.slowMovers.reduce((sum, s) => sum + s.stockValue, 0))} tied up`));
+
+  const grid = document.createElement("div");
+  grid.className = "report-grid";
+  const biggest = inv.categories[0];
+  grid.append(
+    chartCard(specs, {
+      id: "chart-stock-by-category",
+      title: "Stock by Category",
+      summary: biggest ? `Units on hand per Category; most in ${biggest.name} (${count.format(biggest.units)}).` : "No stock.",
+      config: horizontalBarConfig(inv.categories.map((c) => c.name), inv.categories.map((c) => c.units), "Units", count.format, count.format),
+      table: {
+        headers: ["Category", "Units", "Stock value", "Products"],
+        rows: inv.categories.map((c) => [c.name, count.format(c.units), money.format(c.value), count.format(c.products)])
+      },
+      tall: true
+    }),
+    listCard({
+      title: "Low Stock and out of stock",
+      summary: inv.lowStock.length
+        ? `${inv.lowStockCount} Low Stock (${inv.lowStockThreshold} or fewer units) and ${inv.outOfStockCount} out of stock, fewest first.`
+        : "Every Product is above the Low Stock threshold.",
+      headers: ["Product", "Category", "Aisle", "Stock"],
+      rows: inv.lowStock.map((item) => [
+        item.name,
+        item.categoryName,
+        item.aisle,
+        stockCell(item)
+      ]),
+      footer: inv.lowStock.length ? link("#/products", "Reorder from the Products page") : null
+    })
+  );
+
+  const slow = listCard({
+    title: `Slow movers · no sale in ${inv.slowMoverDays} days`,
+    summary: inv.slowMovers.length
+      ? "In stock but unsold in that time, most stock value first. Returned orders don't count as sales."
+      : `Every in-stock Product sold at least once in the last ${inv.slowMoverDays} days.`,
+    headers: ["Product", "Category", "Units", "Stock value", "Last sold"],
+    rows: inv.slowMovers.map((s) => [
+      s.name, s.categoryName, count.format(s.stockQuantity), money.format(s.stockValue), s.lastSoldOn ? longDate(s.lastSoldOn) : "Never"
+    ]),
+    wide: true
+  });
+  grid.append(slow);
+
+  section.append(header, tiles, grid);
+  return section;
+}
+
+function stockCell(item) {
+  const cell = document.createElement("span");
+  cell.className = "report-stock";
+  cell.append(String(item.stockQuantity), " ");
+  const badge = document.createElement("span");
+  badge.className = `stock-badge stock-badge--${item.stockLevel.toLowerCase()}`;
+  badge.textContent = item.stockLevel === "Out" ? "Out of stock" : "Low stock";
+  cell.append(badge);
+  if (item.pendingReorderQuantity) {
+    cell.append(note(`Reorder pending: ${item.pendingReorderQuantity} units`, "products-table__pending"));
+  }
+  return cell;
+}
+
+/** A card holding a plain table (no chart). Cells may be text or DOM nodes. */
+function listCard({ title, summary, headers, rows, footer, wide }) {
+  const card = document.createElement("figure");
+  card.className = wide ? "report-card report-card--wide" : "report-card";
+
+  const caption = document.createElement("figcaption");
+  caption.append(heading("h3", title), note(summary, "report-card__summary"));
+  card.append(caption);
+
+  if (rows.length) {
+    const scroller = document.createElement("div");
+    scroller.className = "report-list";
+    const table = document.createElement("table");
+    const head = table.createTHead().insertRow();
+    for (const text of headers) {
+      const th = document.createElement("th");
+      th.scope = "col";
+      th.textContent = text;
+      head.append(th);
+    }
+    const body = table.createTBody();
+    for (const row of rows) {
+      const tr = body.insertRow();
+      row.forEach((value, i) => {
+        const cell = i === 0 ? document.createElement("th") : document.createElement("td");
+        if (i === 0) cell.scope = "row";
+        if (value instanceof Node) cell.append(value); else cell.textContent = value;
+        tr.append(cell);
+      });
+    }
+    scroller.append(table);
+    card.append(scroller);
+  }
+  if (footer) card.append(footer);
+  return card;
+}
+
+function link(href, text) {
+  const p = document.createElement("p");
+  p.className = "report-card__footer";
+  const a = document.createElement("a");
+  a.href = href;
+  a.textContent = text;
+  p.append(a);
+  return p;
 }
 
 function renderSales(data, specs) {
@@ -350,12 +485,12 @@ function barConfig(labels, values, label, valueFormat, axisFormat) {
   };
 }
 
-function horizontalBarConfig(labels, values, label) {
+function horizontalBarConfig(labels, values, label, valueFormat = money.format, axisFormat = wholeMoney.format) {
   const t = tokens();
   return {
     type: "bar",
     data: { labels, datasets: [{ label, data: values, ...barStyle(t, t.primary) }] },
-    options: baseOptions(t, money.format, wholeMoney.format, true)
+    options: baseOptions(t, valueFormat, axisFormat, true)
   };
 }
 
@@ -456,9 +591,9 @@ function dataTable({ headers, rows }) {
   return details;
 }
 
-function kpiTile(label, value, detail) {
+function kpiTile(label, value, detail, extraClass = "") {
   const tile = document.createElement("div");
-  tile.className = "report-kpi";
+  tile.className = extraClass ? `report-kpi ${extraClass}` : "report-kpi";
   tile.append(note(label, "report-kpi__label"), note(value, "report-kpi__value"), note(detail, "report-kpi__detail"));
   return tile;
 }

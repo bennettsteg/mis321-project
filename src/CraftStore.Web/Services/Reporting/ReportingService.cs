@@ -1,6 +1,7 @@
 using CraftStore.Web.Contracts.Admin;
 using CraftStore.Web.Data;
 using CraftStore.Web.Models;
+using CraftStore.Web.Services.Inventory;
 using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Web.Services.Reporting;
@@ -14,11 +15,15 @@ public interface IReportingService
 {
     Task<KpiReport> GetKpisAsync();
     Task<SalesReport> GetSalesAsync(int days);
+    Task<InventoryReport> GetInventoryAsync();
 }
 
 public class ReportingService(CraftStoreDbContext db, StoreCalendar calendar) : IReportingService
 {
     public const int TopProductCount = 10;
+
+    /// <summary>A slow mover is in stock with no sale in this many store days (today included).</summary>
+    public const int SlowMoverDays = 30;
 
     /// <summary>The day ranges the sales charts offer.</summary>
     public static readonly int[] AllowedDays = [7, 30, 90];
@@ -36,7 +41,72 @@ public class ReportingService(CraftStoreDbContext db, StoreCalendar calendar) : 
             .Select(o => o.Subtotal)
             .ToListAsync();
 
-        return new KpiReport(todays.Sum(), todays.Count, today, calendar.UtcNow);
+        var lowStock = await db.Products.CountAsync(p => p.StockQuantity > 0 && p.StockQuantity <= LowStock.Threshold);
+        var outOfStock = await db.Products.CountAsync(p => p.StockQuantity <= 0);
+
+        return new KpiReport(todays.Sum(), todays.Count, lowStock, outOfStock, today, calendar.UtcNow);
+    }
+
+    public async Task<InventoryReport> GetInventoryAsync()
+    {
+        // About a hundred Products: one narrow read, then every figure below comes from the same snapshot, so the
+        // tiles, chart and lists always agree with each other.
+        var products = await db.Products
+            .Select(p => new { p.Id, p.Name, p.Price, p.StockQuantity, p.Aisle, p.CategoryId, CategoryName = p.Category!.Name })
+            .ToListAsync();
+        var categories = await db.Categories.ToListAsync();
+        var pending = await db.Reorders
+            .Where(r => r.Status == ReorderStatus.Pending)
+            .ToDictionaryAsync(r => r.ProductId, r => r.Quantity);
+
+        var slowSinceUtc = calendar.StartOfDayUtc(calendar.Today.AddDays(-(SlowMoverDays - 1)));
+        var lastSold = await db.OrderItems
+            .Where(i => i.Order!.Status != OrderStatus.Returned)
+            .GroupBy(i => i.ProductId)
+            .Select(g => new { ProductId = g.Key, LastSoldUtc = g.Max(i => i.Order!.PlacedAtUtc) })
+            .ToDictionaryAsync(x => x.ProductId, x => x.LastSoldUtc);
+
+        var byCategory = categories
+            .Select(c =>
+            {
+                var inCategory = products.Where(p => p.CategoryId == c.Id).ToList();
+                return new CategoryStock(c.Id, c.Name, inCategory.Sum(p => Math.Max(p.StockQuantity, 0)),
+                    inCategory.Sum(p => Math.Max(p.StockQuantity, 0) * p.Price), inCategory.Count);
+            })
+            .OrderByDescending(c => c.Units)
+            .ThenBy(c => c.Name)
+            .ToList();
+
+        // Out of stock first, then the fewest units; ties by name.
+        var lowStock = products
+            .Select(p => (Product: p, Level: LowStock.LevelOf(p.StockQuantity)))
+            .Where(x => x.Level != StockLevel.InStock)
+            .OrderBy(x => x.Product.StockQuantity)
+            .ThenBy(x => x.Product.Name)
+            .Select(x => new LowStockItem(x.Product.Id, x.Product.Name, x.Product.CategoryName, x.Product.Aisle,
+                x.Product.StockQuantity, x.Level.ToString(), pending.TryGetValue(x.Product.Id, out var q) ? q : null))
+            .ToList();
+
+        // Most capital tied up first: that's where dead stock costs the most.
+        var slowMovers = products
+            .Where(p => p.StockQuantity > 0 && !(lastSold.TryGetValue(p.Id, out var sold) && sold >= slowSinceUtc))
+            .Select(p => new SlowMover(p.Id, p.Name, p.CategoryName, p.StockQuantity, p.StockQuantity * p.Price,
+                lastSold.TryGetValue(p.Id, out var sold) ? calendar.ToStoreDate(sold) : null))
+            .OrderByDescending(s => s.StockValue)
+            .ThenBy(s => s.Name)
+            .ToList();
+
+        return new InventoryReport(
+            byCategory.Sum(c => c.Value),
+            byCategory.Sum(c => c.Units),
+            LowStock.Threshold,
+            lowStock.Count(i => i.StockLevel == nameof(StockLevel.Low)),
+            lowStock.Count(i => i.StockLevel == nameof(StockLevel.Out)),
+            SlowMoverDays,
+            byCategory,
+            lowStock,
+            slowMovers,
+            calendar.UtcNow);
     }
 
     public async Task<SalesReport> GetSalesAsync(int days)

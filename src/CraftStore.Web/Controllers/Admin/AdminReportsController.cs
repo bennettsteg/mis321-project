@@ -17,6 +17,9 @@ public class AdminReportsController(IReportingService reports) : AdminApiControl
     [HttpGet("kpis")]
     public Task<KpiReport> Kpis() => reports.GetKpisAsync();
 
+    [HttpGet("inventory")]
+    public Task<InventoryReport> Inventory() => reports.GetInventoryAsync();
+
     [HttpGet("sales")]
     public async Task<ActionResult<SalesReport>> Sales([FromQuery] int days = 30)
     {

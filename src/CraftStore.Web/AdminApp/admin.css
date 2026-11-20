@@ -771,6 +771,74 @@
   font-weight: var(--type-caption-strong-weight);
 }
 
+/* Reporting: inventory section */
+.report-kpis--inline {
+  margin-bottom: var(--spacing-md);
+}
+
+/* A tile that needs attention (Low Stock or out-of-stock Products exist): a warning edge, never color alone - the
+   label and count say what it is. */
+.report-kpi--attention {
+  border-left: 4px solid var(--color-warning);
+}
+
+.report-list {
+  max-height: 360px;
+  overflow: auto;
+}
+
+.report-list table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
+  color: var(--color-body);
+}
+
+.report-list thead th {
+  position: sticky;
+  top: 0;
+  background: var(--color-surface);
+  color: var(--color-body-muted);
+  font-weight: var(--type-caption-strong-weight);
+  text-align: left;
+  border-bottom: 1px solid var(--color-border);
+  padding: var(--spacing-xxs) var(--spacing-xs) var(--spacing-xxs) 0;
+}
+
+.report-list tbody th,
+.report-list td {
+  padding: var(--spacing-xs) var(--spacing-xs) var(--spacing-xs) 0;
+  border-bottom: 1px solid var(--color-divider);
+  text-align: left;
+  vertical-align: top;
+}
+
+.report-list tbody th {
+  color: var(--color-ink);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.report-stock {
+  white-space: nowrap;
+}
+
+.portal-main .report-card__footer {
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--type-body-small-size);
+}
+
+.report-card__footer a {
+  color: var(--color-blue);
+  font-weight: var(--type-body-strong-weight);
+  text-decoration: none;
+}
+
+.report-card__footer a:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
+}
+
 @media (max-width: 640px) {
   .lookup-form__row {
     flex-direction: column;

@@ -131,6 +131,11 @@ export function getSales(days) {
   return get(`/api/admin/reports/sales?days=${encodeURIComponent(days)}`);
 }
 
+/** Reporting inventory section: stock by Category, Low Stock list, stock value, slow movers (Manager only). */
+export function getInventory() {
+  return get("/api/admin/reports/inventory");
+}
+
 /** Ends the Staff session on the server. */
 export function logout() {
   return post("/api/admin/logout");
