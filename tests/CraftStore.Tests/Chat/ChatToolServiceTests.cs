@@ -20,11 +20,6 @@ public class ChatToolServiceTests
         context.Categories.Add(paint);
         context.Products.Add(new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 24, Description = "Test product.", Brand = "Test Brand" });
 
-        context.PolicyDocuments.AddRange(
-            new PolicyDocument { Id = 1, Key = "returns", Title = "Return Policy", Content = "Returns accepted within 30 days." },
-            new PolicyDocument { Id = 2, Key = "exchanges", Title = "Exchange Policy", Content = "Exchanges accepted within 30 days." }
-        );
-
         context.SaveChanges();
         return context;
     }
@@ -66,19 +61,6 @@ public class ChatToolServiceTests
         Assert.True(result.Success);
         using var json = JsonDocument.Parse(result.Content);
         Assert.Equal(24, json.RootElement.GetProperty("stockQuantity").GetInt32());
-    }
-
-    [Fact]
-    public async Task GetReturnPolicy_MatchesByKey()
-    {
-        await using var context = CreateContext(nameof(GetReturnPolicy_MatchesByKey));
-        var service = new ChatToolService(context);
-
-        var result = await service.GetReturnPolicyAsync("returns");
-
-        Assert.True(result.Success);
-        using var json = JsonDocument.Parse(result.Content);
-        Assert.Equal("Return Policy", json.RootElement.GetProperty("title").GetString());
     }
 
     [Fact]

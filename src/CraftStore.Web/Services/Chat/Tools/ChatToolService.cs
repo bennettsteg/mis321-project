@@ -36,20 +36,6 @@ public class ChatToolService(CraftStoreDbContext context) : IChatToolService
         });
     }
 
-    public async Task<ChatToolResult> GetReturnPolicyAsync(string topic)
-    {
-        var normalized = topic.Trim().ToLower();
-
-        var policy = await context.PolicyDocuments.FirstOrDefaultAsync(p => p.Key.ToLower() == normalized)
-            ?? (await context.PolicyDocuments.ToListAsync()).FirstOrDefault(p => p.Title.Contains(topic.Trim(), StringComparison.OrdinalIgnoreCase))
-            ?? await context.PolicyDocuments.FirstOrDefaultAsync(p => p.Key == "returns");
-
-        if (policy is null)
-            return ChatToolResult.NotFound("No policy content is available.");
-
-        return ChatToolResult.Ok(new { policy.Title, policy.Content });
-    }
-
     private async Task<Models.Product?> FindProductAsync(string name)
     {
         var trimmed = name.Trim();
