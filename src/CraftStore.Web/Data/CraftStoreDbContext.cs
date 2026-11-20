@@ -35,6 +35,7 @@ public class CraftStoreDbContext : DbContext
     public DbSet<ProductImage> ProductImages => Set<ProductImage>();
     public DbSet<Order> Orders => Set<Order>();
     public DbSet<OrderItem> OrderItems => Set<OrderItem>();
+    public DbSet<Reorder> Reorders => Set<Reorder>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -46,6 +47,12 @@ public class CraftStoreDbContext : DbContext
         // two Checkouts buy the last unit at the same moment, the second save fails instead of overselling.
         modelBuilder.Entity<Product>()
             .Property(p => p.StockQuantity)
+            .IsConcurrencyToken();
+
+        // Optimistic concurrency on Product edits (see Product.Version): a stale Staff Portal edit fails instead of
+        // silently overwriting someone else's newer change.
+        modelBuilder.Entity<Product>()
+            .Property(p => p.Version)
             .IsConcurrencyToken();
 
         modelBuilder.Entity<Product>()
@@ -118,6 +125,30 @@ public class CraftStoreDbContext : DbContext
                 .HasComputedColumnSql("IF(IsPrimary, ProductId, NULL)", stored: false);
 
             image.HasIndex("PrimaryOwner").IsUnique();
+        });
+
+        // A Product has at most one Pending Reorder, guaranteed by the database as well as by ReorderService. Same
+        // technique as ProductImage.PrimaryOwner (ADR 0006): PendingProductId is a generated column - the Product id
+        // while Pending, otherwise NULL - with a unique index, and MySQL allows any number of NULLs in a unique index.
+        // VIRTUAL for the same reason as PrimaryOwner. The InMemory provider doesn't enforce it (the code check does);
+        // ReorderDatabaseTests verifies it on SQLite, a real relational database.
+        modelBuilder.Entity<Reorder>(reorder =>
+        {
+            reorder.HasOne(r => r.Product)
+                .WithMany()
+                .HasForeignKey(r => r.ProductId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            reorder.HasIndex(r => new { r.ProductId, r.Status });
+            reorder.Property(r => r.CreatedByEmail).HasMaxLength(256);
+            reorder.Property(r => r.ResolvedByEmail).HasMaxLength(256);
+
+            reorder.Property<int?>("PendingProductId")
+                .HasComputedColumnSql($"IF(Status = {(int)ReorderStatus.Pending}, ProductId, NULL)", stored: false);
+            reorder.HasIndex("PendingProductId").IsUnique();
+
+            // Status is a concurrency token so two tracked updates can't both resolve the same Pending Reorder.
+            reorder.Property(r => r.Status).IsConcurrencyToken();
         });
 
         // Orders are history: deleting a Customer keeps their Orders (as Guest-like, CustomerId null), and a Product

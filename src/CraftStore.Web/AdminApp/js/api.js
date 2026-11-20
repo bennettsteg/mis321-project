@@ -41,9 +41,30 @@ async function send(method, url, body) {
     throw new Error("Your session has ended. Redirecting to sign in.");
   }
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status}).`);
+    const body = await errorBody(response);
+    throw new ApiError(response.status, typeof body?.message === "string" ? body.message : null, body);
   }
   return response.status === 204 ? null : response.json();
+}
+
+/**
+ * A failed call. `status` is the HTTP status; `message` is the server's own `message` when it sent one; `body` is the
+ * parsed JSON body (for a 400, a validation problem whose `errors` maps field names to messages).
+ */
+export class ApiError extends Error {
+  constructor(status, message, body) {
+    super(message || `Request failed (${status}).`);
+    this.status = status;
+    this.body = body ?? null;
+  }
+}
+
+async function errorBody(response) {
+  try {
+    return await response.json();
+  } catch {
+    return null;
+  }
 }
 
 async function antiforgeryToken() {
@@ -63,6 +84,56 @@ export async function getMe() {
   const me = await get(ME_URL);
   cachedToken = me.antiforgeryToken;
   return me;
+}
+
+/** Customer Lookup by exact email: { name, orders }. A miss is an ApiError with status 404. */
+export function lookupCustomer(email) {
+  return post("/api/admin/lookup/customer", { email });
+}
+
+/** Order Lookup by Order Confirmation Code: one Order. A miss is an ApiError with status 404. */
+export function lookupOrder(code) {
+  return post("/api/admin/lookup/order", { code });
+}
+
+/** Every Product with its stock level, plus the Categories and the Low Stock threshold (Manager only). */
+export function getProducts() {
+  return get("/api/admin/products");
+}
+
+/** Saves a Product edit; `edit.version` is the version the editor loaded. A stale one is an ApiError with status 409. */
+export function updateProduct(id, edit) {
+  return put(`/api/admin/products/${encodeURIComponent(id)}`, edit);
+}
+
+/** Requests a Reorder of `quantity` units; returns the Product. A second Pending one is an ApiError with status 409. */
+export function createReorder(productId, quantity) {
+  return post(`/api/admin/products/${encodeURIComponent(productId)}/reorders`, { quantity });
+}
+
+/** Marks a Pending Reorder Received (stock goes up); returns the Product. Already resolved is status 409. */
+export function receiveReorder(reorderId) {
+  return post(`/api/admin/reorders/${encodeURIComponent(reorderId)}/receive`);
+}
+
+/** Cancels a Pending Reorder (stock unchanged); returns the Product. Already resolved is status 409. */
+export function cancelReorder(reorderId) {
+  return post(`/api/admin/reorders/${encodeURIComponent(reorderId)}/cancel`);
+}
+
+/** Reporting KPI tiles: today's revenue and Orders (Manager only). */
+export function getKpis() {
+  return get("/api/admin/reports/kpis");
+}
+
+/** Reporting sales charts for the last `days` store days: 7, 30 or 90 (Manager only). */
+export function getSales(days) {
+  return get(`/api/admin/reports/sales?days=${encodeURIComponent(days)}`);
+}
+
+/** Reporting inventory section: stock by Category, Low Stock list, stock value, slow movers (Manager only). */
+export function getInventory() {
+  return get("/api/admin/reports/inventory");
 }
 
 /** Ends the Staff session on the server. */

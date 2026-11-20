@@ -20,4 +20,11 @@ public class Product
 
     /// <summary>Whether this Product appears in the Landing Page's Featured Products row (see GLOSSARY.md).</summary>
     public bool Featured { get; set; }
+
+    /// <summary>
+    /// Goes up by one on every Staff Portal edit, and is a concurrency token: an edit made from an older copy of the
+    /// Product is refused instead of overwriting newer changes. Stock changes (sales, Reorders) leave it alone, since
+    /// stock is not part of the edit form.
+    /// </summary>
+    public int Version { get; set; }
 }

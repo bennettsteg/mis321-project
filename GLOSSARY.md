@@ -63,6 +63,13 @@ Where an Order originated — Online (via storefront Checkout) or In-Store (via 
 **Aisle**:
 The physical in-store location of a Product (e.g. "Aisle 5"), used by the AI Chat Assistant to answer "where do I find X" questions.
 
+**Low Stock**:
+A Product with 5 or fewer units on hand but more than zero; zero is out of stock. One store-wide threshold for every Product (no per-Product reorder levels), shared by the Products page highlight and Reporting.
+
+**Reorder**:
+A Manager's request to restock a Product by a quantity, made from the Products page. Pending until marked Received (the quantity is added to stock) or Cancelled (stock untouched). A Product has at most one Pending Reorder. There are no suppliers or purchase orders behind it.
+_Avoid_: Purchase order, restock order
+
 **Order Confirmation Code**:
 The identifier given to a guest customer at storefront Checkout, used to look up an Order's status later (including via the AI Chat Assistant). The sole lookup key for guest order status — no email or account needed.
 

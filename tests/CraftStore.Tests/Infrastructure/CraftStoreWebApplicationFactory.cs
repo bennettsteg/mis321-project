@@ -40,6 +40,9 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     /// <summary>The hosting environment the app boots in; Development unless a derived factory says otherwise.</summary>
     protected virtual string EnvironmentName => "Development";
 
+    /// <summary>Whether the host seeds the dev order history (see <c>OrderHistorySeeder</c>); off by default in tests.</summary>
+    protected virtual bool SeedOrderHistory => false;
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment(EnvironmentName);
@@ -57,6 +60,9 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 
         // Overrides appsettings.Development.json's "ProductImageStorage" so tests never write real files into the repo.
         builder.UseSetting("ProductImages:Root", _productImagesRoot);
+
+        // Tests count Orders exactly, so the dev order history is off unless a derived factory turns it on.
+        builder.UseSetting(OrderHistorySeeder.EnabledSetting, SeedOrderHistory ? "true" : "false");
 
         builder.ConfigureServices(services =>
         {

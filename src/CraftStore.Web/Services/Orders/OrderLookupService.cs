@@ -56,13 +56,13 @@ public class OrderLookupService(CraftStoreDbContext db) : IOrderLookupService
     // Select only what the summary may show, so the address and email are never loaded.
     private static IQueryable<SummaryRow> SummaryRows(IQueryable<Order> orders) =>
         orders.Select(o => new SummaryRow(
-            o.Id, o.ConfirmationCode, o.PlacedAtUtc, o.Status, o.Total,
+            o.Id, o.ConfirmationCode, o.PlacedAtUtc, o.Status, o.Channel, o.Total,
             o.Items.OrderBy(i => i.Id).Select(i => new OrderConfirmationLine(i.ProductName, i.UnitPrice, i.Quantity, i.LineTotal)).ToList()));
 
     private static OrderSummary ToSummary(SummaryRow row) =>
-        new(row.ConfirmationCode, row.PlacedAtUtc, row.Status, row.Lines, row.Total);
+        new(row.ConfirmationCode, row.PlacedAtUtc, row.Status, row.Lines, row.Total, row.Channel);
 
     private sealed record SummaryRow(
-        int Id, string ConfirmationCode, DateTime PlacedAtUtc, OrderStatus Status, decimal Total,
+        int Id, string ConfirmationCode, DateTime PlacedAtUtc, OrderStatus Status, OrderChannel Channel, decimal Total,
         List<OrderConfirmationLine> Lines);
 }

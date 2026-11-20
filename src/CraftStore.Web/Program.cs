@@ -1,12 +1,17 @@
 using CraftStore.Web.Controllers.Admin;
 using CraftStore.Web.Data;
 using CraftStore.Web.Services;
+using CraftStore.Web.Services.Admin;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
+using CraftStore.Web.Services.Inventory;
+using CraftStore.Web.Services.Customers;
 using CraftStore.Web.Services.Media;
 using CraftStore.Web.Services.Orders;
 using CraftStore.Web.Services.Policies;
+using CraftStore.Web.Services.Products;
+using CraftStore.Web.Services.Reporting;
 using Microsoft.EntityFrameworkCore;
 using CraftStore.Web.Services.Chat.Providers;
 
@@ -48,6 +53,11 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IOrderLookupService, OrderLookupService>();
+builder.Services.AddScoped<ICustomerLookupService, CustomerLookupService>();
+builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
+builder.Services.AddScoped<IReorderService, ReorderService>();
+builder.Services.AddSingleton<StoreCalendar>();
+builder.Services.AddScoped<IReportingService, ReportingService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -82,6 +92,9 @@ builder.Services.AddAuthentication(CustomerAuth.Scheme)
     .AddCookie(StaffAuth.Scheme, StaffAuth.ConfigureCookie);
 builder.Services.AddAuthorization(StaffAuth.ConfigureAuthorization);
 
+// Users page lookups are rate-limited per Staff member (see StaffLookupRateLimit).
+builder.Services.AddRateLimiter(StaffLookupRateLimit.Configure);
+
 // Unsafe Staff API calls carry the antiforgery token in this header (form posts still use the form field).
 builder.Services.AddAntiforgery(options =>
 {
@@ -108,12 +121,22 @@ if (app.Environment.IsDevelopment())
         scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
         scope.ServiceProvider.GetRequiredService<IProductImageStore>(),
         scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(ProductCatalogSeeder)));
+
+    // Months of past Orders across both Channels so Reporting has data; Development only, after the catalog exists.
+    if (app.Configuration.GetValue(OrderHistorySeeder.EnabledSetting, defaultValue: true))
+    {
+        await OrderHistorySeeder.EnsureSeededAsync(
+            scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>(),
+            scope.ServiceProvider.GetRequiredService<TimeProvider>(),
+            scope.ServiceProvider.GetRequiredService<ILoggerFactory>().CreateLogger(nameof(OrderHistorySeeder)));
+    }
 }
 
 app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();   // after authorization: limits are per signed-in Staff member
 app.MapControllers();
 app.MapRazorPages();
 app.MapStaffPortal();
