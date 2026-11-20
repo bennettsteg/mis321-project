@@ -106,6 +106,21 @@ export function updateProduct(id, edit) {
   return put(`/api/admin/products/${encodeURIComponent(id)}`, edit);
 }
 
+/** Requests a Reorder of `quantity` units; returns the Product. A second Pending one is an ApiError with status 409. */
+export function createReorder(productId, quantity) {
+  return post(`/api/admin/products/${encodeURIComponent(productId)}/reorders`, { quantity });
+}
+
+/** Marks a Pending Reorder Received (stock goes up); returns the Product. Already resolved is status 409. */
+export function receiveReorder(reorderId) {
+  return post(`/api/admin/reorders/${encodeURIComponent(reorderId)}/receive`);
+}
+
+/** Cancels a Pending Reorder (stock unchanged); returns the Product. Already resolved is status 409. */
+export function cancelReorder(reorderId) {
+  return post(`/api/admin/reorders/${encodeURIComponent(reorderId)}/cancel`);
+}
+
 /** Ends the Staff session on the server. */
 export function logout() {
   return post("/api/admin/logout");

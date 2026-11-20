@@ -2,7 +2,10 @@ using System.ComponentModel.DataAnnotations;
 
 namespace CraftStore.Web.Contracts.Admin;
 
-/// <summary>A Product as the Staff Portal Products page lists it. Stock is shown but never edited through this page.</summary>
+/// <summary>
+/// A Product as the Staff Portal Products page lists it. Stock is shown but never edited through this page; it changes
+/// through sales and Reorders.
+/// </summary>
 public record AdminProductDto(
     int Id,
     string Name,
@@ -15,7 +18,19 @@ public record AdminProductDto(
     bool Featured,
     int StockQuantity,
     string StockLevel,
-    int Version);
+    int Version,
+    AdminPendingReorderDto? PendingReorder,
+    int SuggestedReorderQuantity);
+
+/// <summary>The Product's one Pending Reorder ("Reorder pending: N units"), if it has one.</summary>
+public record AdminPendingReorderDto(int Id, int Quantity, DateTime CreatedAtUtc);
+
+public record ReorderCreateRequest
+{
+    [Required(ErrorMessage = "Quantity is required.")]
+    [Range(1, 10_000, ErrorMessage = "Quantity must be between 1 and 10,000 units.")]
+    public int? Quantity { get; init; }
+}
 
 public record AdminCategoryDto(int Id, string Name);
 

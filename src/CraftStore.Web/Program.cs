@@ -5,6 +5,7 @@ using CraftStore.Web.Services.Admin;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
+using CraftStore.Web.Services.Inventory;
 using CraftStore.Web.Services.Customers;
 using CraftStore.Web.Services.Media;
 using CraftStore.Web.Services.Orders;
@@ -39,6 +40,7 @@ builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IOrderLookupService, OrderLookupService>();
 builder.Services.AddScoped<ICustomerLookupService, CustomerLookupService>();
 builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
+builder.Services.AddScoped<IReorderService, ReorderService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();

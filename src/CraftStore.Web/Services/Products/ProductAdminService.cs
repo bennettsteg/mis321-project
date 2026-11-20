@@ -27,6 +27,7 @@ public abstract record ProductEditResult
 public interface IProductAdminService
 {
     Task<AdminProductListResponse> ListAsync();
+    Task<AdminProductDto?> GetAsync(int productId);
     Task<ProductEditResult> UpdateAsync(int productId, ProductEditRequest request, string staffEmail);
 }
 
@@ -39,6 +40,7 @@ public class ProductAdminService(CraftStoreDbContext db, ILogger<ProductAdminSer
             .ThenBy(p => p.Id)
             .Select(p => new { Product = p, CategoryName = p.Category!.Name })
             .ToListAsync();
+        var pending = await PendingReordersAsync(db.Reorders);
 
         var categories = await db.Categories
             .OrderBy(c => c.Name)
@@ -46,10 +48,28 @@ public class ProductAdminService(CraftStoreDbContext db, ILogger<ProductAdminSer
             .ToListAsync();
 
         return new AdminProductListResponse(
-            products.Select(row => ToDto(row.Product, row.CategoryName)).ToList(),
+            products.Select(row => ToDto(row.Product, row.CategoryName, pending.GetValueOrDefault(row.Product.Id))).ToList(),
             categories,
             LowStock.Threshold);
     }
+
+    public async Task<AdminProductDto?> GetAsync(int productId)
+    {
+        var row = await db.Products.AsNoTracking()
+            .Where(p => p.Id == productId)
+            .Select(p => new { Product = p, CategoryName = p.Category!.Name })
+            .SingleOrDefaultAsync();
+        if (row is null)
+            return null;
+
+        var pending = await PendingReordersAsync(db.Reorders.Where(r => r.ProductId == productId));
+        return ToDto(row.Product, row.CategoryName, pending.GetValueOrDefault(productId));
+    }
+
+    private static async Task<Dictionary<int, AdminPendingReorderDto>> PendingReordersAsync(IQueryable<Reorder> reorders) =>
+        await reorders
+            .Where(r => r.Status == ReorderStatus.Pending)
+            .ToDictionaryAsync(r => r.ProductId, r => new AdminPendingReorderDto(r.Id, r.Quantity, r.CreatedAtUtc));
 
     public async Task<ProductEditResult> UpdateAsync(int productId, ProductEditRequest request, string staffEmail)
     {
@@ -96,7 +116,7 @@ public class ProductAdminService(CraftStoreDbContext db, ILogger<ProductAdminSer
 
             var changes = Apply(product, name, description, brand, request.Price!.Value, request.CategoryId!.Value, aisle, request.Featured);
             if (changes.Count == 0)
-                return new ProductEditResult.Saved(ToDto(product, categoryName!));
+                return new ProductEditResult.Saved((await GetAsync(productId))!);
 
             product.Version++;
             try
@@ -119,7 +139,7 @@ public class ProductAdminService(CraftStoreDbContext db, ILogger<ProductAdminSer
                 "Product {ProductId} edited by {StaffEmail}: {Changes}",
                 product.Id, staffEmail, string.Join("; ", changes));
 
-            return new ProductEditResult.Saved(ToDto(product, categoryName!));
+            return new ProductEditResult.Saved((await GetAsync(productId))!);
         }
     }
 
@@ -155,7 +175,8 @@ public class ProductAdminService(CraftStoreDbContext db, ILogger<ProductAdminSer
         _ => Convert.ToString(value, CultureInfo.InvariantCulture) ?? ""
     };
 
-    private static AdminProductDto ToDto(Product p, string categoryName) => new(
+    private static AdminProductDto ToDto(Product p, string categoryName, AdminPendingReorderDto? pendingReorder) => new(
         p.Id, p.Name, p.Description, p.Brand, p.Price, p.CategoryId, categoryName, p.Aisle, p.Featured,
-        p.StockQuantity, LowStock.LevelOf(p.StockQuantity).ToString(), p.Version);
+        p.StockQuantity, LowStock.LevelOf(p.StockQuantity).ToString(), p.Version,
+        pendingReorder, ReorderService.SuggestedQuantity(p.StockQuantity));
 }

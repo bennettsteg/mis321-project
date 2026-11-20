@@ -495,6 +495,44 @@
   color: var(--color-warning);
 }
 
+.products-problem {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--spacing-sm);
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--rounded-md);
+  background: var(--color-warning-soft);
+}
+
+.portal-main .products-problem__text {
+  margin: 0;
+  color: var(--color-warning);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.portal-main .products-table__pending {
+  margin: var(--spacing-xxs) 0 0;
+  color: var(--color-info);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  white-space: nowrap;
+}
+
+.products-table__actions {
+  white-space: nowrap;
+}
+
+.products-table__actions > button + button {
+  margin-left: var(--spacing-xxs);
+}
+
+.product-editor__narrow {
+  max-width: 220px;
+}
+
 .product-editor__buttons {
   display: flex;
   flex-wrap: wrap;
