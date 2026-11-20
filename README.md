@@ -48,14 +48,18 @@ The app refuses to start if any of these three are missing. `CraftStoreDb` is th
 
         cd src/CraftStore.Web (Assumes you start at the root of the repo)
 
-        dotnet ef database update
+        dotnet ef database update --context CraftStoreDbContext
 
-    (Also re-run this after pulling new migrations, see General Testing step 2)
+    (`--context` is required now that `ChatStorefrontDbContext`/`ChatStaffPortalDbContext` also exist - they're schema-identical subclasses with no migrations of their own, see "Read-only accounts" below. Also re-run this after pulling new migrations, see General Testing step 2)
 
 6. Create the two read-only chat accounts the connection strings from step 4 point at
 
-        mysql -h localhost -P 3307 -u root -p craftstore < db/sql/001-create-storefront-readonly-account.sql
-        mysql -h localhost -P 3307 -u root -p craftstore < db/sql/002-create-staff-portal-readonly-account.sql
+    No local `mysql` client is required - run it through the MySQL container itself (adjust the container name below if yours differs from step 3's `craftstore-mysql`):
+
+        docker exec -i craftstore-mysql mysql -u root -pdevpassword craftstore < db/sql/001-create-storefront-readonly-account.sql
+        docker exec -i craftstore-mysql mysql -u root -pdevpassword craftstore < db/sql/002-create-staff-portal-readonly-account.sql
+
+    (PowerShell doesn't support `<` redirection - use `Get-Content <file> | docker exec -i craftstore-mysql mysql -u root -pdevpassword craftstore` instead.)
 
     (See "Read-only accounts (AI Chat Assistant)" below for what each script grants. Safe to re-run.)
 
@@ -82,7 +86,7 @@ Commands to run before every new test run.
 
         cd src/CraftStore.Web (Assumes you start at the root of the repo)
 
-        dotnet ef database update
+        dotnet ef database update --context CraftStoreDbContext
 
 3. Run the app (one host serves everything)
 
@@ -205,7 +209,7 @@ Any files which are added to /models need to be mentioned in CraftStoreDbContext
 
 ## Read-only accounts (AI Chat Assistant)
 
-[`db/sql/`](db/sql/) holds a second, separate kind of versioned change: not schema (that's EF migrations, above), but **grants** - `CREATE USER`/`GRANT` scripts for the two read-only MySQL accounts the AI Chat Assistant uses to run its own SQL (see issue #42, and the "Verifying the AI Chat Assistant's read-only MySQL accounts" section above). Each script is one-time setup against a real MySQL server (run it with a MySQL client, e.g. `mysql -h localhost -P 3307 -u root -p craftstore < db/sql/001-create-storefront-readonly-account.sql`), but written so re-running is harmless (`CREATE USER IF NOT EXISTS`, and re-granting an already-held privilege is a no-op) - unlike EF migrations, there's no "apply pending ones in order" step; just run the one(s) you need. Widening either account's access later (e.g. adding a table for a new tool) means adding a new, reviewable script here rather than editing an existing one or granting access by hand.
+[`db/sql/`](db/sql/) holds a second, separate kind of versioned change: not schema (that's EF migrations, above), but **grants** - `CREATE USER`/`GRANT` scripts for the two read-only MySQL accounts the AI Chat Assistant uses to run its own SQL (see issue #42, and the "Verifying the AI Chat Assistant's read-only MySQL accounts" section above). Each script is one-time setup against a real MySQL server (run it with a MySQL client, e.g. via the container itself: `docker exec -i craftstore-mysql mysql -u root -pdevpassword craftstore < db/sql/001-create-storefront-readonly-account.sql`), but written so re-running is harmless (`CREATE USER IF NOT EXISTS`, and re-granting an already-held privilege is a no-op) - unlike EF migrations, there's no "apply pending ones in order" step; just run the one(s) you need. Widening either account's access later (e.g. adding a table for a new tool) means adding a new, reviewable script here rather than editing an existing one or granting access by hand.
 
 # AI Feature
 

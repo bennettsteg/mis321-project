@@ -1,8 +1,20 @@
 (function () {
-  const CHAT_API_URL = "/api/chat";
-  const STORAGE_KEY = "craftstore.chat";
-  const GREETING = "Hi! Ask me about product prices, aisle locations, stock, or our return policy.";
+  // Staff Portal pages load this same script with data-chat-context="staff" (see _AdminLayout.cshtml and
+  // AdminApp/index.html) so it talks to the Staff-Portal-tier chat endpoint instead of the Storefront one -
+  // without this, the widget always posted to /api/chat, which only ever resolves Guest/Customer tier, so a
+  // signed-in Manager's questions were answered as if they were a customer and Manager-only tools (e.g.
+  // InventoryTool) were never even offered to the model, regardless of their Staff cookie.
+  const isStaffContext = document.currentScript?.dataset.chatContext === "staff";
+  const CHAT_API_URL = isStaffContext ? "/api/admin/chat" : "/api/chat";
+  const ANTIFORGERY_URL = "/api/admin/me";
+  const ANTIFORGERY_HEADER = "X-CSRF-TOKEN";
+  const STORAGE_KEY = isStaffContext ? "craftstore.chat.staff" : "craftstore.chat";
+  const GREETING = isStaffContext
+    ? "Hi! Ask me about product aisles, prices, exact stock levels, order lookups, or return policy."
+    : "Hi! Ask me about product prices, aisle locations, stock, or our return policy.";
   const TYPE_REVEAL_MS_PER_CHAR = 12;
+
+  let antiforgeryToken = null;
 
   // Per-tab state: sessionStorage survives page navigation and is cleared when the tab closes.
   const state = loadState();
@@ -43,7 +55,7 @@
       <div class="chat-widget__panel" id="chat-panel" hidden>
         <header class="chat-widget__header">
           <span>Craft Store Assistant</span>
-          <button class="chat-widget__close" id="chat-close" type="button" aria-label="Close chat">&times;</button>
+          <button class="chat-widget__close" id="chat-close" type="button" aria-label="Start a new chat">&times;</button>
         </header>
         <div class="chat-widget__messages" id="chat-messages" aria-live="polite"></div>
         <form class="chat-widget__input-row" id="chat-form">
@@ -61,7 +73,7 @@
     sendButton = root.querySelector("#chat-send");
 
     launcherEl.addEventListener("click", togglePanel);
-    root.querySelector("#chat-close").addEventListener("click", togglePanel);
+    root.querySelector("#chat-close").addEventListener("click", startNewChat);
     root.querySelector("#chat-form").addEventListener("submit", handleSubmit);
 
     appendMessage("assistant", GREETING);
@@ -82,6 +94,15 @@
   function togglePanel() {
     setOpen(panelEl.hidden);
     if (!panelEl.hidden) inputEl.focus();
+  }
+
+  // The launcher icon only hides/shows the panel - the conversation (and its history) persists. The panel's own
+  // "x" is the only way to actually start over: it clears the in-memory and saved conversation, then closes.
+  function startNewChat() {
+    conversation.length = 0;
+    messagesEl.innerHTML = "";
+    appendMessage("assistant", GREETING);
+    setOpen(false);
   }
 
   function appendMessage(role, content) {
@@ -118,6 +139,19 @@
     });
   }
 
+  // The Staff Portal requires every unsafe /api/admin/* request to carry an antiforgery token (see
+  // AdminApiController's [AutoValidateAntiforgeryToken]), issued by GET /api/admin/me - same convention
+  // AdminApp/js/api.js uses, duplicated minimally here rather than importing that module, since this script
+  // loads as a plain <script>, not an ES module, and is also shared with the unauthenticated Storefront.
+  async function getAntiforgeryToken() {
+    if (antiforgeryToken) return antiforgeryToken;
+    const response = await fetch(ANTIFORGERY_URL, { credentials: "same-origin", headers: { Accept: "application/json" } });
+    if (!response.ok) return null;
+    const me = await response.json();
+    antiforgeryToken = me.antiforgeryToken;
+    return antiforgeryToken;
+  }
+
   async function handleSubmit(event) {
     event.preventDefault();
     const text = inputEl.value.trim();
@@ -131,10 +165,16 @@
     const loadingEl = showLoadingIndicator();
 
     try {
+      const headers = { "Content-Type": "application/json" };
+      if (isStaffContext) {
+        const token = await getAntiforgeryToken();
+        if (token) headers[ANTIFORGERY_HEADER] = token;
+      }
+
       const response = await fetch(CHAT_API_URL, {
         method: "POST",
         credentials: "same-origin",
-        headers: { "Content-Type": "application/json" },
+        headers,
         body: JSON.stringify({ message: text, history: conversation }),
       });
 
