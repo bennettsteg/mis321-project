@@ -11,10 +11,10 @@ namespace CraftStore.Tests;
 
 /// <summary>
 /// Orchestration tests for the issue #37 rewrite: dispatch through the self-registering <see cref="IChatTool"/>
-/// framework (here, just the Policy tool - Products/Inventory/Orders are out of scope, see issues #38-#41),
-/// tier gating, the one-retry-then-fail-closed sequence, and row-cap/truncation. No real model is involved -
-/// <see cref="FakeChatModelClient"/> scripts what "the model" says, per the project's established testing
-/// pattern. Uses SQLite in memory (not the EF Core InMemory provider) because the Policy tool executes real,
+/// framework - Policy, Products (issue #38), and Inventory (issue #39) tools; Orders is out of scope, see issue
+/// #40/#41 - tier gating, the one-retry-then-fail-closed sequence, and row-cap/truncation. No real model is
+/// involved - <see cref="FakeChatModelClient"/> scripts what "the model" says, per the project's established
+/// testing pattern. Uses SQLite in memory (not the EF Core InMemory provider) because these tools execute real,
 /// ADO.NET-parameter-bound SQL - see <see cref="CheckoutAtomicityTests"/> for the same rationale elsewhere in
 /// this suite.
 /// </summary>
@@ -40,12 +40,19 @@ public sealed class ChatOrchestrationServiceTests : IDisposable
     private ChatOrchestrationService CreateServiceWithPolicyTool(FakeChatModelClient modelClient) =>
         CreateService(modelClient, new PolicyTool(NewContext()));
 
+    private ChatOrchestrationService CreateServiceWithProductsTool(FakeChatModelClient modelClient) =>
+        CreateService(modelClient, new ProductsTool(NewContext()));
+
     private ChatOrchestrationService CreateServiceWithInventoryTool(FakeChatModelClient modelClient) =>
         CreateService(modelClient, new InventoryTool(NewContext()));
 
     private static ChatToolCall PolicyCall(string key) =>
         new("queryPolicy",
             "{\"queryTemplate\":\"SELECT Key, Title, Content FROM PolicyDocuments WHERE Key = @key\",\"parameters\":{\"key\":\"" + key + "\"}}");
+
+    private static ChatToolCall ProductsCall(string name) =>
+        new("queryProducts",
+            "{\"queryTemplate\":\"SELECT Name, Price, Aisle, StockQuantity FROM Products WHERE Name LIKE @name\",\"parameters\":{\"name\":\"" + name + "\"}}");
 
     private static ChatToolCall InventoryCall(string name) =>
         new("queryInventory",
@@ -87,6 +94,39 @@ public sealed class ChatOrchestrationServiceTests : IDisposable
         Assert.Equal("Exchanges are accepted within 30 days.", reply);
         var toolResultMessage = modelClient.MessagesPerCall[1][^1];
         Assert.Contains("Exchange Policy", toolResultMessage.Content);
+    }
+
+    [Theory]
+    [InlineData(IdentityTier.Guest)]
+    [InlineData(IdentityTier.Customer)]
+    [InlineData(IdentityTier.Cashier)]
+    [InlineData(IdentityTier.Manager)]
+    public async Task GetReplyAsync_ProductsTool_AvailableToEveryTier(IdentityTier tier)
+    {
+        await using var seedContext = NewContext();
+        seedContext.Products.Add(new Product
+        {
+            Name = "Acrylic Paint Set",
+            Price = 12.99m,
+            CategoryId = 1, // "Paint", seeded by SeedData
+            Aisle = "Aisle 5",
+            StockQuantity = 24,
+            Description = "Test product.",
+            Brand = "Test Brand"
+        });
+        await seedContext.SaveChangesAsync();
+
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([ProductsCall("paint")]),
+            ChatModelResult.FromText("You can find Acrylic Paint Set in Aisle 5.")
+        );
+        var service = CreateServiceWithProductsTool(modelClient);
+
+        var reply = await service.GetReplyAsync(tier, "Where's the paint?", []);
+
+        Assert.Equal("You can find Acrylic Paint Set in Aisle 5.", reply);
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
+        Assert.Contains("Aisle 5", toolResultMessage.Content);
     }
 
     [Fact]
