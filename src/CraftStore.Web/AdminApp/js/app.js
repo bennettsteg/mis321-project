@@ -53,6 +53,19 @@ window.addEventListener("hashchange", () => {
   refresh();
 });
 
+// Form submits go to the active screen's `actions[form.dataset.action]` with that screen's stored data.
+root.addEventListener("submit", async (event) => {
+  const form = event.target.closest("form[data-action]");
+  const handler = form && state.screen?.actions?.[form.dataset.action];
+  if (!handler) return;
+  event.preventDefault();
+  try {
+    await handler({ data: state.screenData[state.screen.id], form, api, refresh });
+  } catch (err) {
+    console.error(err);
+  }
+});
+
 root.addEventListener("click", async (event) => {
   if (!event.target.closest("[data-action='logout']")) return;
   try {

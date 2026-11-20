@@ -41,9 +41,26 @@ async function send(method, url, body) {
     throw new Error("Your session has ended. Redirecting to sign in.");
   }
   if (!response.ok) {
-    throw new Error(`Request failed (${response.status}).`);
+    throw new ApiError(response.status, await serverMessage(response));
   }
   return response.status === 204 ? null : response.json();
+}
+
+/** A failed call. `status` is the HTTP status; `message` is the server's own `message` when it sent one. */
+export class ApiError extends Error {
+  constructor(status, message) {
+    super(message || `Request failed (${status}).`);
+    this.status = status;
+  }
+}
+
+async function serverMessage(response) {
+  try {
+    const body = await response.json();
+    return typeof body?.message === "string" ? body.message : null;
+  } catch {
+    return null;
+  }
 }
 
 async function antiforgeryToken() {
@@ -63,6 +80,16 @@ export async function getMe() {
   const me = await get(ME_URL);
   cachedToken = me.antiforgeryToken;
   return me;
+}
+
+/** Customer Lookup by exact email: { name, orders }. A miss is an ApiError with status 404. */
+export function lookupCustomer(email) {
+  return post("/api/admin/lookup/customer", { email });
+}
+
+/** Order Lookup by Order Confirmation Code: one Order. A miss is an ApiError with status 404. */
+export function lookupOrder(code) {
+  return post("/api/admin/lookup/order", { code });
 }
 
 /** Ends the Staff session on the server. */

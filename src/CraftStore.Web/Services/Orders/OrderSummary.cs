@@ -12,4 +12,5 @@ public record OrderSummary(
     DateTime PlacedAtUtc,
     OrderStatus Status,
     IReadOnlyList<OrderConfirmationLine> Lines,
-    decimal Total);
+    decimal Total,
+    OrderChannel Channel = OrderChannel.Online);

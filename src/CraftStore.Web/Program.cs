@@ -1,9 +1,11 @@
 using CraftStore.Web.Controllers.Admin;
 using CraftStore.Web.Data;
 using CraftStore.Web.Services;
+using CraftStore.Web.Services.Admin;
 using CraftStore.Web.Services.Auth;
 using CraftStore.Web.Services.Carts;
 using CraftStore.Web.Services.Chat;
+using CraftStore.Web.Services.Customers;
 using CraftStore.Web.Services.Media;
 using CraftStore.Web.Services.Orders;
 using CraftStore.Web.Services.Policies;
@@ -34,6 +36,7 @@ builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddScoped<ICartService, CartService>();
 builder.Services.AddScoped<ICheckoutService, CheckoutService>();
 builder.Services.AddScoped<IOrderLookupService, OrderLookupService>();
+builder.Services.AddScoped<ICustomerLookupService, CustomerLookupService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
@@ -53,6 +56,9 @@ builder.Services.AddAuthentication(CustomerAuth.Scheme)
     .AddCookie(CustomerAuth.Scheme, CustomerAuth.ConfigureCookie)
     .AddCookie(StaffAuth.Scheme, StaffAuth.ConfigureCookie);
 builder.Services.AddAuthorization(StaffAuth.ConfigureAuthorization);
+
+// Users page lookups are rate-limited per Staff member (see StaffLookupRateLimit).
+builder.Services.AddRateLimiter(StaffLookupRateLimit.Configure);
 
 // Unsafe Staff API calls carry the antiforgery token in this header (form posts still use the form field).
 builder.Services.AddAntiforgery(options =>
@@ -95,6 +101,7 @@ app.UseHttpsRedirection();
 app.UseStaticFiles();
 app.UseAuthentication();
 app.UseAuthorization();
+app.UseRateLimiter();   // after authorization: limits are per signed-in Staff member
 app.MapControllers();
 app.MapRazorPages();
 app.MapStaffPortal();
