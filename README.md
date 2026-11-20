@@ -218,7 +218,7 @@ Flow goes -
 4. ChatOrchestrationService builds the prompt the AI will get (limitations, available tools, user message/question)
 5. OllamaChatModelClient sends first call to the model which should respond with plain text answer or one or more tool calls
 6. If a tool was called, tool permissions are checked again via ChatOrchestrationService
-    If user is authorized to use requested tool calls ChatToolService which queries CraftStoreDbContext (Data) and returns a JSON 
+    If user is authorized to use requested tool, the matching IChatTool implementation (e.g. PolicyTool, ProductsTool, InventoryTool) executes a model-authored SQL query against CraftStoreDbContext (Data) and returns a JSON 
     Goes back to step 5 sending a call to ollama again, can do this up to 3 times before it throws an error to prevent infinite tool calling loops
 7. ChatController sends final response back to user/browser 
 

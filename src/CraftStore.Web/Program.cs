@@ -38,14 +38,13 @@ builder.Services.AddScoped<IOrderLookupService, OrderLookupService>();
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Legacy hand-written tool handlers, not currently wired into chat - see IChatToolService's doc comment.
-builder.Services.AddScoped<IChatToolService, ChatToolService>();
-
 // Self-registering chat tools (issue #37): each implementation of IChatTool adds itself here. New tools (the
-// Products/Inventory/Orders tools from issues #38-#41) are added with another line like this one, never by
-// editing a shared dictionary.
+// Orders tool from issue #40/#41) are added with another line like this one, never by editing a shared
+// dictionary. The pre-#37 hand-written ChatToolService is gone - PolicyTool, ProductsTool, and InventoryTool
+// cover every question it used to answer.
 builder.Services.AddScoped<IChatTool, PolicyTool>();
 builder.Services.AddScoped<IChatTool, ProductsTool>();
+builder.Services.AddScoped<IChatTool, InventoryTool>();
 
 builder.Services.AddScoped<IChatOrchestrationService, ChatOrchestrationService>();
 builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
