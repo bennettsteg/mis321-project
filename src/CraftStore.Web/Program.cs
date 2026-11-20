@@ -11,6 +11,7 @@ using CraftStore.Web.Services.Media;
 using CraftStore.Web.Services.Orders;
 using CraftStore.Web.Services.Policies;
 using CraftStore.Web.Services.Products;
+using CraftStore.Web.Services.Reporting;
 using Microsoft.EntityFrameworkCore;
 using CraftStore.Web.Services.Chat.Providers;
 using CraftStore.Web.Services.Chat.Tools;
@@ -41,6 +42,8 @@ builder.Services.AddScoped<IOrderLookupService, OrderLookupService>();
 builder.Services.AddScoped<ICustomerLookupService, CustomerLookupService>();
 builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
 builder.Services.AddScoped<IReorderService, ReorderService>();
+builder.Services.AddSingleton<StoreCalendar>();
+builder.Services.AddScoped<IReportingService, ReportingService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();

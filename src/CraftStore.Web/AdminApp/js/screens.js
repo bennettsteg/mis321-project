@@ -1,5 +1,5 @@
-// The Staff Portal screens and who may see them, in navigation order. Users (users.js) and Products (products.js)
-// are built; POS and Reporting are still placeholders.
+// The Staff Portal screens and who may see them, in navigation order. Reporting (reporting.js), Products
+// (products.js) and Users (users.js) are built; POS is still a placeholder.
 //
 // `roles` only decides what the shell shows. It is not security: every /api/admin/* endpoint enforces its own
 // policy (ManagerOnly for Reporting and Products data), so a Cashier who forces the URL still gets nothing from the API.
@@ -9,6 +9,7 @@
 // shown) and `actions` (event handlers by name); app.js documents how both are called.
 
 import { productsScreen } from "./products.js";
+import { reportingScreen } from "./reporting.js";
 import { usersScreen } from "./users.js";
 
 export const SCREENS = [
@@ -24,18 +25,7 @@ export const SCREENS = [
       );
     }
   },
-  {
-    id: "reporting",
-    title: "Reporting",
-    roles: ["Manager"],
-    initialData: () => ({}),
-    render(container) {
-      container.replaceChildren(
-        heading("Reporting"),
-        paragraph("Inventory and sales reporting will live here.")
-      );
-    }
-  },
+  reportingScreen,
   productsScreen,
   usersScreen
 ];

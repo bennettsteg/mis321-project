@@ -121,6 +121,16 @@ export function cancelReorder(reorderId) {
   return post(`/api/admin/reorders/${encodeURIComponent(reorderId)}/cancel`);
 }
 
+/** Reporting KPI tiles: today's revenue and Orders (Manager only). */
+export function getKpis() {
+  return get("/api/admin/reports/kpis");
+}
+
+/** Reporting sales charts for the last `days` store days: 7, 30 or 90 (Manager only). */
+export function getSales(days) {
+  return get(`/api/admin/reports/sales?days=${encodeURIComponent(days)}`);
+}
+
 /** Ends the Staff session on the server. */
 export function logout() {
   return post("/api/admin/logout");

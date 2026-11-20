@@ -10,6 +10,7 @@
 //
 // Screens hook in through optional members (see screens.js):
 //   load(ctx)              called when the screen is shown; fetches into its data and calls refresh()
+//   leave(data)            called when another screen is shown; stops timers (e.g. Reporting's polling)
 //   actions[name](ctx)     called for a submitted form[data-action=name], a clicked button[data-action=name]
 //                          (other than type=submit), or an input/change on [data-input-action=name]
 // Every ctx is { data, api, refresh } plus `form` (submit) or `target` (click, input).
@@ -102,7 +103,11 @@ async function start() {
 
 window.addEventListener("hashchange", () => {
   if (state.status !== "ready") return;
+  const previous = state.screen;
   syncRoute();
+  if (previous === state.screen) return;
+  // Lets a screen stop timers and release resources (Reporting's polling and charts) when it is left.
+  previous?.leave?.(state.screenData[previous.id]);
   refresh();
   loadScreen();
 });
