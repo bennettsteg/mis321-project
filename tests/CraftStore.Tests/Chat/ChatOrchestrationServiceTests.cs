@@ -76,6 +76,23 @@ public sealed class ChatOrchestrationServiceTests : IDisposable
         Assert.Contains("Return Policy", toolResultMessage.Content);
     }
 
+    [Fact]
+    public async Task GetReplyAsync_SystemPrompt_CoversProductsOrdersAndPolicyNotJustPolicy()
+    {
+        // The prompt predates ProductsTool/InventoryTool/OrdersCustomerTool/OrdersGuestLookupTool (issue #37's
+        // Policy-only prompt); it must now describe the assistant's actual current scope, not just policy.
+        var modelClient = new FakeChatModelClient(ChatModelResult.FromText("Hi, how can I help?"));
+        var service = CreateServiceWithPolicyTool(modelClient);
+
+        await service.GetReplyAsync(IdentityTier.Guest, "hello", []);
+
+        var systemMessage = modelClient.MessagesPerCall[0][0];
+        Assert.Equal(ChatRole.System, systemMessage.Role);
+        Assert.Contains("aisle", systemMessage.Content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("order", systemMessage.Content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("policy", systemMessage.Content, StringComparison.OrdinalIgnoreCase);
+    }
+
     [Theory]
     [InlineData(IdentityTier.Guest)]
     [InlineData(IdentityTier.Customer)]
