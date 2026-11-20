@@ -7,10 +7,9 @@ namespace CraftStore.Web.Services.Chat.Tools;
 /// allowlist of only the tables/columns relevant to its purpose - never a raw schema dump), a parameter
 /// contract, the identity tiers permitted to call it, and the SQL statement types it allows the model to author
 /// (all via <see cref="Contract"/>, reusing the #36 validator's types). New tools are added by implementing this
-/// interface and registering themselves with DI, e.g.:
-/// <code>services.AddScoped&lt;IChatTool, PolicyTool&gt;();</code>
-/// rather than by editing a shared dictionary file. <see cref="ChatOrchestrationService"/> discovers every
-/// registered <see cref="IChatTool"/> via a constructor-injected <c>IEnumerable&lt;IChatTool&gt;</c>.
+/// interface and adding an instance to the relevant endpoint's tool set(s) in <see cref="ChatToolSets"/> - not by
+/// registering flat in DI (issue #43 replaced that, since each endpoint needs its own tool instances bound to
+/// its own read-only <c>DbContext</c>) and not by editing a shared dictionary file.
 /// </summary>
 public interface IChatTool
 {

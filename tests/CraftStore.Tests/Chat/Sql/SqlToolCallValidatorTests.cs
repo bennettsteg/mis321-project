@@ -104,4 +104,17 @@ public class SqlToolCallValidatorTests
         Assert.False(result.IsValid);
         Assert.Contains("wildcard", result.FailureReason);
     }
+
+    [Fact]
+    public void Validate_ColumnAlias_Rejects()
+    {
+        var call = new SqlToolCallArguments(
+            "SELECT Name, Price AS cost FROM Products WHERE Name LIKE @name",
+            new Dictionary<string, object?> { ["name"] = "paint" });
+
+        var result = SqlToolCallValidator.Validate(call, ProductLookupContract);
+
+        Assert.False(result.IsValid);
+        Assert.Contains("alias", result.FailureReason);
+    }
 }
