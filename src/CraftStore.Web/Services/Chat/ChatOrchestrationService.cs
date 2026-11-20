@@ -39,7 +39,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
 
     private record ToolOutcome(ToolOutcomeKind Kind, ChatToolResult Result);
 
-    public async Task<string> GetReplyAsync(IdentityTier tier, string userMessage, IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken = default)
+    public async Task<string> GetReplyAsync(IdentityTier tier, string userMessage, IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken = default, int? customerId = null)
     {
         var messages = new List<ChatMessage> { ChatMessage.System(BuildSystemPrompt()) };
         messages.AddRange(history);
@@ -59,7 +59,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
 
             foreach (var call in result.ToolCalls)
             {
-                var outcome = await ExecuteToolAsync(call, tier, cancellationToken);
+                var outcome = await ExecuteToolAsync(call, tier, customerId, cancellationToken);
 
                 if (outcome.Kind == ToolOutcomeKind.QueryFailure)
                 {
@@ -81,7 +81,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
         return finalResult.Text ?? FallbackMessage;
     }
 
-    private async Task<ToolOutcome> ExecuteToolAsync(ChatToolCall call, IdentityTier tier, CancellationToken cancellationToken)
+    private async Task<ToolOutcome> ExecuteToolAsync(ChatToolCall call, IdentityTier tier, int? customerId, CancellationToken cancellationToken)
     {
         var tool = tools.FirstOrDefault(t => t.Name == call.Name);
         if (tool is null || !tool.AllowedTiers.Contains(tier))
@@ -111,11 +111,13 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
 
         try
         {
+            var boundParameters = ResolveSystemReservedParameters(tool.Contract, validation.BoundParameters!, customerId);
+
             logger.LogInformation(
                 "Chat tool \"{ToolName}\" executing query: {Query} | Parameters: {BoundParameters}",
-                call.Name, validation.Query, FormatParameters(validation.BoundParameters!));
+                call.Name, validation.Query, FormatParameters(boundParameters));
 
-            var result = await tool.ExecuteAsync(validation.Query!, validation.BoundParameters!, cancellationToken);
+            var result = await tool.ExecuteAsync(validation.Query!, boundParameters, cancellationToken);
             return new(ToolOutcomeKind.Success, result);
         }
         catch (Exception ex)
@@ -123,6 +125,40 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
             logger.LogError(ex, "Chat tool \"{ToolName}\" query execution failed.", call.Name);
             return new(ToolOutcomeKind.QueryFailure, ChatToolResult.NotFound("The query could not be executed."));
         }
+    }
+
+    /// <summary>
+    /// Fills in the real value for every <see cref="SqlParameterBindingMode.SystemReserved"/> parameter this
+    /// tool's contract declares, server-side, from the caller's resolved identity - never from
+    /// <paramref name="validatedParameters"/>, which only ever holds values the model supplied (and
+    /// <see cref="SqlToolCallValidator"/> already guarantees the model could never supply one for a
+    /// SystemReserved parameter in the first place - see <see cref="SqlToolCallValidator.Validate"/>). This is
+    /// the one place a tool's SystemReserved placeholder actually gets a value.
+    ///
+    /// Today the only recognized SystemReserved parameter name is
+    /// <see cref="ChatSystemReservedParameterNames.CustomerId"/> (issue #40's Orders tool); extend the switch
+    /// below - and <see cref="ChatSystemReservedParameterNames"/> - when a future tool needs a different
+    /// identity-derived value, rather than inventing a new ad hoc name.
+    /// </summary>
+    private static IReadOnlyDictionary<string, object?> ResolveSystemReservedParameters(
+        SqlToolContract contract, IReadOnlyDictionary<string, object?> validatedParameters, int? customerId)
+    {
+        var systemReservedParameters = contract.Parameters.Where(p => p.BindingMode == SqlParameterBindingMode.SystemReserved).ToList();
+        if (systemReservedParameters.Count == 0)
+            return validatedParameters;
+
+        var resolved = new Dictionary<string, object?>(validatedParameters, StringComparer.OrdinalIgnoreCase);
+        foreach (var parameter in systemReservedParameters)
+        {
+            resolved[parameter.Name] = parameter.Name switch
+            {
+                ChatSystemReservedParameterNames.CustomerId => customerId,
+                _ => throw new InvalidOperationException(
+                    $"No identity-derived value is wired up for system-reserved parameter \"{parameter.Name}\".")
+            };
+        }
+
+        return resolved;
     }
 
     /// <summary>Parses the model's raw JSON arguments into the SQL-template-and-parameters shape every tool call now uses (issue #36).</summary>
