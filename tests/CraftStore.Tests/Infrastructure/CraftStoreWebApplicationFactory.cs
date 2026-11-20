@@ -47,29 +47,46 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
         // Program.cs requires this at startup; the value only needs to be well-formed.
         builder.UseSetting("ConnectionStrings:CraftStoreDb", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
 
+        // Issue #43's two per-endpoint chat connection strings: Program.cs refuses to start without these too,
+        // same as CraftStoreDb above. Real tests never hit a real MySQL connection through either - both
+        // ChatStorefrontDbContext and ChatStaffPortalDbContext are swapped for the same InMemory database as
+        // CraftStoreDbContext below, so a test that seeds through CraftStoreDbContext is visible through either
+        // chat context too.
+        builder.UseSetting("ConnectionStrings:CraftStoreChatStorefrontRo", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
+        builder.UseSetting("ConnectionStrings:CraftStoreChatStaffPortalRo", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
+
         // Overrides appsettings.Development.json's "ProductImageStorage" so tests never write real files into the repo.
         builder.UseSetting("ProductImages:Root", _productImagesRoot);
 
         builder.ConfigureServices(services =>
         {
-            // Drop the MySQL registration (EF Core 9 keeps it in several descriptors).
-            var efDescriptors = services
-                .Where(d => d.ServiceType == typeof(DbContextOptions<CraftStoreDbContext>)
-                    || d.ServiceType == typeof(DbContextOptions)
-                    || IsOptionsConfigurationFor<CraftStoreDbContext>(d.ServiceType))
-                .ToList();
-            foreach (var descriptor in efDescriptors)
-            {
-                services.Remove(descriptor);
-            }
+            RemoveMySqlRegistration<CraftStoreDbContext>(services);
+            RemoveMySqlRegistration<ChatStorefrontDbContext>(services);
+            RemoveMySqlRegistration<ChatStaffPortalDbContext>(services);
 
             services.AddDbContext<CraftStoreDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+            services.AddDbContext<ChatStorefrontDbContext>(options => options.UseInMemoryDatabase(_databaseName));
+            services.AddDbContext<ChatStaffPortalDbContext>(options => options.UseInMemoryDatabase(_databaseName));
 
             // Exposes the test-only controllers in this assembly (e.g. an authenticated /api endpoint).
             services.AddControllers().AddApplicationPart(typeof(CraftStoreWebApplicationFactory).Assembly);
 
             ConfigureTestServices(services);
         });
+    }
+
+    // Drops the MySQL registration for the given DbContext type (EF Core 9 keeps it in several descriptors).
+    private static void RemoveMySqlRegistration<TContext>(IServiceCollection services) where TContext : DbContext
+    {
+        var efDescriptors = services
+            .Where(d => d.ServiceType == typeof(DbContextOptions<TContext>)
+                || d.ServiceType == typeof(DbContextOptions)
+                || IsOptionsConfigurationFor<TContext>(d.ServiceType))
+            .ToList();
+        foreach (var descriptor in efDescriptors)
+        {
+            services.Remove(descriptor);
+        }
     }
 
     /// <summary>Hook for derived factories to swap services (e.g. a recording chat orchestrator).</summary>

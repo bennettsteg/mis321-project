@@ -3,12 +3,28 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Web.Data;
 
-// The non-generic DbContextOptions (rather than DbContextOptions<CraftStoreDbContext>) is deliberate: it lets
-// ChatStorefrontDbContext/ChatStaffPortalDbContext (issue #43) subclass this context and pass through their own
-// DbContextOptions<TDerived> - each registered via AddDbContext<TDerived> against its own read-only MySQL
-// connection string - while reusing this one model/schema instead of duplicating OnModelCreating.
-public class CraftStoreDbContext(DbContextOptions options) : DbContext(options)
+public class CraftStoreDbContext : DbContext
 {
+    // The strongly-typed constructor DI uses when building a plain CraftStoreDbContext directly (via
+    // AddDbContext<CraftStoreDbContext>). This must stay the *only public* constructor: if it instead took the
+    // non-generic DbContextOptions, DI would resolve that parameter by its declared (non-generic) type, which is
+    // ambiguous the moment more than one AddDbContext<T> registration exists in the same container (as of issue
+    // #43's ChatStorefrontDbContext/ChatStaffPortalDbContext) - the last-registered one would silently win for
+    // every context whose constructor declares the non-generic type, and EF Core's own runtime check
+    // ("DbContextOptions passed to the X constructor must be a DbContextOptions<X>") would then throw.
+    public CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) : base(options)
+    {
+    }
+
+    // The constructor ChatStorefrontDbContext/ChatStaffPortalDbContext (issue #43) call instead: each passes its
+    // own DbContextOptions<TDerived> (registered via AddDbContext<TDerived> against its own read-only MySQL
+    // connection string), which only satisfies this protected, non-generic overload - never the public one above
+    // - so there is no DI ambiguity, and both subclasses reuse this one model/schema instead of duplicating
+    // OnModelCreating.
+    protected CraftStoreDbContext(DbContextOptions options) : base(options)
+    {
+    }
+
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
     public DbSet<Customer> Customers => Set<Customer>();
