@@ -33,6 +33,14 @@ public static class SqlToolCallValidator
             return SqlToolValidationResult.Reject($"The query contains an inline literal ('{literal.Text}'); use a placeholder and supply the value as a parameter instead.");
         }
 
+        // Rejects every bare AS token, which also forbids `WITH name AS (...)` CTEs - none of the current tools'
+        // contracts allow SqlStatementType.With in practice, so this is safe today; a future CTE-using tool would
+        // need this revisited to distinguish a CTE's AS from a column alias's AS.
+        if (statementTokens.Any(t => t.Kind == SqlTokenKind.Word && string.Equals(t.Text, "AS", StringComparison.OrdinalIgnoreCase)))
+        {
+            return SqlToolValidationResult.Reject("Column aliases are not permitted; select columns by their real names so a tool's output columns stay predictable.");
+        }
+
         var contractParameters = contract.Parameters.ToDictionary(p => p.Name, StringComparer.OrdinalIgnoreCase);
 
         var placeholderNames = statementTokens.Where(t => t.Kind == SqlTokenKind.Placeholder).Select(t => t.Text).Distinct(StringComparer.OrdinalIgnoreCase);

@@ -114,6 +114,20 @@ public sealed class ProductsToolTests : IDisposable
     }
 
     [Fact]
+    public void Validate_StockQuantityAliasedToDodgeRedaction_RejectsBeforeExecution()
+    {
+        var tool = new ProductsTool(NewContext());
+        var call = new SqlToolCallArguments(
+            "SELECT Name, StockQuantity AS qty FROM Products WHERE Name LIKE @name",
+            new Dictionary<string, object?> { ["name"] = "paint" });
+
+        var result = SqlToolCallValidator.Validate(call, tool.Contract);
+
+        Assert.False(result.IsValid);
+        Assert.Contains("alias", result.FailureReason);
+    }
+
+    [Fact]
     public void GetDefinition_SchemaIsCuratedToProducts_NeverARawSchemaDump()
     {
         var tool = new ProductsTool(NewContext());
