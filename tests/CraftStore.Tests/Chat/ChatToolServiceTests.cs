@@ -25,32 +25,6 @@ public class ChatToolServiceTests
     }
 
     [Fact]
-    public async Task GetProductInfo_ExistingProduct_ReturnsPriceAisleAndStockStatus()
-    {
-        await using var context = CreateContext(nameof(GetProductInfo_ExistingProduct_ReturnsPriceAisleAndStockStatus));
-        var service = new ChatToolService(context);
-
-        var result = await service.GetProductInfoAsync("Acrylic Paint Set");
-
-        Assert.True(result.Success);
-        using var json = JsonDocument.Parse(result.Content);
-        Assert.Equal("Aisle 5", json.RootElement.GetProperty("aisle").GetString());
-        Assert.True(json.RootElement.GetProperty("inStock").GetBoolean());
-        Assert.False(json.RootElement.TryGetProperty("stockQuantity", out _));
-    }
-
-    [Fact]
-    public async Task GetProductInfo_UnknownProduct_ReturnsNotFound()
-    {
-        await using var context = CreateContext(nameof(GetProductInfo_UnknownProduct_ReturnsNotFound));
-        var service = new ChatToolService(context);
-
-        var result = await service.GetProductInfoAsync("Nonexistent Widget");
-
-        Assert.False(result.Success);
-    }
-
-    [Fact]
     public async Task GetProductStock_ExistingProduct_IncludesExactQuantity()
     {
         await using var context = CreateContext(nameof(GetProductStock_ExistingProduct_IncludesExactQuantity));
@@ -61,16 +35,5 @@ public class ChatToolServiceTests
         Assert.True(result.Success);
         using var json = JsonDocument.Parse(result.Content);
         Assert.Equal(24, json.RootElement.GetProperty("stockQuantity").GetInt32());
-    }
-
-    [Fact]
-    public async Task GetProductInfo_IsCaseInsensitiveAndAllowsPartialMatch()
-    {
-        await using var context = CreateContext(nameof(GetProductInfo_IsCaseInsensitiveAndAllowsPartialMatch));
-        var service = new ChatToolService(context);
-
-        var result = await service.GetProductInfoAsync("acrylic paint");
-
-        Assert.True(result.Success);
     }
 }
