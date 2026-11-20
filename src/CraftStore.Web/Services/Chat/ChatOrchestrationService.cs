@@ -20,7 +20,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolSer
     private static readonly Dictionary<string, ToolRegistration> Tools = new()
     {
         ["getProductInfo"] = new(
-            [IdentityTier.Guest, IdentityTier.Customer, IdentityTier.Manager],
+            [IdentityTier.Guest, IdentityTier.Customer, IdentityTier.Cashier, IdentityTier.Manager],
             "name",
             ChatToolDefinition.SingleStringParam("getProductInfo", "Look up a product's price, aisle, and whether it's in stock.", "name", "The product name, e.g. \"Acrylic Paint Set\"."),
             (svc, arg) => svc.GetProductInfoAsync(arg)),
@@ -30,7 +30,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IChatToolSer
             ChatToolDefinition.SingleStringParam("getProductStock", "Look up a product's exact stock quantity. Manager-only.", "name", "The product name."),
             (svc, arg) => svc.GetProductStockAsync(arg)),
         ["getReturnPolicy"] = new(
-            [IdentityTier.Guest, IdentityTier.Customer, IdentityTier.Manager],
+            [IdentityTier.Guest, IdentityTier.Customer, IdentityTier.Cashier, IdentityTier.Manager],
             "topic",
             ChatToolDefinition.SingleStringParam("getReturnPolicy", "Look up the store's return or exchange policy.", "topic", "The policy topic, e.g. \"returns\" or \"exchanges\"."),
             (svc, arg) => svc.GetReturnPolicyAsync(arg))
