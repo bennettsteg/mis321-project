@@ -10,13 +10,15 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Orchestration-level tier-gating tests for the Guest confirmation-code Orders tool (issue #41). Proves two
-/// things a tool-execution test alone can't: that <see cref="ChatOrchestrationService"/> never even offers
-/// "lookupOrderByConfirmationCode" to a Customer/Cashier/Manager's tool list, and that a crafted direct call
-/// naming it is rejected instead of invoked - closing the cross-customer side channel called out in issue #34's
+/// Orchestration-level tier-gating tests for the Guest confirmation-code Orders tool (issue #41; Cashier/Manager
+/// access added by issue #43 - see <see cref="CraftStore.Web.Services.Chat.ChatToolSets.ForStaffPortal"/>).
+/// Proves two things a tool-execution test alone can't: that <see cref="ChatOrchestrationService"/> never even
+/// offers "lookupOrderByConfirmationCode" to a Customer's tool list, and that a crafted direct call naming it is
+/// rejected instead of invoked for that tier - closing the cross-customer side channel called out in issue #34's
 /// user story 19 (a Customer who obtains or guesses another Customer's confirmation code must not be able to use
-/// it through chat). Mirrors <see cref="ChatOrchestrationServiceTests"/>'s pattern: SQLite in memory, no real
-/// model (<see cref="FakeChatModelClient"/> scripts it).
+/// it through chat) - while Guest, Cashier, and Manager can all invoke it end to end. Mirrors
+/// <see cref="ChatOrchestrationServiceTests"/>'s pattern: SQLite in memory, no real model
+/// (<see cref="FakeChatModelClient"/> scripts it).
 /// </summary>
 public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
 {
@@ -100,12 +102,13 @@ public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
         Assert.Contains(modelClient.ToolsPerCall[0], t => t.Name == "lookupOrderByConfirmationCode");
     }
 
-    [Theory]
-    [InlineData(IdentityTier.Customer)]
-    [InlineData(IdentityTier.Cashier)]
-    [InlineData(IdentityTier.Manager)]
-    public async Task GetReplyAsync_NonGuestTiers_ToolIsNeitherOfferedNorInvokable(IdentityTier tier)
+    [Fact]
+    public async Task GetReplyAsync_CustomerTier_ToolIsNeitherOfferedNorInvokable()
     {
+        // Issue #34's user story 19: a Customer who obtains or guesses another Customer's confirmation code must
+        // not be able to use it through chat - unlike Guest/Cashier/Manager (see the test below), a Customer must
+        // never get this tool, because they have their own Customer-scoped Orders tool and no legitimate reason
+        // to look up an Order by a code that isn't their own.
         await SeedOrderAsync("GUEST1234");
         var modelClient = new FakeChatModelClient(
             ChatModelResult.FromToolCalls([LookupCall("GUEST1234")]),
@@ -113,7 +116,7 @@ public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
         );
         var service = CreateServiceWithOrdersGuestLookupTool(modelClient);
 
-        var reply = await service.GetReplyAsync(tier, "What's the status of order GUEST1234?", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Customer, "What's the status of order GUEST1234?", []);
 
         Assert.Equal("I can't do that, but I can help with store questions.", reply);
 
@@ -124,5 +127,28 @@ public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
         var toolResultMessage = modelClient.MessagesPerCall[1][^1];
         Assert.Equal(ChatRole.Tool, toolResultMessage.Role);
         Assert.Contains("not available", toolResultMessage.Content);
+    }
+
+    [Theory]
+    [InlineData(IdentityTier.Cashier)]
+    [InlineData(IdentityTier.Manager)]
+    public async Task GetReplyAsync_StaffTiers_CanInvokeOrdersGuestLookupToolEndToEnd(IdentityTier tier)
+    {
+        // Issue #43: at the Staff Portal chat endpoint, this confirmation-code lookup tool is "the Orders tool"
+        // for both Cashier and Manager - a staff member looking up any customer's order at the counter, same
+        // query shape as the Guest-facing storefront lookup.
+        await SeedOrderAsync("GUEST1234");
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([LookupCall("GUEST1234")]),
+            ChatModelResult.FromText("That order is on its way.")
+        );
+        var service = CreateServiceWithOrdersGuestLookupTool(modelClient);
+
+        var reply = await service.GetReplyAsync(tier, "What's the status of order GUEST1234?", []);
+
+        Assert.Equal("That order is on its way.", reply);
+        Assert.Contains(modelClient.ToolsPerCall[0], t => t.Name == "lookupOrderByConfirmationCode");
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
+        Assert.Contains("Acrylic Paint Set", toolResultMessage.Content);
     }
 }
