@@ -14,7 +14,6 @@ using CraftStore.Web.Services.Products;
 using CraftStore.Web.Services.Reporting;
 using Microsoft.EntityFrameworkCore;
 using CraftStore.Web.Services.Chat.Providers;
-using CraftStore.Web.Services.Chat.Tools;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -27,6 +26,21 @@ var connectionString = builder.Configuration.GetConnectionString("CraftStoreDb")
 
 builder.Services.AddDbContext<CraftStoreDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
+
+// Issue #42/#43: each chat endpoint's tool execution runs under its own read-only MySQL account, never the main,
+// privileged CraftStoreDb connection above. ChatStorefrontDbContext/ChatStaffPortalDbContext are schema-identical
+// subclasses of CraftStoreDbContext that exist purely so each can be registered against its own connection
+// string - see their own doc comments and db/sql/001-create-storefront-readonly-account.sql /
+// 002-create-staff-portal-readonly-account.sql for the MySQL accounts themselves.
+var storefrontChatConnectionString = builder.Configuration.GetConnectionString("CraftStoreChatStorefrontRo")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:CraftStoreChatStorefrontRo configuration.");
+var staffPortalChatConnectionString = builder.Configuration.GetConnectionString("CraftStoreChatStaffPortalRo")
+    ?? throw new InvalidOperationException("Missing ConnectionStrings:CraftStoreChatStaffPortalRo configuration.");
+
+builder.Services.AddDbContext<ChatStorefrontDbContext>(options =>
+    options.UseMySql(storefrontChatConnectionString, ServerVersion.AutoDetect(storefrontChatConnectionString)));
+builder.Services.AddDbContext<ChatStaffPortalDbContext>(options =>
+    options.UseMySql(staffPortalChatConnectionString, ServerVersion.AutoDetect(staffPortalChatConnectionString)));
 
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
 builder.Services.AddScoped<IPolicyService, PolicyService>();
@@ -48,14 +62,28 @@ builder.Services.AddScoped<IReportingService, ReportingService>();
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-builder.Services.AddScoped<IChatToolService, ChatToolService>();
-builder.Services.AddScoped<IChatOrchestrationService, ChatOrchestrationService>();
+// Issue #43: two chat endpoints, each with its own orchestration instance - Storefront offers Products/Orders
+// (Customer-scoped or Guest confirmation-code)/Policy, Staff Portal offers Products/Orders/Policy/Inventory
+// (Manager-only within that set). ChatToolSets is the single place that decides each endpoint's tool set; this
+// deliberately replaces issue #37's flat AddScoped<IChatTool, TTool>() registrations; a single IEnumerable<IChatTool>
+// can't give two different instances of the same tool type two different backing DbContexts. Per-tool tier
+// gating (IChatTool.AllowedTiers) still happens inside ChatOrchestrationService exactly as before.
 builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
 {
     var ollamaBaseUrl = builder.Configuration["Ollama:BaseUrl"] ?? "http://localhost:11434";
     client.BaseAddress = new Uri(ollamaBaseUrl);
     client.Timeout = TimeSpan.FromSeconds(60);
 });
+
+builder.Services.AddScoped<IStorefrontChatOrchestrationService>(sp => new StorefrontChatOrchestrationService(
+    sp.GetRequiredService<IChatModelClient>(),
+    ChatToolSets.ForStorefront(sp.GetRequiredService<ChatStorefrontDbContext>()),
+    sp.GetRequiredService<ILogger<ChatOrchestrationService>>()));
+
+builder.Services.AddScoped<IStaffPortalChatOrchestrationService>(sp => new StaffPortalChatOrchestrationService(
+    sp.GetRequiredService<IChatModelClient>(),
+    ChatToolSets.ForStaffPortal(sp.GetRequiredService<ChatStaffPortalDbContext>()),
+    sp.GetRequiredService<ILogger<ChatOrchestrationService>>()));
 
 // Two cookie schemes, one per audience. Customer is the default (storefront pages); Staff is selected explicitly
 // by the Staff policies, so a Customer cookie can never satisfy them and vice versa.

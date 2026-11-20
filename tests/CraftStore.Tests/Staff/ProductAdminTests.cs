@@ -2,8 +2,8 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using CraftStore.Web.Controllers.Admin;
+using CraftStore.Web.Data;
 using CraftStore.Web.Models;
-using CraftStore.Web.Services.Chat.Tools;
 using CraftStore.Web.Services.Inventory;
 using CraftStore.Web.Services.Products;
 using Microsoft.EntityFrameworkCore;
@@ -155,10 +155,13 @@ public class ProductAdminTests : IClassFixture<ProductAdminTests.LoggingFactory>
         Assert.Contains("Storefront Visible Glitter Glue", page);
         Assert.Contains("Aisle 42", page);
 
+        // ProductsTool itself is exercised against a real relational provider in ProductsToolTests (it authors
+        // raw SQL, which the EF InMemory provider backing this factory can't run) - here we only need to confirm
+        // the edit landed in the same CraftStoreDbContext/database the chat tools read from.
         using var scope = _factory.Services.CreateScope();
-        var chat = await scope.ServiceProvider.GetRequiredService<IChatToolService>().GetProductInfoAsync("Storefront Visible Glitter Glue");
-        Assert.True(chat.Success, chat.Content);
-        Assert.Contains("Aisle 42", chat.Content);
+        var context = scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>();
+        var product = await context.Products.SingleAsync(p => p.Name == "Storefront Visible Glitter Glue");
+        Assert.Equal("Aisle 42", product.Aisle);
     }
 
     [Fact]

@@ -29,7 +29,11 @@ public class AdminAuthorizationGuardTests : IClassFixture<CraftStoreWebApplicati
         ["POST /api/admin/reorders/{reorderId:int}/cancel"] = ExpectedAccess.ManagerOnly,
         ["GET /api/admin/reports/kpis"] = ExpectedAccess.ManagerOnly,
         ["GET /api/admin/reports/sales"] = ExpectedAccess.ManagerOnly,
-        ["GET /api/admin/reports/inventory"] = ExpectedAccess.ManagerOnly
+        ["GET /api/admin/reports/inventory"] = ExpectedAccess.ManagerOnly,
+        // Issue #43: the Staff Portal chat endpoint - Cashier and Manager both reach it (Inventory is gated
+        // inside the chat tool set itself, not at the controller/policy level), so it carries the same
+        // StaffOnly policy as every other Staff-Portal-wide endpoint, not ManagerOnly.
+        ["POST /api/admin/chat"] = ExpectedAccess.StaffOnly
     };
 
     private readonly CraftStoreWebApplicationFactory _factory;
