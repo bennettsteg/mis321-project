@@ -30,8 +30,8 @@ public class ChatController(IChatOrchestrationService orchestration) : Controlle
     }
 
     /// <summary>
-    /// Resolves the caller's tier from verified credentials only: the Staff cookie (Manager role = Manager tier) or the
-    /// Customer cookie. Nothing in the request body or headers can raise the tier.
+    /// Resolves the caller's tier from verified credentials only: the Staff cookie (Manager role = Manager tier,
+    /// Cashier role = Cashier tier) or the Customer cookie. Nothing in the request body or headers can raise the tier.
     /// </summary>
     private async Task<IdentityTier> ResolveTierAsync()
     {
@@ -39,11 +39,12 @@ public class ChatController(IChatOrchestrationService orchestration) : Controlle
         var staffSignedIn = staff.Succeeded && staff.Principal?.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierStaff;
         if (staffSignedIn && staff.Principal!.IsInRole(nameof(StaffRole.Manager)))
             return IdentityTier.Manager;
+        if (staffSignedIn && staff.Principal!.IsInRole(nameof(StaffRole.Cashier)))
+            return IdentityTier.Cashier;
 
         var customer = await HttpContext.AuthenticateAsync(CustomerAuth.Scheme);
         var customerSignedIn = customer.Succeeded && customer.Principal?.FindFirst(ChatIdentityClaims.Tier)?.Value == ChatIdentityClaims.TierCustomer;
 
-        // A Cashier has no Manager-only data access through chat; they are treated like a Customer.
-        return staffSignedIn || customerSignedIn ? IdentityTier.Customer : IdentityTier.Guest;
+        return customerSignedIn ? IdentityTier.Customer : IdentityTier.Guest;
     }
 }
