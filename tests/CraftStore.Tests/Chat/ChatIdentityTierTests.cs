@@ -90,12 +90,26 @@ public class ChatIdentityTierTests : IClassFixture<ChatRecordingWebApplicationFa
     }
 
     [Fact]
-    public async Task SignedInCashier_IsResolvedFromTheStaffCookieWithoutManagerAccess()
+    public async Task SignedInCashier_IsResolvedFromTheStaffCookieAsCashier()
     {
         var client = _factory.CreateBrowser();
         await client.LoginStaffAsync(StaffAuthTests.SeededCashierEmail, StaffAuthTests.SeededCashierPassword);
 
-        Assert.Equal(IdentityTier.Customer, await AskAsync(client));
+        Assert.Equal(IdentityTier.Cashier, await AskAsync(client));
+    }
+
+    [Fact]
+    public async Task SignedInCashier_IsDistinctFromASignedInCustomer()
+    {
+        await _factory.SeedCustomerAsync("cashier-is-not-customer@example.com", "pw-for-cashier-is-not-customer");
+        var customerClient = _factory.CreateBrowser();
+        await customerClient.LoginCustomerAsync("cashier-is-not-customer@example.com", "pw-for-cashier-is-not-customer");
+
+        var cashierClient = _factory.CreateBrowser();
+        await cashierClient.LoginStaffAsync(StaffAuthTests.SeededCashierEmail, StaffAuthTests.SeededCashierPassword);
+
+        Assert.Equal(IdentityTier.Customer, await AskAsync(customerClient));
+        Assert.Equal(IdentityTier.Cashier, await AskAsync(cashierClient));
     }
 
     [Fact]
