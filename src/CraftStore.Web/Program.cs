@@ -45,6 +45,7 @@ builder.Services.AddScoped<IChatToolService, ChatToolService>();
 // Products/Inventory/Orders tools from issues #38-#41) are added with another line like this one, never by
 // editing a shared dictionary.
 builder.Services.AddScoped<IChatTool, PolicyTool>();
+builder.Services.AddScoped<IChatTool, ProductsTool>();
 
 builder.Services.AddScoped<IChatOrchestrationService, ChatOrchestrationService>();
 builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
