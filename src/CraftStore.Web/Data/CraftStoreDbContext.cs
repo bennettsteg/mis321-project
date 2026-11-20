@@ -3,7 +3,11 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Web.Data;
 
-public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) : DbContext(options)
+// The non-generic DbContextOptions (rather than DbContextOptions<CraftStoreDbContext>) is deliberate: it lets
+// ChatStorefrontDbContext/ChatStaffPortalDbContext (issue #43) subclass this context and pass through their own
+// DbContextOptions<TDerived> - each registered via AddDbContext<TDerived> against its own read-only MySQL
+// connection string - while reusing this one model/schema instead of duplicating OnModelCreating.
+public class CraftStoreDbContext(DbContextOptions options) : DbContext(options)
 {
     public DbSet<Category> Categories => Set<Category>();
     public DbSet<Product> Products => Set<Product>();
