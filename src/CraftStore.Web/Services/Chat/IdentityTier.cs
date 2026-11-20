@@ -5,5 +5,6 @@ public enum IdentityTier
 {
     Guest,
     Customer,
+    Cashier,
     Manager
 }
