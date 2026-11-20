@@ -46,6 +46,7 @@ builder.Services.AddScoped<IChatToolService, ChatToolService>();
 // editing a shared dictionary.
 builder.Services.AddScoped<IChatTool, PolicyTool>();
 builder.Services.AddScoped<IChatTool, InventoryTool>();
+builder.Services.AddScoped<IChatTool, OrdersGuestLookupTool>();
 
 builder.Services.AddScoped<IChatOrchestrationService, ChatOrchestrationService>();
 builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
