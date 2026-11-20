@@ -31,5 +31,5 @@ public record StaffOrderDto(
 
 public record StaffOrderLineDto(string ProductName, decimal UnitPrice, int Quantity, decimal LineTotal);
 
-/// <summary>The body of every lookup miss. One fixed message per lookup, so a miss reveals nothing.</summary>
-public record LookupNotFound(string Message);
+/// <summary>A plain { message } body for Staff API misses and conflicts. Lookups use one fixed message per lookup, so a miss reveals nothing.</summary>
+public record AdminMessage(string Message);

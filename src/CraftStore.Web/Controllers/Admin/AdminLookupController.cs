@@ -25,7 +25,7 @@ public class AdminLookupController(ICustomerLookupService customers, IOrderLooku
     {
         var customer = await customers.FindByEmailAsync(request.Email);
         if (customer is null)
-            return NotFound(new LookupNotFound(CustomerNotFound));
+            return NotFound(new AdminMessage(CustomerNotFound));
 
         return new CustomerLookupResponse(customer.Name, customer.Orders.Select(StaffOrderDto.From).ToList());
     }
@@ -35,7 +35,7 @@ public class AdminLookupController(ICustomerLookupService customers, IOrderLooku
     {
         var order = await orders.FindSummaryByConfirmationCodeAsync(request.Code);
         if (order is null)
-            return NotFound(new LookupNotFound(OrderNotFound));
+            return NotFound(new AdminMessage(OrderNotFound));
 
         return StaffOrderDto.From(order);
     }

@@ -1,13 +1,14 @@
-// The Staff Portal screens and who may see them, in navigation order. Users is built (see users.js); POS, Reporting
-// and Products are still placeholders.
+// The Staff Portal screens and who may see them, in navigation order. Users (users.js) and Products (products.js)
+// are built; POS and Reporting are still placeholders.
 //
 // `roles` only decides what the shell shows. It is not security: every /api/admin/* endpoint enforces its own
 // policy (ManagerOnly for Reporting and Products data), so a Cashier who forces the URL still gets nothing from the API.
 //
 // Each screen follows the same shape: it keeps one stored copy of its data (`initialData`), and `render` is a pure
-// function of that data that only writes to the DOM node it is given. A screen with forms also has `actions`: handlers
-// keyed by a form's data-action, which app.js calls on submit (see users.js).
+// function of that data that only writes to the DOM node it is given. A screen may also have `load` (fetch its data when
+// shown) and `actions` (event handlers by name); app.js documents how both are called.
 
+import { productsScreen } from "./products.js";
 import { usersScreen } from "./users.js";
 
 export const SCREENS = [
@@ -35,18 +36,7 @@ export const SCREENS = [
       );
     }
   },
-  {
-    id: "products",
-    title: "Products",
-    roles: ["Manager"],
-    initialData: () => ({}),
-    render(container) {
-      container.replaceChildren(
-        heading("Products"),
-        paragraph("Product management will live here.")
-      );
-    }
-  },
+  productsScreen,
   usersScreen
 ];
 

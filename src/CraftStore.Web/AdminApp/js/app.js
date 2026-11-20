@@ -7,6 +7,12 @@
 //
 // Event handlers change state and call refresh(); render functions never do either. The chat widget is mounted by
 // its own script outside #app, so re-rendering never touches it.
+//
+// Screens hook in through optional members (see screens.js):
+//   load(ctx)              called when the screen is shown; fetches into its data and calls refresh()
+//   actions[name](ctx)     called for a submitted form[data-action=name], a clicked button[data-action=name]
+//                          (other than type=submit), or an input/change on [data-input-action=name]
+// Every ctx is { data, api, refresh } plus `form` (submit) or `target` (click, input).
 
 import * as api from "./api.js";
 import { renderApp } from "./render.js";
@@ -21,8 +27,48 @@ const state = {
   screenData: Object.fromEntries(SCREENS.map((screen) => [screen.id, screen.initialData()]))
 };
 
+/**
+ * Re-renders from state. Rendering replaces the DOM, so the focused field (by id) and its caret are put back
+ * afterwards; otherwise typing in a search box that filters as you type would lose focus on every key.
+ */
 function refresh() {
+  const active = document.activeElement;
+  const focusedId = active && active !== document.body && root.contains(active) ? active.id : "";
+  const caret = focusedId ? caretOf(active) : null;
+
   renderApp(root, state);
+
+  const again = focusedId && document.getElementById(focusedId);
+  if (again) {
+    again.focus();
+    if (caret) {
+      try {
+        again.setSelectionRange(caret[0], caret[1]);
+      } catch {
+        // Some input types (number, email, checkbox) have no caret to restore.
+      }
+    }
+  }
+}
+
+function caretOf(el) {
+  try {
+    return typeof el.selectionStart === "number" ? [el.selectionStart, el.selectionEnd] : null;
+  } catch {
+    return null;
+  }
+}
+
+function context(extra) {
+  return { data: state.screenData[state.screen.id], api, refresh, ...extra };
+}
+
+async function run(handler, extra) {
+  try {
+    await handler(context(extra));
+  } catch (err) {
+    console.error(err);
+  }
 }
 
 function syncRoute() {
@@ -30,6 +76,12 @@ function syncRoute() {
   // Keep the address bar honest when the requested screen was not available to this Role.
   if (window.location.hash !== `#/${state.screen.id}`) {
     window.history.replaceState(null, "", `#/${state.screen.id}`);
+  }
+}
+
+function loadScreen() {
+  if (state.screen.load) {
+    run(state.screen.load.bind(state.screen), {});
   }
 }
 
@@ -45,35 +97,50 @@ async function start() {
     console.error(err);
   }
   refresh();
+  if (state.status === "ready") loadScreen();
 }
 
 window.addEventListener("hashchange", () => {
   if (state.status !== "ready") return;
   syncRoute();
   refresh();
+  loadScreen();
 });
 
-// Form submits go to the active screen's `actions[form.dataset.action]` with that screen's stored data.
-root.addEventListener("submit", async (event) => {
+root.addEventListener("submit", (event) => {
   const form = event.target.closest("form[data-action]");
   const handler = form && state.screen?.actions?.[form.dataset.action];
   if (!handler) return;
   event.preventDefault();
-  try {
-    await handler({ data: state.screenData[state.screen.id], form, api, refresh });
-  } catch (err) {
-    console.error(err);
-  }
+  run(handler, { form });
 });
 
 root.addEventListener("click", async (event) => {
-  if (!event.target.closest("[data-action='logout']")) return;
-  try {
-    await api.logout();
-  } catch (err) {
-    console.error(err);
+  const button = event.target.closest("button[data-action]");
+  if (!button || button.type === "submit") return;
+
+  if (button.dataset.action === "logout") {
+    try {
+      await api.logout();
+    } catch (err) {
+      console.error(err);
+    }
+    window.location.assign(api.LOGIN_URL);
+    return;
   }
-  window.location.assign(api.LOGIN_URL);
+
+  const handler = state.screen?.actions?.[button.dataset.action];
+  if (handler) run(handler, { target: button });
 });
+
+for (const type of ["input", "change"]) {
+  root.addEventListener(type, (event) => {
+    const field = event.target.closest("[data-input-action]");
+    const handler = field && state.screen?.actions?.[field.dataset.inputAction];
+    // Text fields act on "input" (every key); selects and checkboxes on "change".
+    const wanted = field && (field.matches("select, input[type=checkbox]") ? "change" : "input");
+    if (handler && type === wanted) run(handler, { target: field });
+  });
+}
 
 start();

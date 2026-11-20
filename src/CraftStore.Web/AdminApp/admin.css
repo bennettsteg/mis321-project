@@ -230,6 +230,278 @@
   color: var(--color-ink);
 }
 
+/* Products screen */
+.portal-main .products-note {
+  margin-top: var(--spacing-md);
+}
+
+.portal-main .products-note--error {
+  color: var(--color-error);
+}
+
+.portal-main .products-notice {
+  margin-top: var(--spacing-md);
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--rounded-md);
+  background: var(--color-success-soft);
+  color: var(--color-success);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.products-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+  margin: var(--spacing-lg) 0 var(--spacing-md);
+}
+
+.products-toolbar .form-field:first-child {
+  flex: 1 1 280px;
+}
+
+.portal-main .products-count {
+  margin: 0 0 var(--spacing-xs);
+  font-size: var(--type-body-small-size);
+}
+
+.form-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.form-field label {
+  font-size: var(--type-body-strong-size);
+  font-weight: var(--type-body-strong-weight);
+  color: var(--color-ink);
+}
+
+/* {component.search-input}, shared by every text control on the screen */
+.form-field input,
+.form-field select,
+.form-field textarea {
+  min-height: 44px;
+  padding: 11px 14px;
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--rounded-md);
+  background: var(--color-canvas);
+  color: var(--color-ink);
+  font-family: var(--font-family-text);
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.form-field textarea {
+  resize: vertical;
+}
+
+.form-field [aria-invalid="true"] {
+  border-color: var(--color-error);
+}
+
+.portal-main .form-field__error {
+  margin: 0;
+  color: var(--color-error);
+  font-size: var(--type-body-small-size);
+}
+
+.form-field input:focus-visible,
+.form-field select:focus-visible,
+.form-field textarea:focus-visible,
+.product-editor__check input:focus-visible,
+.product-editor__primary:focus-visible,
+.product-editor__secondary:focus-visible,
+.products-table__edit:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.products-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
+}
+
+.products-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--type-body-small-size);
+  line-height: var(--type-body-small-line);
+  color: var(--color-body);
+}
+
+.products-table th {
+  position: sticky;
+  top: 0;
+  text-align: left;
+  padding: var(--spacing-sm);
+  background: var(--color-canvas-warm);
+  color: var(--color-body-muted);
+  font-weight: var(--type-caption-strong-weight);
+  border-bottom: 1px solid var(--color-border);
+  white-space: nowrap;
+}
+
+.products-table td {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  border-bottom: 1px solid var(--color-divider);
+  vertical-align: middle;
+}
+
+.products-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.products-table td:first-child {
+  color: var(--color-ink);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.products-table__stock {
+  white-space: nowrap;
+}
+
+.products-row--low {
+  background: var(--color-warning-soft);
+}
+
+.products-row--out {
+  background: var(--color-error-soft);
+}
+
+.products-row--editing {
+  outline: 2px solid var(--color-primary);
+  outline-offset: -2px;
+}
+
+.stock-badge {
+  padding: 2px var(--spacing-xs);
+  border-radius: var(--rounded-pill);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  line-height: var(--type-caption-strong-line);
+}
+
+.stock-badge--low {
+  background: var(--color-surface-yellow);
+  color: var(--color-warning);
+}
+
+.stock-badge--out {
+  background: var(--color-surface);
+  color: var(--color-error);
+}
+
+/* {component.button-primary} */
+.product-editor__primary {
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--rounded-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-family-text);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  line-height: var(--type-button-line);
+  cursor: pointer;
+}
+
+.product-editor__primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.product-editor__primary:disabled {
+  opacity: 0.7;
+  cursor: default;
+}
+
+.product-editor__secondary,
+.products-table__edit {
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
+  color: var(--color-ink);
+  font-family: var(--font-family-text);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  line-height: var(--type-button-line);
+  cursor: pointer;
+}
+
+.product-editor__secondary:hover,
+.products-table__edit:hover {
+  background: var(--color-canvas-soft);
+}
+
+.products-table__edit:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
+.product-editor {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
+}
+
+.product-editor h2 {
+  margin: 0 0 var(--spacing-md);
+  font-family: var(--font-family-display);
+  font-size: var(--type-section-title-size);
+  font-weight: var(--type-section-title-weight);
+  line-height: var(--type-section-title-line);
+  color: var(--color-ink);
+}
+
+.product-editor__grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr));
+  gap: var(--spacing-md);
+}
+
+.product-editor__wide {
+  grid-column: 1 / -1;
+}
+
+.product-editor__check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-md);
+  color: var(--color-ink);
+  font-size: var(--type-body-size);
+}
+
+.portal-main .product-editor__stock {
+  margin-top: var(--spacing-sm);
+  font-size: var(--type-body-small-size);
+}
+
+.portal-main .product-editor__message {
+  margin-top: var(--spacing-md);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.portal-main .product-editor__message--conflict {
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--rounded-md);
+  background: var(--color-warning-soft);
+  color: var(--color-warning);
+}
+
+.product-editor__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--spacing-xs);
+  margin-top: var(--spacing-lg);
+}
+
 @media (max-width: 640px) {
   .lookup-form__row {
     flex-direction: column;

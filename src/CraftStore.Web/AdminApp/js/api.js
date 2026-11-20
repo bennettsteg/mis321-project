@@ -41,23 +41,27 @@ async function send(method, url, body) {
     throw new Error("Your session has ended. Redirecting to sign in.");
   }
   if (!response.ok) {
-    throw new ApiError(response.status, await serverMessage(response));
+    const body = await errorBody(response);
+    throw new ApiError(response.status, typeof body?.message === "string" ? body.message : null, body);
   }
   return response.status === 204 ? null : response.json();
 }
 
-/** A failed call. `status` is the HTTP status; `message` is the server's own `message` when it sent one. */
+/**
+ * A failed call. `status` is the HTTP status; `message` is the server's own `message` when it sent one; `body` is the
+ * parsed JSON body (for a 400, a validation problem whose `errors` maps field names to messages).
+ */
 export class ApiError extends Error {
-  constructor(status, message) {
+  constructor(status, message, body) {
     super(message || `Request failed (${status}).`);
     this.status = status;
+    this.body = body ?? null;
   }
 }
 
-async function serverMessage(response) {
+async function errorBody(response) {
   try {
-    const body = await response.json();
-    return typeof body?.message === "string" ? body.message : null;
+    return await response.json();
   } catch {
     return null;
   }
@@ -90,6 +94,16 @@ export function lookupCustomer(email) {
 /** Order Lookup by Order Confirmation Code: one Order. A miss is an ApiError with status 404. */
 export function lookupOrder(code) {
   return post("/api/admin/lookup/order", { code });
+}
+
+/** Every Product with its stock level, plus the Categories and the Low Stock threshold (Manager only). */
+export function getProducts() {
+  return get("/api/admin/products");
+}
+
+/** Saves a Product edit; `edit.version` is the version the editor loaded. A stale one is an ApiError with status 409. */
+export function updateProduct(id, edit) {
+  return put(`/api/admin/products/${encodeURIComponent(id)}`, edit);
 }
 
 /** Ends the Staff session on the server. */

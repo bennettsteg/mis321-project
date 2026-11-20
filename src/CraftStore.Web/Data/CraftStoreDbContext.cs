@@ -28,6 +28,12 @@ public class CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) 
             .Property(p => p.StockQuantity)
             .IsConcurrencyToken();
 
+        // Optimistic concurrency on Product edits (see Product.Version): a stale Staff Portal edit fails instead of
+        // silently overwriting someone else's newer change.
+        modelBuilder.Entity<Product>()
+            .Property(p => p.Version)
+            .IsConcurrencyToken();
+
         modelBuilder.Entity<Product>()
             .HasOne(p => p.Category)
             .WithMany()
