@@ -146,6 +146,30 @@ These tests are **skipped by default** in CI and in a normal `dotnet test` run: 
 
 Each test creates and deletes its own throwaway Product/ProductImage rows, so the database is left clean either way. The tests call `Database.MigrateAsync()` themselves, so an empty database is fine - no need to run `dotnet ef database update` first.
 
+### Verifying the AI Chat Assistant's read-only MySQL accounts on real MySQL
+
+The AI Chat Assistant executes SQL against the database through two dedicated, read-only MySQL accounts rather than the app's normal full-privilege connection - see [`db/sql/`](db/sql/) and issue #42. `craftstore_storefront_ro` backs the Storefront chat endpoint (Guest/Customer); `craftstore_staffportal_ro` backs the Staff Portal chat endpoint (Cashier/Manager). Both are SELECT-only on `Products`, `Categories`, `Orders`, `OrderItems`, and `PolicyDocuments`; neither can read `Customers` or `Staff`, and neither can write anything. EF Core's InMemory provider has no concept of MySQL users or GRANTs, so - like the Primary-Image check above - this is a manual/integration smoke check, not part of a normal `dotnet test` run.
+
+[`MySqlReadOnlyChatAccountsTests`](tests/CraftStore.Tests/Chat/MySqlReadOnlyChatAccountsTests.cs) proves it against a real MySQL instance: it applies both scripts in `db/sql/` itself (they're idempotent), then confirms each account can SELECT from exactly its five allowed tables, that both accounts are refused on `Customers` and `Staff`, and that both reject a write statement outright.
+
+These tests are **skipped by default**, the same way and for the same reason as `MySqlProductImagePrimaryConstraintTests` above. To run them against real MySQL:
+
+1. Start a MySQL container (the dev one from One-Time Setup works, or the disposable test one from the section above):
+
+        docker run --name craftstore-mysql-test -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore_test -p 3307:3306 -d mysql:8
+
+2. Point the tests at it with `CRAFTSTORE_MYSQL_TEST_CONNECTION`, using a root/admin connection string (the test needs enough privilege to migrate the schema and run `CREATE USER`/`GRANT`; it does not need to be the same database the app uses day to day):
+
+        export CRAFTSTORE_MYSQL_TEST_CONNECTION="server=localhost;port=3307;database=craftstore_test;user=root;password=devpassword"
+
+   (PowerShell: `$env:CRAFTSTORE_MYSQL_TEST_CONNECTION = "..."`)
+
+3. Run just these tests (or omit the filter to run the whole suite with them included):
+
+        dotnet test --filter "FullyQualifiedName~MySqlReadOnlyChatAccountsTests"
+
+The two read-only accounts are created directly in whichever MySQL server the connection string points at (`CREATE USER IF NOT EXISTS`, so re-running is harmless) and are not torn down afterward - they're meant to persist and be reused, same as the app's own tables.
+
 # Database
 
 Using a MySQL Database 
@@ -169,6 +193,10 @@ then
 CraftStoreDbContext.cs is used for migrations as well 
 
 Any files which are added to /models need to be mentioned in CraftStoreDbContext.cs in order for them to be added during migrations add
+
+## Read-only accounts (AI Chat Assistant)
+
+[`db/sql/`](db/sql/) holds a second, separate kind of versioned change: not schema (that's EF migrations, above), but **grants** - `CREATE USER`/`GRANT` scripts for the two read-only MySQL accounts the AI Chat Assistant uses to run its own SQL (see issue #42, and the "Verifying the AI Chat Assistant's read-only MySQL accounts" section above). Each script is one-time setup against a real MySQL server (run it with a MySQL client, e.g. `mysql -h localhost -P 3307 -u root -p craftstore < db/sql/001-create-storefront-readonly-account.sql`), but written so re-running is harmless (`CREATE USER IF NOT EXISTS`, and re-granting an already-held privilege is a no-op) - unlike EF migrations, there's no "apply pending ones in order" step; just run the one(s) you need. Widening either account's access later (e.g. adding a table for a new tool) means adding a new, reviewable script here rather than editing an existing one or granting access by hand.
 
 # AI Feature
 
