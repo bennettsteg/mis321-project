@@ -12,10 +12,12 @@ namespace CraftStore.Tests;
 public class RecordingChatOrchestrationService : IChatOrchestrationService
 {
     public List<IdentityTier> Tiers { get; } = [];
+    public List<int?> CustomerIds { get; } = [];
 
-    public Task<string> GetReplyAsync(IdentityTier tier, string userMessage, IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken = default)
+    public Task<string> GetReplyAsync(IdentityTier tier, string userMessage, IReadOnlyList<ChatMessage> history, CancellationToken cancellationToken = default, int? customerId = null)
     {
         Tiers.Add(tier);
+        CustomerIds.Add(customerId);
         return Task.FromResult("recorded");
     }
 }
