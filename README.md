@@ -32,13 +32,15 @@ The site must be served over HTTPS in development. The login cookies are `Secure
 
         docker run --name craftstore-mysql -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore -p 3307:3306 -d mysql:8
 
-4. Set the DB connection string (the only required secret)
+4. Set the DB connection strings
 
         cd src/CraftStore.Web (Assumes you start at the root of the repo)
 
         dotnet user-secrets set "ConnectionStrings:CraftStoreDb" "server=localhost;port=3307;database=craftstore;user=root;password=devpassword"
+        dotnet user-secrets set "ConnectionStrings:CraftStoreChatStorefrontRo" "server=localhost;port=3307;database=craftstore;user=craftstore_storefront_ro;password=storefront_ro_devpass"
+        dotnet user-secrets set "ConnectionStrings:CraftStoreChatStaffPortalRo" "server=localhost;port=3307;database=craftstore;user=craftstore_staffportal_ro;password=staffportal_ro_devpass"
 
-The app refuses to start if `ConnectionStrings:CraftStoreDb` is missing. There are no other secrets to configure; login uses cookies, so there is no signing key.
+The app refuses to start if any of these three are missing. `CraftStoreDb` is the app's normal, full-privilege connection; the other two are what each chat endpoint's tools execute SQL under (see "Read-only accounts" further down) - the `craftstore_storefront_ro`/`craftstore_staffportal_ro` accounts and passwords they point at only exist once you've run the grant scripts in [`db/sql/`](db/sql/) against this same MySQL server. There are no other secrets to configure; login uses cookies, so there is no signing key.
 
 5. Create the database tables
 
@@ -50,7 +52,14 @@ The app refuses to start if `ConnectionStrings:CraftStoreDb` is missing. There a
 
     (Also re-run this after pulling new migrations, see General Testing step 2)
 
-6. Optional, AI Chat feature: install Ollama
+6. Create the two read-only chat accounts the connection strings from step 4 point at
+
+        mysql -h localhost -P 3307 -u root -p craftstore < db/sql/001-create-storefront-readonly-account.sql
+        mysql -h localhost -P 3307 -u root -p craftstore < db/sql/002-create-staff-portal-readonly-account.sql
+
+    (See "Read-only accounts (AI Chat Assistant)" below for what each script grants. Safe to re-run.)
+
+7. Optional, AI Chat feature: install Ollama
 
 In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
 
@@ -146,6 +155,30 @@ These tests are **skipped by default** in CI and in a normal `dotnet test` run: 
 
 Each test creates and deletes its own throwaway Product/ProductImage rows, so the database is left clean either way. The tests call `Database.MigrateAsync()` themselves, so an empty database is fine - no need to run `dotnet ef database update` first.
 
+### Verifying the AI Chat Assistant's read-only MySQL accounts on real MySQL
+
+The AI Chat Assistant executes SQL against the database through two dedicated, read-only MySQL accounts rather than the app's normal full-privilege connection - see [`db/sql/`](db/sql/) and issue #42. `craftstore_storefront_ro` backs the Storefront chat endpoint (Guest/Customer); `craftstore_staffportal_ro` backs the Staff Portal chat endpoint (Cashier/Manager). Both are SELECT-only on `Products`, `Categories`, `Orders`, `OrderItems`, and `PolicyDocuments`; neither can read `Customers` or `Staff`, and neither can write anything. EF Core's InMemory provider has no concept of MySQL users or GRANTs, so - like the Primary-Image check above - this is a manual/integration smoke check, not part of a normal `dotnet test` run.
+
+[`MySqlReadOnlyChatAccountsTests`](tests/CraftStore.Tests/Chat/MySqlReadOnlyChatAccountsTests.cs) proves it against a real MySQL instance: it applies both scripts in `db/sql/` itself (they're idempotent), then confirms each account can SELECT from exactly its five allowed tables, that both accounts are refused on `Customers` and `Staff`, and that both reject a write statement outright.
+
+These tests are **skipped by default**, the same way and for the same reason as `MySqlProductImagePrimaryConstraintTests` above. To run them against real MySQL:
+
+1. Start a MySQL container (the dev one from One-Time Setup works, or the disposable test one from the section above):
+
+        docker run --name craftstore-mysql-test -e MYSQL_ROOT_PASSWORD=devpassword -e MYSQL_DATABASE=craftstore_test -p 3307:3306 -d mysql:8
+
+2. Point the tests at it with `CRAFTSTORE_MYSQL_TEST_CONNECTION`, using a root/admin connection string (the test needs enough privilege to migrate the schema and run `CREATE USER`/`GRANT`; it does not need to be the same database the app uses day to day):
+
+        export CRAFTSTORE_MYSQL_TEST_CONNECTION="server=localhost;port=3307;database=craftstore_test;user=root;password=devpassword"
+
+   (PowerShell: `$env:CRAFTSTORE_MYSQL_TEST_CONNECTION = "..."`)
+
+3. Run just these tests (or omit the filter to run the whole suite with them included):
+
+        dotnet test --filter "FullyQualifiedName~MySqlReadOnlyChatAccountsTests"
+
+The two read-only accounts are created directly in whichever MySQL server the connection string points at (`CREATE USER IF NOT EXISTS`, so re-running is harmless) and are not torn down afterward - they're meant to persist and be reused, same as the app's own tables.
+
 # Database
 
 Using a MySQL Database 
@@ -170,6 +203,10 @@ CraftStoreDbContext.cs is used for migrations as well
 
 Any files which are added to /models need to be mentioned in CraftStoreDbContext.cs in order for them to be added during migrations add
 
+## Read-only accounts (AI Chat Assistant)
+
+[`db/sql/`](db/sql/) holds a second, separate kind of versioned change: not schema (that's EF migrations, above), but **grants** - `CREATE USER`/`GRANT` scripts for the two read-only MySQL accounts the AI Chat Assistant uses to run its own SQL (see issue #42, and the "Verifying the AI Chat Assistant's read-only MySQL accounts" section above). Each script is one-time setup against a real MySQL server (run it with a MySQL client, e.g. `mysql -h localhost -P 3307 -u root -p craftstore < db/sql/001-create-storefront-readonly-account.sql`), but written so re-running is harmless (`CREATE USER IF NOT EXISTS`, and re-granting an already-held privilege is a no-op) - unlike EF migrations, there's no "apply pending ones in order" step; just run the one(s) you need. Widening either account's access later (e.g. adding a table for a new tool) means adding a new, reviewable script here rather than editing an existing one or granting access by hand.
+
 # AI Feature
 
 Currently has an AI chatbot feature 
@@ -182,17 +219,38 @@ For local testing purposes runs
 
 User never directly interacts with AI only ever the backend
 
-Flow goes - 
+There are two chat endpoints (issue #43), each reachable only by its own cookie scheme, so tool exposure is
+decided entirely by which endpoint authenticated the request - never by anything the client sends:
 
-1. User types question 
-2. Prompt is sent to backend  
-3. ChatController resolves the user's identity tier from their login cookie (Guest, Customer, or Manager). Cashiers are treated as Customer for chat
-4. ChatOrchestrationService builds the prompt the AI will get (limitations, available tools, user message/question)
+- `POST /api/chat` (`ChatController`) - the Storefront endpoint. Reachable by Guest and signed-in Customer only;
+  it never checks the Staff cookie at all, so a Staff member hitting it resolves as Guest (or Customer, if they
+  separately also hold a Customer cookie). Offers Products, Orders (Customer-scoped for a Customer / Guest
+  confirmation-code lookup for a Guest), and Policy - never Inventory.
+- `POST /api/admin/chat` (`AdminChatController`) - the Staff Portal endpoint, under the same `StaffOnly` policy
+  and antiforgery rules as every other `/api/admin/*` endpoint, so only a Staff cookie (Cashier or Manager role)
+  can reach it. Offers Products, Orders, Policy, and Inventory - Inventory is Manager-only within that set, the
+  others are available to both Cashier and Manager.
+
+Each endpoint's tool calls execute under their own read-only MySQL account (see "Read-only accounts" above):
+`ChatController` via `IStorefrontChatOrchestrationService`/`ChatStorefrontDbContext` (`craftstore_storefront_ro`),
+`AdminChatController` via `IStaffPortalChatOrchestrationService`/`ChatStaffPortalDbContext`
+(`craftstore_staffportal_ro`). `ChatToolSets.ForStorefront`/`ForStaffPortal` is the single place that decides
+which `IChatTool` instances each endpoint's orchestration instance is built with.
+
+Flow goes -
+
+1. User types question
+2. Prompt is sent to whichever endpoint the page's chat widget talks to
+3. The controller resolves the caller's identity tier purely from their verified cookie - `ChatController` from
+   the Customer cookie alone (Guest/Customer); `AdminChatController` from the already-authenticated Staff
+   principal the `StaffOnly` policy guarantees (Cashier/Manager)
+4. The endpoint's own `ChatOrchestrationService` instance builds the prompt the AI will get (limitations, its
+   endpoint's available tools, user message/question)
 5. OllamaChatModelClient sends first call to the model which should respond with plain text answer or one or more tool calls
-6. If a tool was called, tool permissions are checked again via ChatOrchestrationService
-    If user is authorized to use requested tool calls ChatToolService which queries CraftStoreDbContext (Data) and returns a JSON 
+6. If a tool was called, tool permissions are checked again (tier against the tool's `AllowedTiers`)
+    If authorized, the matching `IChatTool` implementation (e.g. PolicyTool, ProductsTool, InventoryTool, OrdersCustomerTool, OrdersGuestLookupTool) executes a model-authored SQL query against that endpoint's own read-only DbContext and returns a JSON
     Goes back to step 5 sending a call to ollama again, can do this up to 3 times before it throws an error to prevent infinite tool calling loops
-7. ChatController sends final response back to user/browser 
+7. The controller sends the final response back to user/browser
 
 # Map of project directory
 
@@ -202,7 +260,7 @@ Flow goes -
 │   ├── AdminApp           (Staff Portal single-page app: plain JS, no build step; served only to Staff under /admin)
 │   ├── Contracts          (Shape of service and API requests and responses)
 │   │   └── Chat           (AI chat API requests and responses)
-│   ├── Controllers        (JSON endpoints: /api/chat, and /api/admin/* under Admin)
+│   ├── Controllers        (JSON endpoints: /api/chat (Storefront), and /api/admin/* under Admin, incl. /api/admin/chat (Staff Portal))
 │   ├── Data               (Provides database context and seed data)
 │   │   └── Migrations     (Record of database schema changes)
 │   ├── Models             (Defines the actual database tables)

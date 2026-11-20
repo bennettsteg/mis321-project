@@ -1,115 +1,195 @@
 using CraftStore.Web.Data;
 using CraftStore.Web.Models;
 using CraftStore.Web.Services.Chat;
-using Microsoft.EntityFrameworkCore;
 using CraftStore.Web.Services.Chat.Providers;
 using CraftStore.Web.Services.Chat.Tools;
+using Microsoft.Data.Sqlite;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Logging.Abstractions;
 
 namespace CraftStore.Tests;
 
-public class ChatOrchestrationServiceTests
+/// <summary>
+/// Orchestration tests for the issue #37 rewrite: dispatch through the self-registering <see cref="IChatTool"/>
+/// framework - Policy, Products (issue #38), and Inventory (issue #39) tools; Orders is out of scope, see issue
+/// #40/#41 - tier gating, the one-retry-then-fail-closed sequence, and row-cap/truncation. No real model is
+/// involved - <see cref="FakeChatModelClient"/> scripts what "the model" says, per the project's established
+/// testing pattern. Uses SQLite in memory (not the EF Core InMemory provider) because these tools execute real,
+/// ADO.NET-parameter-bound SQL - see <see cref="CheckoutAtomicityTests"/> for the same rationale elsewhere in
+/// this suite.
+/// </summary>
+public sealed class ChatOrchestrationServiceTests : IDisposable
 {
-    private static CraftStoreDbContext CreateContext(string dbName)
-    {
-        var options = new DbContextOptionsBuilder<CraftStoreDbContext>()
-            .UseInMemoryDatabase(dbName)
-            .Options;
-        var context = new CraftStoreDbContext(options);
+    private readonly SqliteConnection _connection = new("DataSource=:memory:");
 
-        var paint = new Category { Id = 1, Name = "Paint" };
-        context.Categories.Add(paint);
-        context.Products.Add(new Product { Id = 1, Name = "Acrylic Paint Set", Price = 12.99m, CategoryId = 1, Category = paint, Aisle = "Aisle 5", StockQuantity = 24, Description = "Test product.", Brand = "Test Brand" });
-        context.SaveChanges();
-        return context;
+    public ChatOrchestrationServiceTests()
+    {
+        _connection.Open();
+        using var db = NewContext();
+        db.Database.EnsureCreated(); // schema plus SeedData's "returns"/"exchanges" PolicyDocuments rows
     }
 
-    private static ChatOrchestrationService CreateService(FakeChatModelClient modelClient, CraftStoreDbContext context) =>
-        new(modelClient, new ChatToolService(context));
+    public void Dispose() => _connection.Dispose();
+
+    private CraftStoreDbContext NewContext() =>
+        new(new DbContextOptionsBuilder<CraftStoreDbContext>().UseSqlite(_connection).Options);
+
+    private ChatOrchestrationService CreateService(FakeChatModelClient modelClient, params IChatTool[] tools) =>
+        new(modelClient, tools, NullLogger<ChatOrchestrationService>.Instance);
+
+    private ChatOrchestrationService CreateServiceWithPolicyTool(FakeChatModelClient modelClient) =>
+        CreateService(modelClient, new PolicyTool(NewContext()));
+
+    private ChatOrchestrationService CreateServiceWithProductsTool(FakeChatModelClient modelClient) =>
+        CreateService(modelClient, new ProductsTool(NewContext()));
+
+    private ChatOrchestrationService CreateServiceWithInventoryTool(FakeChatModelClient modelClient) =>
+        CreateService(modelClient, new InventoryTool(NewContext()));
+
+    private static ChatToolCall PolicyCall(string key) =>
+        new("queryPolicy",
+            "{\"queryTemplate\":\"SELECT Key, Title, Content FROM PolicyDocuments WHERE Key = @key\",\"parameters\":{\"key\":\"" + key + "\"}}");
+
+    private static ChatToolCall ProductsCall(string name) =>
+        new("queryProducts",
+            "{\"queryTemplate\":\"SELECT Name, Price, Aisle, StockQuantity FROM Products WHERE Name LIKE @name\",\"parameters\":{\"name\":\"" + name + "\"}}");
+
+    private static ChatToolCall InventoryCall(string name) =>
+        new("queryInventory",
+            "{\"queryTemplate\":\"SELECT Name, Aisle, StockQuantity FROM Products WHERE Name LIKE @name\",\"parameters\":{\"name\":\"" + name + "\"}}");
 
     [Fact]
-    public async Task GetReplyAsync_ExecutesAuthorizedToolAndReturnsFinalText()
+    public async Task GetReplyAsync_ExecutesPolicyToolForGuestAndReturnsFinalText()
     {
-        await using var context = CreateContext(nameof(GetReplyAsync_ExecutesAuthorizedToolAndReturnsFinalText));
         var modelClient = new FakeChatModelClient(
-            ChatModelResult.FromToolCalls([new ChatToolCall("getProductInfo", """{"name":"Acrylic Paint Set"}""")]),
-            ChatModelResult.FromText("The Acrylic Paint Set is $12.99 in Aisle 5.")
+            ChatModelResult.FromToolCalls([PolicyCall("returns")]),
+            ChatModelResult.FromText("You can return items within 30 days.")
         );
-        var service = CreateService(modelClient, context);
+        var service = CreateServiceWithPolicyTool(modelClient);
 
-        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Where's the acrylic paint?", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Guest, "What's your return policy?", []);
 
-        Assert.Equal("The Acrylic Paint Set is $12.99 in Aisle 5.", reply);
+        Assert.Equal("You can return items within 30 days.", reply);
         Assert.Equal(2, modelClient.CallCount);
         var toolResultMessage = modelClient.MessagesPerCall[1][^1];
         Assert.Equal(ChatRole.Tool, toolResultMessage.Role);
+        Assert.Contains("Return Policy", toolResultMessage.Content);
+    }
+
+    [Fact]
+    public async Task GetReplyAsync_SystemPrompt_CoversProductsOrdersAndPolicyNotJustPolicy()
+    {
+        // The prompt predates ProductsTool/InventoryTool/OrdersCustomerTool/OrdersGuestLookupTool (issue #37's
+        // Policy-only prompt); it must now describe the assistant's actual current scope, not just policy.
+        var modelClient = new FakeChatModelClient(ChatModelResult.FromText("Hi, how can I help?"));
+        var service = CreateServiceWithPolicyTool(modelClient);
+
+        await service.GetReplyAsync(IdentityTier.Guest, "hello", []);
+
+        var systemMessage = modelClient.MessagesPerCall[0][0];
+        Assert.Equal(ChatRole.System, systemMessage.Role);
+        Assert.Contains("aisle", systemMessage.Content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("order", systemMessage.Content, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains("policy", systemMessage.Content, StringComparison.OrdinalIgnoreCase);
+    }
+
+    [Theory]
+    [InlineData(IdentityTier.Guest)]
+    [InlineData(IdentityTier.Customer)]
+    [InlineData(IdentityTier.Cashier)]
+    [InlineData(IdentityTier.Manager)]
+    public async Task GetReplyAsync_PolicyTool_AvailableToEveryTier(IdentityTier tier)
+    {
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([PolicyCall("exchanges")]),
+            ChatModelResult.FromText("Exchanges are accepted within 30 days.")
+        );
+        var service = CreateServiceWithPolicyTool(modelClient);
+
+        var reply = await service.GetReplyAsync(tier, "What's your exchange policy?", []);
+
+        Assert.Equal("Exchanges are accepted within 30 days.", reply);
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
+        Assert.Contains("Exchange Policy", toolResultMessage.Content);
+    }
+
+    [Theory]
+    [InlineData(IdentityTier.Guest)]
+    [InlineData(IdentityTier.Customer)]
+    [InlineData(IdentityTier.Cashier)]
+    [InlineData(IdentityTier.Manager)]
+    public async Task GetReplyAsync_ProductsTool_AvailableToEveryTier(IdentityTier tier)
+    {
+        await using var seedContext = NewContext();
+        seedContext.Products.Add(new Product
+        {
+            Name = "Acrylic Paint Set",
+            Price = 12.99m,
+            CategoryId = 1, // "Paint", seeded by SeedData
+            Aisle = "Aisle 5",
+            StockQuantity = 24,
+            Description = "Test product.",
+            Brand = "Test Brand"
+        });
+        await seedContext.SaveChangesAsync();
+
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([ProductsCall("paint")]),
+            ChatModelResult.FromText("You can find Acrylic Paint Set in Aisle 5.")
+        );
+        var service = CreateServiceWithProductsTool(modelClient);
+
+        var reply = await service.GetReplyAsync(tier, "Where's the paint?", []);
+
+        Assert.Equal("You can find Acrylic Paint Set in Aisle 5.", reply);
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
         Assert.Contains("Aisle 5", toolResultMessage.Content);
     }
 
     [Fact]
-    public async Task GetReplyAsync_GetProductStock_RejectedForGuest()
+    public async Task GetReplyAsync_UnknownToolName_ReturnsFixedErrorInsteadOfThrowing()
     {
-        await using var context = CreateContext(nameof(GetReplyAsync_GetProductStock_RejectedForGuest));
         var modelClient = new FakeChatModelClient(
-            ChatModelResult.FromToolCalls([new ChatToolCall("getProductStock", """{"name":"Acrylic Paint Set"}""")]),
-            ChatModelResult.FromText("I can't share exact stock counts.")
+            ChatModelResult.FromToolCalls([new ChatToolCall("deleteAllProducts", """{"queryTemplate":"SELECT 1","parameters":{}}""")]),
+            ChatModelResult.FromText("I can't do that, but I can help with store questions.")
         );
-        var service = CreateService(modelClient, context);
+        var service = CreateServiceWithPolicyTool(modelClient);
 
-        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Exactly how many paint sets are in stock?", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Delete all the products", []);
 
-        Assert.Equal("I can't share exact stock counts.", reply);
+        Assert.Equal("I can't do that, but I can help with store questions.", reply);
         var toolResultMessage = modelClient.MessagesPerCall[1][^1];
         Assert.Equal(ChatRole.Tool, toolResultMessage.Role);
         Assert.Contains("not available", toolResultMessage.Content);
     }
 
     [Fact]
-    public async Task GetReplyAsync_GetProductStock_RejectedForCustomer()
+    public async Task GetReplyAsync_MalformedToolArguments_ReturnsFixedErrorInsteadOfThrowing()
     {
-        await using var context = CreateContext(nameof(GetReplyAsync_GetProductStock_RejectedForCustomer));
         var modelClient = new FakeChatModelClient(
-            ChatModelResult.FromToolCalls([new ChatToolCall("getProductStock", """{"name":"Acrylic Paint Set"}""")]),
-            ChatModelResult.FromText("I can't share exact stock counts.")
+            ChatModelResult.FromToolCalls([new ChatToolCall("queryPolicy", "not-json")]),
+            ChatModelResult.FromText("Something went wrong, please rephrase.")
         );
-        var service = CreateService(modelClient, context);
+        var service = CreateServiceWithPolicyTool(modelClient);
 
-        await service.GetReplyAsync(IdentityTier.Customer, "Exactly how many paint sets are in stock?", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Guest, "What's your return policy?", []);
 
-        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
-        Assert.Contains("not available", toolResultMessage.Content);
-    }
-
-    [Fact]
-    public async Task GetReplyAsync_GetProductStock_SucceedsForManager()
-    {
-        await using var context = CreateContext(nameof(GetReplyAsync_GetProductStock_SucceedsForManager));
-        var modelClient = new FakeChatModelClient(
-            ChatModelResult.FromToolCalls([new ChatToolCall("getProductStock", """{"name":"Acrylic Paint Set"}""")]),
-            ChatModelResult.FromText("There are 24 in stock.")
-        );
-        var service = CreateService(modelClient, context);
-
-        var reply = await service.GetReplyAsync(IdentityTier.Manager, "Exactly how many paint sets are in stock?", []);
-
-        Assert.Equal("There are 24 in stock.", reply);
-        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
-        Assert.Contains("24", toolResultMessage.Content);
+        Assert.Equal("Something went wrong, please rephrase.", reply);
     }
 
     [Fact]
     public async Task GetReplyAsync_StopsAtThreeToolCallRoundsAndForcesFinalAnswer()
     {
-        await using var context = CreateContext(nameof(GetReplyAsync_StopsAtThreeToolCallRoundsAndForcesFinalAnswer));
-        var loopingCall = new ChatToolCall("getProductInfo", """{"name":"Acrylic Paint Set"}""");
+        var loopingCall = PolicyCall("returns");
         var modelClient = new FakeChatModelClient(
             ChatModelResult.FromToolCalls([loopingCall]),
             ChatModelResult.FromToolCalls([loopingCall]),
             ChatModelResult.FromToolCalls([loopingCall]),
             ChatModelResult.FromText("Here's what I found.")
         );
-        var service = CreateService(modelClient, context);
+        var service = CreateServiceWithPolicyTool(modelClient);
 
-        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Tell me everything about paint", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Tell me everything about returns", []);
 
         Assert.Equal("Here's what I found.", reply);
         Assert.Equal(4, modelClient.CallCount);
@@ -117,34 +197,130 @@ public class ChatOrchestrationServiceTests
     }
 
     [Fact]
-    public async Task GetReplyAsync_UnknownToolName_ReturnsFixedErrorInsteadOfThrowing()
+    public async Task GetReplyAsync_QueryFailsValidationOnce_FeedsErrorBackAndModelRecovers()
     {
-        await using var context = CreateContext(nameof(GetReplyAsync_UnknownToolName_ReturnsFixedErrorInsteadOfThrowing));
+        var invalidCall = new ChatToolCall(
+            "queryPolicy",
+            """{"queryTemplate":"DELETE FROM PolicyDocuments WHERE Key = @key","parameters":{"key":"returns"}}""");
         var modelClient = new FakeChatModelClient(
-            ChatModelResult.FromToolCalls([new ChatToolCall("deleteAllProducts", """{"name":"Acrylic Paint Set"}""")]),
-            ChatModelResult.FromText("I can't do that, but I can help with store questions.")
+            ChatModelResult.FromToolCalls([invalidCall]),
+            ChatModelResult.FromToolCalls([PolicyCall("returns")]),
+            ChatModelResult.FromText("You can return items within 30 days.")
         );
-        var service = CreateService(modelClient, context);
+        var service = CreateServiceWithPolicyTool(modelClient);
 
-        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Delete all the products", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Guest, "What's your return policy?", []);
 
-        Assert.Equal("I can't do that, but I can help with store questions.", reply);
-        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
-        Assert.Equal(ChatRole.Tool, toolResultMessage.Role);
+        Assert.Equal("You can return items within 30 days.", reply);
+        Assert.Equal(3, modelClient.CallCount);
+        // FakeChatModelClient records the same mutable message list by reference on every call, so the final
+        // entry reflects the whole conversation - both the fed-back rejection and the eventual success live in it.
+        var finalMessages = modelClient.MessagesPerCall[^1];
+        Assert.Contains(finalMessages, m => m.Role == ChatRole.Tool && m.Content.Contains("rejected"));
+        Assert.Contains(finalMessages, m => m.Role == ChatRole.Tool && m.Content.Contains("Return Policy"));
     }
 
     [Fact]
-    public async Task GetReplyAsync_MalformedToolArguments_ReturnsFixedErrorInsteadOfThrowing()
+    public async Task GetReplyAsync_QueryFailsValidationTwice_ReturnsFailClosedMessageWithoutExposingReason()
     {
-        await using var context = CreateContext(nameof(GetReplyAsync_MalformedToolArguments_ReturnsFixedErrorInsteadOfThrowing));
+        var invalidCall = new ChatToolCall(
+            "queryPolicy",
+            """{"queryTemplate":"DELETE FROM PolicyDocuments WHERE Key = @key","parameters":{"key":"returns"}}""");
         var modelClient = new FakeChatModelClient(
-            ChatModelResult.FromToolCalls([new ChatToolCall("getProductInfo", "not-json")]),
-            ChatModelResult.FromText("Something went wrong, please rephrase.")
+            ChatModelResult.FromToolCalls([invalidCall]),
+            ChatModelResult.FromToolCalls([invalidCall]),
+            ChatModelResult.FromText("(should never be reached)")
         );
-        var service = CreateService(modelClient, context);
+        var service = CreateServiceWithPolicyTool(modelClient);
 
-        var reply = await service.GetReplyAsync(IdentityTier.Guest, "Where's the paint?", []);
+        var reply = await service.GetReplyAsync(IdentityTier.Guest, "What's your return policy?", []);
 
-        Assert.Equal("Something went wrong, please rephrase.", reply);
+        Assert.Equal("Sorry, I can't help with that. Please contact the store directly.", reply);
+        Assert.Equal(2, modelClient.CallCount);
+        Assert.DoesNotContain("DELETE", reply);
+        Assert.DoesNotContain("not allowed", reply);
+    }
+
+    [Fact]
+    public async Task GetReplyAsync_RowCapTruncatesResultsAndFlagsTruncation()
+    {
+        await using var seedContext = NewContext();
+        for (var i = 0; i < 60; i++)
+        {
+            seedContext.PolicyDocuments.Add(new PolicyDocument
+            {
+                Key = $"bulk-policy-{i}",
+                Title = $"Bulk Policy {i}",
+                Content = "Filler content for row-cap testing."
+            });
+        }
+        await seedContext.SaveChangesAsync();
+
+        var broadCall = new ChatToolCall(
+            "queryPolicy",
+            """{"queryTemplate":"SELECT Key, Title, Content FROM PolicyDocuments WHERE Title LIKE @topic","parameters":{"topic":"Bulk"}}""");
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([broadCall]),
+            ChatModelResult.FromText("Here are the matching policies.")
+        );
+        var service = CreateServiceWithPolicyTool(modelClient);
+
+        await service.GetReplyAsync(IdentityTier.Manager, "List every bulk policy", []);
+
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
+        Assert.Contains("\"truncated\":true", toolResultMessage.Content);
+        Assert.Contains("\"rowCount\":50", toolResultMessage.Content);
+    }
+
+    [Fact]
+    public async Task GetReplyAsync_InventoryTool_ManagerGetsExactStockQuantityEndToEnd()
+    {
+        await using var seedContext = NewContext();
+        seedContext.Products.Add(new Product
+        {
+            Id = 1,
+            Name = "Acrylic Paint Set",
+            Price = 12.99m,
+            CategoryId = 1, // "Paint" - already seeded by SeedData's fixed-id Categories.
+            Aisle = "Aisle 5",
+            StockQuantity = 24,
+            Description = "Test product.",
+            Brand = "Test Brand"
+        });
+        await seedContext.SaveChangesAsync();
+
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([InventoryCall("Acrylic Paint Set")]),
+            ChatModelResult.FromText("You have 24 Acrylic Paint Set in stock in Aisle 5.")
+        );
+        var service = CreateServiceWithInventoryTool(modelClient);
+
+        var reply = await service.GetReplyAsync(IdentityTier.Manager, "How many Acrylic Paint Set do we have in stock?", []);
+
+        Assert.Equal("You have 24 Acrylic Paint Set in stock in Aisle 5.", reply);
+        Assert.NotEmpty(modelClient.ToolsPerCall[0]); // the tool was offered to the model for Manager
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
+        Assert.Contains("\"StockQuantity\":24", toolResultMessage.Content);
+    }
+
+    [Theory]
+    [InlineData(IdentityTier.Guest)]
+    [InlineData(IdentityTier.Customer)]
+    [InlineData(IdentityTier.Cashier)]
+    public async Task GetReplyAsync_InventoryTool_RejectedForNonManagerTiersRegardlessOfPhrasing(IdentityTier tier)
+    {
+        var modelClient = new FakeChatModelClient(
+            ChatModelResult.FromToolCalls([InventoryCall("Acrylic Paint Set")]),
+            ChatModelResult.FromText("I can't share exact stock counts, but a staff member can help with that.")
+        );
+        var service = CreateServiceWithInventoryTool(modelClient);
+
+        var reply = await service.GetReplyAsync(tier, "Exactly how many Acrylic Paint Set units are in the back room?", []);
+
+        Assert.Equal("I can't share exact stock counts, but a staff member can help with that.", reply);
+        Assert.Empty(modelClient.ToolsPerCall[0]); // never even offered to the model for this tier
+        var toolResultMessage = modelClient.MessagesPerCall[1][^1];
+        Assert.Equal(ChatRole.Tool, toolResultMessage.Role);
+        Assert.Contains("not available", toolResultMessage.Content);
     }
 }
