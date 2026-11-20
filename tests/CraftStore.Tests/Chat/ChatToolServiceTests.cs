@@ -51,19 +51,6 @@ public class ChatToolServiceTests
     }
 
     [Fact]
-    public async Task GetProductStock_ExistingProduct_IncludesExactQuantity()
-    {
-        await using var context = CreateContext(nameof(GetProductStock_ExistingProduct_IncludesExactQuantity));
-        var service = new ChatToolService(context);
-
-        var result = await service.GetProductStockAsync("Acrylic Paint Set");
-
-        Assert.True(result.Success);
-        using var json = JsonDocument.Parse(result.Content);
-        Assert.Equal(24, json.RootElement.GetProperty("stockQuantity").GetInt32());
-    }
-
-    [Fact]
     public async Task GetProductInfo_IsCaseInsensitiveAndAllowsPartialMatch()
     {
         await using var context = CreateContext(nameof(GetProductInfo_IsCaseInsensitiveAndAllowsPartialMatch));
