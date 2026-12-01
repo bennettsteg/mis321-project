@@ -68,6 +68,28 @@
   letter-spacing: var(--type-caption-strong-tracking);
 }
 
+.chat-widget__header-actions {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-sm);
+}
+
+.chat-widget__new-chat {
+  background: none;
+  border: none;
+  color: var(--color-on-dark);
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chat-widget__new-chat svg {
+  width: 16px;
+  height: 16px;
+}
+
 .chat-widget__close {
   background: none;
   border: none;

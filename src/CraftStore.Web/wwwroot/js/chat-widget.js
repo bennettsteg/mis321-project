@@ -55,7 +55,10 @@
       <div class="chat-widget__panel" id="chat-panel" hidden>
         <header class="chat-widget__header">
           <span>Craft Store Assistant</span>
-          <button class="chat-widget__close" id="chat-close" type="button" aria-label="Start a new chat">&times;</button>
+          <div class="chat-widget__header-actions">
+            <button class="chat-widget__new-chat" id="chat-new-chat" type="button" aria-label="Start a new chat">${newChatIconSvg()}</button>
+            <button class="chat-widget__close" id="chat-close" type="button" aria-label="Close chat">&times;</button>
+          </div>
         </header>
         <div class="chat-widget__messages" id="chat-messages" aria-live="polite"></div>
         <form class="chat-widget__input-row" id="chat-form">
@@ -73,7 +76,8 @@
     sendButton = root.querySelector("#chat-send");
 
     launcherEl.addEventListener("click", togglePanel);
-    root.querySelector("#chat-close").addEventListener("click", startNewChat);
+    root.querySelector("#chat-close").addEventListener("click", () => setOpen(false));
+    root.querySelector("#chat-new-chat").addEventListener("click", startNewChat);
     root.querySelector("#chat-form").addEventListener("submit", handleSubmit);
 
     appendMessage("assistant", GREETING);
@@ -96,13 +100,14 @@
     if (!panelEl.hidden) inputEl.focus();
   }
 
-  // The launcher icon only hides/shows the panel - the conversation (and its history) persists. The panel's own
-  // "x" is the only way to actually start over: it clears the in-memory and saved conversation, then closes.
+  // The launcher icon and the header's "x" both only hide/show the panel - the conversation (and its history)
+  // persists across either. The header's "new chat" button is the only way to actually start over: it clears
+  // the in-memory and saved conversation, leaving the panel open on a fresh greeting.
   function startNewChat() {
     conversation.length = 0;
     messagesEl.innerHTML = "";
     appendMessage("assistant", GREETING);
-    setOpen(false);
+    saveState();
   }
 
   function appendMessage(role, content) {
@@ -204,6 +209,12 @@
   function chatIconSvg() {
     return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
       <path d="M4 4h16v12H7l-3 3V4z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+    </svg>`;
+  }
+
+  function newChatIconSvg() {
+    return `<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
     </svg>`;
   }
 

@@ -36,17 +36,20 @@ public class PolicyTool(CraftStoreDbContext context) : IChatTool
                     type = "string",
                     description =
                         "A single parameterized SELECT or WITH statement against this curated schema: " +
-                        "PolicyDocuments(Key, Title, Content) - one row per policy topic (e.g. \"returns\", " +
-                        "\"exchanges\"). Reference parameters as @key / @topic placeholders; never inline a " +
-                        "literal value. Example: SELECT Title, Content FROM PolicyDocuments WHERE Key = @key"
+                        "PolicyDocuments(`Key`, Title, Content) - one row per policy topic (e.g. \"returns\", " +
+                        "\"exchanges\"). `Key` is a reserved word in SQL and must always be written with " +
+                        "backticks exactly as shown, never bare. There is no column named Topic - search the " +
+                        "Title column instead. Reference parameters as @key / @topic placeholders; never " +
+                        "inline a literal value. Examples: SELECT Title, Content FROM PolicyDocuments WHERE " +
+                        "`Key` = @key -- or -- SELECT Title, Content FROM PolicyDocuments WHERE Title LIKE @topic"
                 },
                 ["parameters"] = new
                 {
                     type = "object",
                     description =
                         "A flat map from placeholder name to value. Declared placeholders: key (string, exact " +
-                        "match against PolicyDocuments.Key) and topic (string, contains search against Title - " +
-                        "supply the bare search term, do not add % wildcards yourself)."
+                        "match against PolicyDocuments.`Key`) and topic (string, contains search against " +
+                        "PolicyDocuments.Title - supply the bare search term, do not add % wildcards yourself)."
                 }
             },
             required = new[] { "queryTemplate", "parameters" }
