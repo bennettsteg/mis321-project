@@ -1,8 +1,7 @@
 namespace CraftStore.Web.Models;
 
 /// <summary>
-/// A line in a Cart. Stores only the Product and the quantity: price and stock are read fresh from the
-/// Product whenever the Cart is displayed (and at Checkout), so a Cart can never hold a stale price.
+/// Stores only Product and quantity; price and stock are read fresh at display and Checkout, so never stale.
 /// </summary>
 public class CartItem
 {

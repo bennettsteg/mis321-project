@@ -5,22 +5,17 @@ namespace CraftStore.Web.Data;
 
 public class CraftStoreDbContext : DbContext
 {
-    // The strongly-typed constructor DI uses when building a plain CraftStoreDbContext directly (via
-    // AddDbContext<CraftStoreDbContext>). This must stay the *only public* constructor: if it instead took the
-    // non-generic DbContextOptions, DI would resolve that parameter by its declared (non-generic) type, which is
-    // ambiguous the moment more than one AddDbContext<T> registration exists in the same container (as of issue
-    // #43's ChatStorefrontDbContext/ChatStaffPortalDbContext) - the last-registered one would silently win for
-    // every context whose constructor declares the non-generic type, and EF Core's own runtime check
-    // ("DbContextOptions passed to the X constructor must be a DbContextOptions<X>") would then throw.
+    // Used by DI for the plain context. Must stay the *only public* constructor: taking non-generic DbContextOptions
+    // would be ambiguous with multiple AddDbContext<T> registrations (issue #43's chat contexts). The last one would
+    // silently win, and EF Core would then throw "DbContextOptions passed to the X constructor must be a
+    // DbContextOptions<X>".
     public CraftStoreDbContext(DbContextOptions<CraftStoreDbContext> options) : base(options)
     {
     }
 
-    // The constructor ChatStorefrontDbContext/ChatStaffPortalDbContext (issue #43) call instead: each passes its
-    // own DbContextOptions<TDerived> (registered via AddDbContext<TDerived> against its own read-only MySQL
-    // connection string), which only satisfies this protected, non-generic overload - never the public one above
-    // - so there is no DI ambiguity, and both subclasses reuse this one model/schema instead of duplicating
-    // OnModelCreating.
+    // Used by ChatStorefrontDbContext/ChatStaffPortalDbContext (issue #43), each passing its own
+    // DbContextOptions<TDerived> for a read-only connection. Protected, so no DI ambiguity, and subclasses reuse
+    // this model instead of duplicating OnModelCreating.
     protected CraftStoreDbContext(DbContextOptions options) : base(options)
     {
     }
@@ -43,14 +38,14 @@ public class CraftStoreDbContext : DbContext
             .Property(p => p.Price)
             .HasPrecision(10, 2);
 
-        // Optimistic concurrency on stock: EF adds "WHERE StockQuantity = <value we read>" to every stock UPDATE, so if
-        // two Checkouts buy the last unit at the same moment, the second save fails instead of overselling.
+        // Optimistic concurrency: stock UPDATEs add "WHERE StockQuantity = <value read>", so if two Checkouts buy
+        // the last unit at once, the second save fails instead of overselling.
         modelBuilder.Entity<Product>()
             .Property(p => p.StockQuantity)
             .IsConcurrencyToken();
 
         // Optimistic concurrency on Product edits (see Product.Version): a stale Staff Portal edit fails instead of
-        // silently overwriting someone else's newer change.
+        // overwriting a newer one.
         modelBuilder.Entity<Product>()
             .Property(p => p.Version)
             .IsConcurrencyToken();
@@ -103,17 +98,12 @@ public class CraftStoreDbContext : DbContext
                 .OnDelete(DeleteBehavior.Cascade);
         });
 
-        // See ADR 0006. PrimaryOwner is a generated column (Product id when IsPrimary, otherwise NULL) that exists
-        // only at the database layer - there is no CLR property for it. MySQL allows many NULLs in a unique index,
-        // so this is how the database guarantees at most one Primary Image per Product.
-        //
-        // This is VIRTUAL (computed on read), not STORED, because ticket #15 verified against real MySQL that
-        // InnoDB rejects a STORED generated column that reads a FK's own column (ProductId here) when that FK has
-        // ON DELETE CASCADE: "Cannot add foreign key constraint" (errno 1215). A VIRTUAL generated column has no
-        // such restriction and still supports a secondary unique index (MySQL 5.7+), so it gives the same guarantee
-        // without blocking cascade delete. EF Core's InMemory provider (used by this repo's test suite) does not
-        // evaluate computed columns or enforce this index; that guarantee can only be verified against real MySQL -
-        // see MySqlProductImagePrimaryConstraintTests, which runs only when a MySQL connection is configured.
+        // ADR 0006: PrimaryOwner is a database-only generated column (Product id when IsPrimary, else NULL). MySQL
+        // allows many NULLs in a unique index, so this guarantees at most one Primary Image per Product.
+        // VIRTUAL, not STORED: ticket #15 verified that InnoDB rejects a STORED generated column reading a FK column
+        // with ON DELETE CASCADE (ProductId; errno 1215 "Cannot add foreign key constraint"). VIRTUAL has no such
+        // limit and still supports a unique index (MySQL 5.7+). EF InMemory (used by tests) doesn't enforce this;
+        // only MySqlProductImagePrimaryConstraintTests verifies it, when a MySQL connection is configured.
         modelBuilder.Entity<ProductImage>(image =>
         {
             image.HasOne(i => i.Product)
@@ -127,11 +117,10 @@ public class CraftStoreDbContext : DbContext
             image.HasIndex("PrimaryOwner").IsUnique();
         });
 
-        // A Product has at most one Pending Reorder, guaranteed by the database as well as by ReorderService. Same
-        // technique as ProductImage.PrimaryOwner (ADR 0006): PendingProductId is a generated column - the Product id
-        // while Pending, otherwise NULL - with a unique index, and MySQL allows any number of NULLs in a unique index.
-        // VIRTUAL for the same reason as PrimaryOwner. The InMemory provider doesn't enforce it (the code check does);
-        // ReorderDatabaseTests verifies it on SQLite, a real relational database.
+        // At most one Pending Reorder per Product, enforced by the database as well as ReorderService. Same
+        // technique as PrimaryOwner (ADR 0006): PendingProductId is a VIRTUAL generated column (Product id while
+        // Pending, else NULL) with a unique index. InMemory doesn't enforce it (the code check does);
+        // ReorderDatabaseTests verifies it on SQLite.
         modelBuilder.Entity<Reorder>(reorder =>
         {
             reorder.HasOne(r => r.Product)
@@ -151,8 +140,8 @@ public class CraftStoreDbContext : DbContext
             reorder.Property(r => r.Status).IsConcurrencyToken();
         });
 
-        // Orders are history: deleting a Customer keeps their Orders (as Guest-like, CustomerId null), and a Product
-        // that appears on any Order cannot be deleted out from under it.
+        // Orders are history: deleting a Customer keeps their Orders (CustomerId null), and a Product on any Order
+        // cannot be deleted.
         modelBuilder.Entity<Order>(order =>
         {
             order.HasIndex(o => o.ConfirmationCode).IsUnique();

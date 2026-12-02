@@ -11,9 +11,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #33: Reporting's inventory section and Low Stock tile, over HTTP as a signed-in Manager, with the same fixed
-/// clock as ReportingTests (2026-11-15 noon, America/Chicago). Every test gets its own host and database, because
-/// each one moves stock around and the figures cover the whole catalog.
+/// Ticket #33: inventory section and Low Stock tile over HTTP as a Manager, with ReportingTests' clock (2026-11-15
+/// noon, America/Chicago). Each test has its own host and database, since tests move stock and figures cover the
+/// whole catalog.
 /// </summary>
 public class InventoryReportingTests
 {

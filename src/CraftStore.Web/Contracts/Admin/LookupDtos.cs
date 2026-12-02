@@ -8,10 +8,14 @@ public record CustomerLookupRequest([Required, MaxLength(256)] string Email);
 
 public record OrderLookupRequest([Required, MaxLength(32)] string Code);
 
-/// <summary>A Customer Lookup hit: name and Orders only. Deliberately has no email, address, phone, hash or Cart.</summary>
+/// <summary>
+/// A Customer Lookup hit: name and Orders only, deliberately no email, address, phone, hash or Cart.
+/// </summary>
 public record CustomerLookupResponse(string Name, IReadOnlyList<StaffOrderDto> Orders);
 
-/// <summary>One Order as the Users page shows it. Channel and Status are names ("InStore", "Returned"), not numbers.</summary>
+/// <summary>
+/// One Order as shown on the Users page. Channel and Status are names ("InStore", "Returned"), not numbers.
+/// </summary>
 public record StaffOrderDto(
     string ConfirmationCode,
     DateTime PlacedAtUtc,
@@ -31,5 +35,8 @@ public record StaffOrderDto(
 
 public record StaffOrderLineDto(string ProductName, decimal UnitPrice, int Quantity, decimal LineTotal);
 
-/// <summary>A plain { message } body for Staff API misses and conflicts. Lookups use one fixed message per lookup, so a miss reveals nothing.</summary>
+/// <summary>
+/// A { message } body for Staff API misses and conflicts. Each lookup uses one fixed message, so a miss reveals
+/// nothing.
+/// </summary>
 public record AdminMessage(string Message);

@@ -9,8 +9,8 @@ using Microsoft.EntityFrameworkCore.Diagnostics;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Placing an Order is all-or-nothing. These tests use SQLite in memory rather than the InMemory provider, because
-/// only a real relational database has transactions (as MySQL does), and the transaction is what is being tested.
+/// Orders are all-or-nothing. SQLite in memory, since only a relational database (like MySQL) has the transactions
+/// under test.
 /// </summary>
 public sealed class CheckoutAtomicityTests : IDisposable
 {

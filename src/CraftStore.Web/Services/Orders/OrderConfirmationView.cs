@@ -1,9 +1,8 @@
 namespace CraftStore.Web.Services.Orders;
 
 /// <summary>
-/// What the confirmation page may show about an Order. Anyone holding the Order Confirmation Code can open that
-/// page, so this deliberately leaves out the street address, ZIP code and email: only the ship-to name and city.
-/// Amounts are the ones saved on the Order, never recalculated.
+/// What the confirmation page may show. Anyone with the code can open it, so no street address, ZIP or email, only
+/// ship-to name and city. Amounts are as saved, never recalculated.
 /// </summary>
 public record OrderConfirmationView(
     string ConfirmationCode,

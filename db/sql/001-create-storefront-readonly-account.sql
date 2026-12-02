@@ -1,33 +1,19 @@
--- Storefront-context read-only MySQL account for the AI Chat Assistant (issue #42, part of #34's
--- SQL-authoring redesign).
---
--- This account is used only to execute AI-authored SELECTs for the Storefront chat endpoint
--- (Guest and signed-in-Customer identity tiers). It is granted SELECT only, on exactly the
--- tables the Storefront-context tools read today:
---
+-- Storefront chat's read-only MySQL account (issue #42, part of #34). It only runs AI-authored SELECTs for Guest and
+-- Customer chat, and is granted SELECT on exactly the tables those tools read:
 --   Products, Categories   -> Products tool
---   Orders, OrderItems     -> Orders tool (Guest confirmation-code lookup + Customer-scoped)
+--   Orders, OrderItems     -> Orders tool (Guest code lookup + Customer-scoped)
 --   PolicyDocuments        -> Policy tool
+-- No access to Customers or Staff, and no write privilege (INSERT/UPDATE/DELETE/DDL). The code-layer validator
+-- (issue #36) is the first defense against non-SELECTs; this account is the second, so even a validator bug cannot
+-- write or read outside this list.
 --
--- It deliberately has no access to Customers or Staff (no Storefront-context tool reads either
--- table) and no write privilege of any kind (INSERT/UPDATE/DELETE/DDL) - a code-layer validator
--- (issue #36) is the first line of defense against anything but a SELECT reaching the database,
--- and this account is the second: even a validator bug cannot turn into a write, or a read of a
--- table outside this list, because the database connection itself cannot do those things.
+-- Safe to re-run. Run again whenever a new Storefront tool table is added here.
 --
--- Idempotent / safe to re-run: CREATE USER IF NOT EXISTS skips if the account already exists,
--- and re-granting an already-held privilege is a no-op. Run this again any time the Storefront
--- tool set changes and needs a new table added here.
+-- Database name: assumes `craftstore` (README.md "One-Time Setup"). For another database (e.g. a disposable test
+-- one), replace `craftstore.` below first.
 --
--- Database name: this script assumes the database is named `craftstore`, matching this repo's
--- documented local/dev setup (see README.md "One-Time Setup"). If you run it against a
--- differently-named database (e.g. a disposable test database), replace `craftstore.` below
--- with that database's name first.
---
--- Password: the placeholder below is a LOCAL DEV credential only, committed deliberately -
--- consistent with this repo's existing convention of checking in non-production dev credentials
--- (see README's MYSQL_ROOT_PASSWORD and dev Staff seed accounts). Do not reuse this password, or
--- this script unmodified, against anything but a disposable local/dev MySQL instance.
+-- Password: a LOCAL DEV credential, committed deliberately like the repo's other dev credentials. Never reuse it, or
+-- this script unmodified, outside a disposable local/dev MySQL instance.
 
 CREATE USER IF NOT EXISTS 'craftstore_storefront_ro'@'%' IDENTIFIED BY 'storefront_ro_devpass';
 

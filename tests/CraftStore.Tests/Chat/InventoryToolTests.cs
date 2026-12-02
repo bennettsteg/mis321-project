@@ -9,12 +9,10 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Tool-execution tests for the Inventory tool (issue #39): no model involved, just the tool's own
-/// contract/execution against a real database. Uses SQLite in memory rather than the EF Core InMemory
-/// provider, because only a real relational provider can run the literal, ADO.NET-parameter-bound SQL a model
-/// authors - see <see cref="PolicyToolTests"/> and <see cref="CraftStore.Tests.CheckoutAtomicityTests"/> for the
-/// same rationale elsewhere in this suite. Products aren't part of <see cref="SeedData"/> (the standard catalog
-/// is dev-time generated data via ProductCatalogSeeder), so each test seeds its own Category/Product rows.
+/// Inventory tool execution (issue #39) against SQLite in memory, since only a relational provider runs the
+/// model-authored parameterized SQL (as in <see cref="PolicyToolTests"/> and
+/// <see cref="CraftStore.Tests.CheckoutAtomicityTests"/>). Products aren't in <see cref="SeedData"/>, so each test
+/// seeds its own.
 /// </summary>
 public sealed class InventoryToolTests : IDisposable
 {

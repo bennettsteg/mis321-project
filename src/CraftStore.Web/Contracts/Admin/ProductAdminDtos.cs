@@ -3,8 +3,7 @@ using System.ComponentModel.DataAnnotations;
 namespace CraftStore.Web.Contracts.Admin;
 
 /// <summary>
-/// A Product as the Staff Portal Products page lists it. Stock is shown but never edited through this page; it changes
-/// through sales and Reorders.
+/// A Product on the Staff Portal Products page. Stock is read-only here; it changes through sales and Reorders.
 /// </summary>
 public record AdminProductDto(
     int Id,
@@ -40,8 +39,8 @@ public record AdminProductListResponse(
     int LowStockThreshold);
 
 /// <summary>
-/// The editable fields of a Product, plus the <see cref="Version"/> the editor started from. There is deliberately no
-/// stock field: stock only changes through sales and Reorders, so a stock value in the body is simply ignored.
+/// Editable Product fields plus the <see cref="Version"/> the editor started from. Deliberately no stock field (it
+/// changes only through sales and Reorders), so a stock value in the body is ignored.
 /// </summary>
 public record ProductEditRequest
 {

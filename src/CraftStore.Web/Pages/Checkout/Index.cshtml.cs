@@ -7,9 +7,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CraftStore.Web.Pages.Checkout;
 
 /// <summary>
-/// The Checkout page (/Checkout): contact email, shipping address and the simulated card, beside an order summary.
-/// Open to Guests and Customers alike. The form is a plain POST (antiforgery-validated by Razor Pages); all the
-/// real work and every re-check happens in <see cref="ICheckoutService"/>.
+/// /Checkout: contact email, shipping address, simulated card and order summary, for Guests and Customers. A plain
+/// antiforgery-validated POST; <see cref="ICheckoutService"/> does the work and all re-checks.
 /// </summary>
 public class IndexModel(ICartService cartService, ICheckoutService checkoutService) : PageModel
 {
@@ -71,7 +70,7 @@ public class IndexModel(ICartService cartService, ICheckoutService checkoutServi
         }
     }
 
-    /// <summary>Re-displays the form with fresh totals. The card number and security code are never echoed back into the page.</summary>
+    /// <summary>Re-displays the form with fresh totals, never echoing card number or security code.</summary>
     private async Task<IActionResult> ShowAgainAsync(CartOwner owner)
     {
         Cart = await cartService.GetCartAsync(owner);
@@ -83,7 +82,7 @@ public class IndexModel(ICartService cartService, ICheckoutService checkoutServi
         return Page();
     }
 
-    /// <summary>Checkout only opens for a Cart that can be bought exactly as it is; otherwise the Cart page explains why.</summary>
+    /// <summary>Checkout opens only for a Cart buyable as-is; otherwise the Cart page explains why.</summary>
     private IActionResult? SendBackToCart()
     {
         if (Cart.Lines.Count == 0)

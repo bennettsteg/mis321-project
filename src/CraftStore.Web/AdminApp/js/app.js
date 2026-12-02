@@ -1,18 +1,16 @@
-// Staff Portal shell: one stored copy of state, one refresh() that re-renders from it.
-//
+// Staff Portal shell: one copy of state, one refresh() that re-renders from it.
 //   state.status      "loading" | "ready" | "error"
-//   state.me          { email, role } of the signed-in Staff member (from /api/admin/me)
-//   state.screen      the active screen definition, derived from the location hash and the Role
-//   state.screenData  { [screenId]: that screen's single stored copy of its data }
+//   state.me          { email, role } of the signed-in Staff member (/api/admin/me)
+//   state.screen      active screen definition, from the location hash and Role
+//   state.screenData  { [screenId]: that screen's data }
+// Event handlers change state and call refresh(); render functions do neither. The chat widget is mounted outside
+// #app, so re-rendering never touches it.
 //
-// Event handlers change state and call refresh(); render functions never do either. The chat widget is mounted by
-// its own script outside #app, so re-rendering never touches it.
-//
-// Screens hook in through optional members (see screens.js):
-//   load(ctx)              called when the screen is shown; fetches into its data and calls refresh()
-//   leave(data)            called when another screen is shown; stops timers (e.g. Reporting's polling)
-//   actions[name](ctx)     called for a submitted form[data-action=name], a clicked button[data-action=name]
-//                          (other than type=submit), or an input/change on [data-input-action=name]
+// Optional screen hooks (see screens.js):
+//   load(ctx)              screen shown; fetch into its data and call refresh()
+//   leave(data)            another screen shown; stop timers (e.g. Reporting's polling)
+//   actions[name](ctx)     submitted form[data-action=name], clicked non-submit button[data-action=name], or
+//     input/change on [data-input-action=name]
 // Every ctx is { data, api, refresh } plus `form` (submit) or `target` (click, input).
 
 import * as api from "./api.js";
@@ -29,8 +27,8 @@ const state = {
 };
 
 /**
- * Re-renders from state. Rendering replaces the DOM, so the focused field (by id) and its caret are put back
- * afterwards; otherwise typing in a search box that filters as you type would lose focus on every key.
+ * Re-renders from state. Rendering replaces the DOM, so the focused field (by id) and caret are restored;
+ * otherwise a filter-as-you-type box would lose focus on every key.
  */
 function refresh() {
   const active = document.activeElement;

@@ -9,9 +9,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #31: Reorders from the Products page, through the real endpoints as a signed-in Manager. Each test works on
-/// its own Product id from the seeded catalog, because the factory (and its database) is shared by the class. The
-/// database-level guarantees (the unique index, atomic receive under a concurrent sale) are in ReorderDatabaseTests.
+/// Ticket #31: Reorder endpoints as a Manager. Each test uses its own Product (shared factory). Database guarantees
+/// are in ReorderDatabaseTests.
 /// </summary>
 public class ReorderTests : IClassFixture<CraftStoreWebApplicationFactory>
 {

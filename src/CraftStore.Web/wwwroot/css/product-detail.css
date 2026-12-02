@@ -1,4 +1,5 @@
-/* Product Detail Page: breadcrumb, gallery, buy box, and the "More in this Category" row. Tokens only (see tokens.css / DESIGN.md). */
+/* Product Detail Page: breadcrumb, gallery, buy box, "More in this Category". Tokens only (tokens.css /
+   DESIGN.md). */
 
 .breadcrumb {
   padding: var(--spacing-lg) var(--spacing-lg) 0;

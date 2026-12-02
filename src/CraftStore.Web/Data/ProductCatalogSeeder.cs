@@ -9,15 +9,12 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Web.Data;
 
 /// <summary>
-/// Loads the standard 100-Product, 10-Category test/dev catalog from a checked-in JSON file and inserts whichever
-/// Products are missing (matched by id), so it is safe to run on every startup. Follows the same dev-startup
-/// precedent as <see cref="DevStaffSeeder"/> rather than the model's HasData seed (see <see cref="SeedData"/> for
-/// why): this is large, generated test/dev data, not the kind of thing that belongs permanently in migration
-/// history. The catalog's ten Categories ARE seeded via HasData (see <see cref="SeedData"/>) since they keep fixed,
-/// hand-picked ids; only the 100 Products come from this seeder. It also generates each Product's placeholder
-/// pictures (see ADR 0006 and <see cref="Models.ProductImage"/>) through <see cref="IProductImageStore"/>, one to
-/// four small category-tinted SVGs per Product with exactly one marked primary - skipping any Product that already
-/// has pictures, so re-seeding never duplicates them.
+/// Loads the standard 100-Product, 10-Category test/dev catalog from checked-in JSON, inserting Products missing by
+/// id, so it's safe on every startup. A dev-startup seeder like <see cref="DevStaffSeeder"/>, not HasData, since
+/// large generated data doesn't belong in migrations (see <see cref="SeedData"/>). The Categories ARE HasData-seeded
+/// (fixed ids). Also generates 1-4 category-tinted SVG placeholder pictures per Product, exactly one primary (ADR
+/// 0006, <see cref="Models.ProductImage"/>), via <see cref="IProductImageStore"/>, skipping Products that already
+/// have pictures.
 /// </summary>
 public static class ProductCatalogSeeder
 {
@@ -30,13 +27,13 @@ public static class ProductCatalogSeeder
     };
 
     /// <summary>
-    /// Adds whichever standard-catalog Products are missing (matched by id) and generates placeholder pictures for
-    /// any Product that doesn't already have at least one; safe to run on every startup.
+    /// Adds missing standard-catalog Products (by id) and placeholder pictures for Products with none; safe on every
+    /// startup.
     /// </summary>
     public static async Task EnsureSeededAsync(CraftStoreDbContext db, IProductImageStore imageStore, ILogger logger)
     {
-        // A non-relational provider (the in-memory one used by tests) has no migrations: create it (with the
-        // model's Category seed) first.
+        // Non-relational providers (in-memory, in tests) have no migrations, so create the database (with Category
+        // seed) first.
         if (!db.Database.IsRelational())
             await db.Database.EnsureCreatedAsync();
 
@@ -83,8 +80,7 @@ public static class ProductCatalogSeeder
 
         foreach (var product in productsNeedingImages)
         {
-            // Deterministic per Product (not System.Random), so the same catalog always gets the same reproducible
-            // picture counts - matching the "reproducible spread" the rest of the standard catalog aims for.
+            // Deterministic per Product (not System.Random), so picture counts are reproducible.
             var imageCount = 1 + new Random(product.Id).Next(4);
 
             for (var sortOrder = 0; sortOrder < imageCount; sortOrder++)
@@ -123,7 +119,7 @@ public static class ProductCatalogSeeder
             """;
     }
 
-    /// <summary>A distinct, deterministic tint per Category id (ten Categories spread evenly around the hue wheel).</summary>
+    /// <summary>A distinct, deterministic tint per Category id (ten spread around the hue wheel).</summary>
     private static string CategoryTintHex(int categoryId, int lightness)
     {
         var hue = (categoryId - 1) * 36 % 360;
@@ -165,7 +161,7 @@ public static class ProductCatalogSeeder
         return p;
     }
 
-    /// <summary>Reads and deserializes the checked-in standard catalog JSON (embedded so the working directory never matters).</summary>
+    /// <summary>Reads the standard catalog JSON (embedded, so the working directory doesn't matter).</summary>
     public static IReadOnlyList<CatalogEntry> LoadCatalog()
     {
         var assembly = typeof(ProductCatalogSeeder).Assembly;

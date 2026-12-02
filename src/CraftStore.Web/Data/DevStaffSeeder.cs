@@ -5,9 +5,9 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Web.Data;
 
 /// <summary>
-/// Development-only Staff accounts (Staff have no registration flow): a Manager and a Cashier whose passwords are
-/// published in the README. They are inserted at startup, and only in Development, never through the model's HasData
-/// seed: HasData lands in migrations, which would carry the public credentials into production.
+/// Development-only Manager and Cashier accounts (Staff can't register) with passwords published in the README.
+/// Inserted at startup in Development only, never via HasData, which would put public credentials into migrations
+/// and production.
 /// </summary>
 public static class DevStaffSeeder
 {
@@ -19,7 +19,8 @@ public static class DevStaffSeeder
     /// <summary>Adds whichever dev accounts are missing (matched by email); safe to run on every startup.</summary>
     public static async Task EnsureSeededAsync(CraftStoreDbContext db, IPasswordHasher hasher, ILogger logger)
     {
-        // A non-relational provider (the in-memory one used by tests) has no migrations: create it (with the model seed) first.
+        // Non-relational providers (in-memory, in tests) have no migrations, so create the database (with model
+        // seed) first.
         if (!db.Database.IsRelational())
             await db.Database.EnsureCreatedAsync();
 

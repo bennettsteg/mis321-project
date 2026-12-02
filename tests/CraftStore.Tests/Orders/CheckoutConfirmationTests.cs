@@ -4,8 +4,8 @@ using System.Text.RegularExpressions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The whole flow end to end through the real host, as a Guest and as a Customer: add to Cart, check out, land on
-/// the confirmation page. Also what that page shows (and must not show) and how it handles a bad code.
+/// Guest and Customer flows end to end (Cart, checkout, confirmation), plus what the page shows, hides, and does
+/// with a bad code.
 /// </summary>
 public class CheckoutConfirmationTests : CartTestBase
 {

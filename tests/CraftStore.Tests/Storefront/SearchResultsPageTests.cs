@@ -4,9 +4,8 @@ using System.Text.RegularExpressions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// HTTP-level tests for the Search Results Page (GLOSSARY.md): the renamed/extended `/SearchResults` Razor Page.
-/// Filter/search state lives entirely in the query string, so "survives reload" is proven by re-requesting the same
-/// URL and getting the same rendered state back - there is no server-side session to lose.
+/// <c>/SearchResults</c> tests. Filter state is all in the query string, so surviving reload is proven by
+/// re-requesting the URL.
 /// </summary>
 public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
@@ -30,8 +29,8 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
         Assert.Contains("$18.31", html);
         Assert.Contains("Aisle 5", html);
 
-        // id 100, last Category (Floral & Garden) - that Category has only 16 Products (fewer than one page of
-        // 24, ticket #17), so filtering to it keeps this assertion independent of pagination/sort order.
+        // id 100 is in Floral &amp; Garden, which has only 16 Products (under one page of 24, ticket #17), so
+        // filtering to it avoids pagination/sort effects.
         var floralCategory = await GetHtmlAsync("/SearchResults?categoryId=10");
         Assert.Contains("Floral Pick Assortment - Deluxe", floralCategory);
     }
@@ -88,8 +87,7 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
         // 24 per page (ticket #17's pagination), but the count and Category list reflect the whole catalog.
         Assert.Equal(24, Regex.Matches(html, "product-card__name\">").Count);
 
-        // Scoped to the filter sidebar's own Category select - the top bar's Search box carries its own
-        // independent Category select, so counting <option value="\d+"> across the whole page would double-count.
+        // Scoped to the sidebar select: the top bar has its own Category select, which would double-count.
         var sidebarSelect = Regex.Match(html, @"<select id=""category-filter""[^>]*>.*?</select>", RegexOptions.Singleline).Value;
         Assert.Equal(10, Regex.Matches(sidebarSelect, "<option value=\"\\d+\"").Count); // one <option> per Category, plus "All categories"
         Assert.Contains("100 results", html);
@@ -227,9 +225,8 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
     [Fact]
     public async Task TopBar_Search_AfterFollowingACategoryLinkWithNoSearchYet_DoesNotPreselectThatCategory()
     {
-        // Arriving via a bare Category link (the category strip, or a Landing Page category card) sets
-        // categoryId with no searchText. The dropdown must not silently reflect that Category, or a shopper who
-        // then types into the top-bar search box would unknowingly scope their search to it.
+        // A bare Category link sets categoryId without searchText; the dropdown must not reflect it, or a later
+        // search would be silently scoped.
         var html = await GetHtmlAsync("/SearchResults?categoryId=1");
 
         var form = Regex.Match(html, @"<form class=""top-bar__search""[^>]*>.*?</form>", RegexOptions.Singleline).Value;
@@ -293,8 +290,7 @@ public class SearchResultsPageTests : IClassFixture<CraftStoreWebApplicationFact
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
 
-    // Sort tests (ticket #17). Expected orderings below are computed independently from
-    // src/CraftStore.Web/Data/Catalog/standard-catalog.json, not derived from the sorting code itself.
+    // Sort tests (ticket #17): expected orders are computed from standard-catalog.json, not the sorting code.
 
     [Fact]
     public async Task SearchResults_DefaultSort_PutsFeaturedProductsBeforeNonFeaturedOnes()

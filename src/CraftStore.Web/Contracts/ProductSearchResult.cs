@@ -1,7 +1,7 @@
 namespace CraftStore.Web.Contracts;
 
 /// <summary>
-/// A page of catalog search results. <see cref="TotalCount"/> is always the total number of Products matching the
-/// filter, not the number of items in <see cref="Items"/> — ticket #17's pagination relies on that distinction.
+/// A page of search results. <see cref="TotalCount"/> counts all matches, not <see cref="Items"/> - pagination
+/// (ticket #17) relies on this.
 /// </summary>
 public record ProductSearchResult(IReadOnlyList<ProductDto> Items, int TotalCount);

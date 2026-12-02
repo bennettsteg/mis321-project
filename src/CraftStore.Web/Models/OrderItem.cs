@@ -1,9 +1,6 @@
 namespace CraftStore.Web.Models;
 
-/// <summary>
-/// A line in an Order. Name and price are copies taken at purchase time (a CartItem, by contrast, always reads
-/// the Product's current price), so the Order reads the same forever.
-/// </summary>
+/// <summary>Name and price are copied at purchase (unlike a CartItem, which reads the current price).</summary>
 public class OrderItem
 {
     public int Id { get; set; }

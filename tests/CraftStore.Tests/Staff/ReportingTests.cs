@@ -8,9 +8,9 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #32: the Reporting KPI and sales endpoints, over HTTP as a signed-in Manager, against a known set of Orders
-/// and a fixed clock, so every expected figure can be worked out by hand below. The store is in America/Chicago
-/// (UTC-6 in November): "now" is 2026-11-15 18:00 UTC = noon local, and the store's day began at 06:00 UTC.
+/// Ticket #32: KPI and sales endpoints as a Manager, with known Orders and a fixed clock so figures can be checked
+/// by hand. Store is America/Chicago (UTC-6 in November): "now" is 2026-11-15 18:00 UTC = noon local; the day began
+/// 06:00 UTC.
 /// </summary>
 public class ReportingTests : IClassFixture<ReportingTests.ReportingFactory>
 {

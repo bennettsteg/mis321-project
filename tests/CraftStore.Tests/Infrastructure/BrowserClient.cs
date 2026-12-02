@@ -5,9 +5,8 @@ using Microsoft.AspNetCore.Mvc.Testing;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Browser-like helpers over the shared <see cref="CraftStoreWebApplicationFactory"/>: an HTTPS client that keeps
-/// cookies but does not follow redirects, plus form posting that first fetches the page's antiforgery token.
-/// Real logins only; there is no fake auth handler.
+/// Browser-like helpers: an HTTPS client that keeps cookies, doesn't follow redirects, and posts forms with a
+/// fetched antiforgery token. Real logins, no fake auth handler.
 /// </summary>
 public static class BrowserClient
 {
@@ -16,8 +15,7 @@ public static class BrowserClient
         RegexOptions.IgnoreCase);
 
     /// <summary>
-    /// Secure cookies are only sent back over https, so the client's base address is https.
-    /// Redirects are not followed so tests can assert on them.
+    /// https because Secure cookies need it; redirects aren't followed so tests can assert on them.
     /// </summary>
     public static HttpClient CreateBrowser(this CraftStoreWebApplicationFactory factory) =>
         factory.CreateClient(new WebApplicationFactoryClientOptions
@@ -39,8 +37,8 @@ public static class BrowserClient
     }
 
     /// <summary>
-    /// Fetches the form at <paramref name="url"/> for its antiforgery token, then POSTs the fields to
-    /// <paramref name="postUrl"/> (default: the same URL).
+    /// Gets the antiforgery token from <paramref name="url"/>, then POSTs to <paramref name="postUrl"/> (default:
+    /// same URL).
     /// </summary>
     public static async Task<HttpResponseMessage> SubmitFormAsync(
         this HttpClient client, string url, IDictionary<string, string> fields, string? postUrl = null)
@@ -51,7 +49,7 @@ public static class BrowserClient
         return await client.PostAsync(postUrl ?? url, content);
     }
 
-    /// <summary>Logs a seeded Customer in through the real /Account/Login form; the client keeps the resulting cookie.</summary>
+    /// <summary>Logs a seeded Customer in via /Account/Login; the client keeps the cookie.</summary>
     public static async Task<HttpResponseMessage> LoginCustomerAsync(this HttpClient client, string email, string password)
     {
         var response = await client.SubmitFormAsync("/Account/Login", new Dictionary<string, string>
@@ -63,7 +61,7 @@ public static class BrowserClient
         return response;
     }
 
-    /// <summary>Logs a Staff member in through the real /admin/login form; the client keeps the resulting Staff cookie.</summary>
+    /// <summary>Logs Staff in via /admin/login; the client keeps the Staff cookie.</summary>
     public static async Task<HttpResponseMessage> LoginStaffAsync(this HttpClient client, string email, string password)
     {
         var response = await client.SubmitFormAsync("/admin/login", new Dictionary<string, string>

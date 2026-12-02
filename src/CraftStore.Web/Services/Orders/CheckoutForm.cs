@@ -3,9 +3,9 @@ using System.ComponentModel.DataAnnotations;
 namespace CraftStore.Web.Services.Orders;
 
 /// <summary>
-/// What the shopper types at Checkout: contact email, shipping address and the simulated card. The attributes are
-/// the simple field rules; <see cref="DemoCard"/> adds the card checks that need code (card number checksum, expiry).
-/// The Checkout page binds to this class, and <see cref="CheckoutService"/> validates it again before placing an Order.
+/// Checkout input: contact email, shipping address and simulated card. Attributes cover simple rules;
+/// <see cref="DemoCard"/> adds checksum and expiry checks. Bound by the Checkout page and re-validated by
+/// <see cref="CheckoutService"/>.
 /// </summary>
 public class CheckoutForm
 {

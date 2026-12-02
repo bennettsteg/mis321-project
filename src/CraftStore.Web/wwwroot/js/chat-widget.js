@@ -1,9 +1,7 @@
 (function () {
-  // Staff Portal pages load this same script with data-chat-context="staff" (see _AdminLayout.cshtml and
-  // AdminApp/index.html) so it talks to the Staff-Portal-tier chat endpoint instead of the Storefront one -
-  // without this, the widget always posted to /api/chat, which only ever resolves Guest/Customer tier, so a
-  // signed-in Manager's questions were answered as if they were a customer and Manager-only tools (e.g.
-  // InventoryTool) were never even offered to the model, regardless of their Staff cookie.
+  // Staff pages load this script with data-chat-context="staff" (_AdminLayout.cshtml, AdminApp/index.html) to use
+  // the Staff chat endpoint. Otherwise /api/chat treats a Manager as Guest/Customer and never offers Manager-only
+  // tools.
   const isStaffContext = document.currentScript?.dataset.chatContext === "staff";
   const CHAT_API_URL = isStaffContext ? "/api/admin/chat" : "/api/chat";
   const ANTIFORGERY_URL = "/api/admin/me";
@@ -100,9 +98,8 @@
     if (!panelEl.hidden) inputEl.focus();
   }
 
-  // The launcher icon and the header's "x" both only hide/show the panel - the conversation (and its history)
-  // persists across either. The header's "new chat" button is the only way to actually start over: it clears
-  // the in-memory and saved conversation, leaving the panel open on a fresh greeting.
+  // The launcher and "x" only hide/show the panel, keeping the conversation. Only "new chat" clears it (memory and
+  // saved), leaving the panel open with a fresh greeting.
   function startNewChat() {
     conversation.length = 0;
     messagesEl.innerHTML = "";
@@ -144,10 +141,8 @@
     });
   }
 
-  // The Staff Portal requires every unsafe /api/admin/* request to carry an antiforgery token (see
-  // AdminApiController's [AutoValidateAntiforgeryToken]), issued by GET /api/admin/me - same convention
-  // AdminApp/js/api.js uses, duplicated minimally here rather than importing that module, since this script
-  // loads as a plain <script>, not an ES module, and is also shared with the unauthenticated Storefront.
+  // Unsafe /api/admin/* requests need an antiforgery token from GET /api/admin/me. Duplicated from
+  // AdminApp/js/api.js because this is a plain script (not a module), also used by the Storefront.
   async function getAntiforgeryToken() {
     if (antiforgeryToken) return antiforgeryToken;
     const response = await fetch(ANTIFORGERY_URL, { credentials: "same-origin", headers: { Accept: "application/json" } });

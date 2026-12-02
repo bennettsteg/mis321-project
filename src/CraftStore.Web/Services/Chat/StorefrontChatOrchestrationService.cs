@@ -5,10 +5,9 @@ using Microsoft.Extensions.Logging;
 namespace CraftStore.Web.Services.Chat;
 
 /// <summary>
-/// The concrete <see cref="IStorefrontChatOrchestrationService"/> registered in DI (issue #43) - adds nothing to
-/// <see cref="ChatOrchestrationService"/> beyond declaring that interface, so it can be constructed (in
-/// <c>Program.cs</c>) with <see cref="ChatToolSets.ForStorefront"/>'s tool set and registered under a service
-/// type <see cref="CraftStore.Web.Controllers.ChatController"/> alone depends on.
+/// DI implementation of <see cref="IStorefrontChatOrchestrationService"/> (issue #43). Adds only the interface, so
+/// <c>Program.cs</c> can register it with <see cref="ChatToolSets.ForStorefront"/>'s tools under a type only
+/// <see cref="CraftStore.Web.Controllers.ChatController"/> uses.
 /// </summary>
 public sealed class StorefrontChatOrchestrationService(
     IChatModelClient modelClient, IReadOnlyList<IChatTool> tools, ILogger<ChatOrchestrationService> logger)

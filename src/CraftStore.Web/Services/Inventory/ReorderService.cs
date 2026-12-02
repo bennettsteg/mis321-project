@@ -13,7 +13,7 @@ public enum ReorderOutcome
     /// <summary>Create: the Product already has a Pending Reorder.</summary>
     AlreadyPending,
 
-    /// <summary>Receive / Cancel: the Reorder was already Received or Cancelled (perhaps a moment ago, by someone else).</summary>
+    /// <summary>Receive / Cancel: already Received or Cancelled (maybe just now, by someone else).</summary>
     NotPending,
 
     InvalidQuantity
@@ -23,8 +23,8 @@ public enum ReorderOutcome
 public record ReorderResult(ReorderOutcome Outcome, int? ProductId = null);
 
 /// <summary>
-/// Reorders (Manager only): request a restock, mark it Received (adds the quantity to stock) or Cancel it (stock
-/// untouched). At most one Pending Reorder per Product. See GLOSSARY.md (Reorder).
+/// Reorders (Manager only): request, mark Received (adds stock) or Cancel (stock untouched). At most one Pending per
+/// Product. See GLOSSARY.md (Reorder).
 /// </summary>
 public interface IReorderService
 {
@@ -38,8 +38,8 @@ public class ReorderService(CraftStoreDbContext db, TimeProvider clock, ILogger<
     public const int MaxQuantity = 10_000;
 
     /// <summary>
-    /// The quantity the Reorder form starts with: enough to bring stock up to four times the Low Stock threshold
-    /// (20 units today), and never less than twice the threshold, so even a well-stocked Product gets a useful number.
+    /// Form's default quantity: enough to reach four times the Low Stock threshold (20 today), at least twice the
+    /// threshold.
     /// </summary>
     public static int SuggestedQuantity(int stockQuantity) =>
         Math.Max(LowStock.Threshold * 4 - Math.Max(stockQuantity, 0), LowStock.Threshold * 2);
@@ -68,8 +68,8 @@ public class ReorderService(CraftStoreDbContext db, TimeProvider clock, ILogger<
         }
         catch (DbUpdateException)
         {
-            // Two Managers clicked Reorder at the same moment: both passed the check above, and the database's unique
-            // index on PendingProductId refused the second insert.
+            // Concurrent Reorder: both passed the check above, and the unique index on PendingProductId refused the
+            // second insert.
             db.ChangeTracker.Clear();
             return new(ReorderOutcome.AlreadyPending, productId);
         }
@@ -102,9 +102,9 @@ public class ReorderService(CraftStoreDbContext db, TimeProvider clock, ILogger<
     }
 
     /// <summary>
-    /// The real path (MySQL). One transaction: claim the Reorder (Pending -> Received, only if still Pending, so a
-    /// double click can't add the stock twice), then a single <c>StockQuantity = StockQuantity + n</c> UPDATE. Nothing
-    /// reads stock first, so a sale saved at the same moment is never overwritten.
+    /// Real (MySQL) path, in one transaction: claim the Reorder (Pending -> Received only if still Pending, so a
+    /// double click can't add twice), then <c>StockQuantity = StockQuantity + n</c>. Nothing reads stock first, so a
+    /// concurrent sale isn't overwritten.
     /// </summary>
     private async Task<bool> ReceiveAtomicallyAsync(int reorderId, int productId, int quantity, DateTime now, string staffEmail)
     {
@@ -128,9 +128,8 @@ public class ReorderService(CraftStoreDbContext db, TimeProvider clock, ILogger<
     }
 
     /// <summary>
-    /// Fallback for the non-relational InMemory provider the HTTP tests use, which has no ExecuteUpdate. Same guarantee
-    /// by other means: StockQuantity and Reorder.Status are concurrency tokens, so a sale saved in between makes this
-    /// save fail and it retries from a fresh read, rather than writing a stale total.
+    /// Fallback for InMemory (HTTP tests), which lacks ExecuteUpdate. StockQuantity and Reorder.Status are
+    /// concurrency tokens, so a sale in between fails the save and it retries from a fresh read.
     /// </summary>
     private async Task<bool> ReceiveTrackedAsync(int reorderId, DateTime now, string staffEmail)
     {

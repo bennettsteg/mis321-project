@@ -16,15 +16,16 @@ public record CartView(IReadOnlyList<CartLineView> Lines)
     public OrderTotals Totals => OrderPricing.For(Subtotal);
 
     /// <summary>
-    /// Checkout is open only when the Cart can be bought exactly as saved: not empty, nothing sold out, and no line
-    /// whose quantity stock has since reduced. The shopper fixes those on the Cart page first (remove, or Update).
+    /// Checkout needs a Cart buyable as saved: not empty, nothing sold out, no line stock has since reduced. The
+    /// shopper fixes those on the Cart page first.
     /// </summary>
     public bool CanCheckout => Lines.Count > 0 && !Lines.Any(l => l.OutOfStock || l.LimitedByStock);
 }
 
-/// <param name="Quantity">The stored quantity limited to current stock, so it never exceeds what the store has.</param>
-/// <param name="Stock">Current stock of the Product.</param>
-/// <param name="StoredQuantity">What was saved in the Cart; higher than <paramref name="Quantity"/> only when stock has since dropped.</param>
+/// <param name="Quantity">Stored quantity capped at current stock.</param>
+/// <param name="Stock">Current Product stock.</param>
+/// <param name="StoredQuantity">Saved Cart quantity; exceeds <paramref name="Quantity"/> only if stock
+/// dropped.</param>
 public record CartLineView(int ProductId, string Name, string Aisle, decimal UnitPrice, int Quantity, int Stock, int StoredQuantity)
 {
     public decimal LineTotal => UnitPrice * Quantity;

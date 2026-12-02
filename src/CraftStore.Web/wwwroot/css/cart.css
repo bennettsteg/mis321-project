@@ -172,7 +172,7 @@
   outline-offset: 2px;
 }
 
-/* {component.button-primary}: the one primary CTA on the page (same treatment as the product card's Add to cart) */
+/* {component.button-primary}: the page's one primary CTA (as on the product card) */
 .cart__button-primary {
   display: inline-block;
   background: var(--color-primary);

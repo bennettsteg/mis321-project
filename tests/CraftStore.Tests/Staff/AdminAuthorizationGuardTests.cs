@@ -7,12 +7,12 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Fails whenever a Staff API endpoint is added without a deliberate policy. To add an endpoint under /api/admin,
-/// add it to <see cref="ExpectedPolicies"/> with the policy it must carry.
+/// Fails if a Staff API endpoint lacks a deliberate policy: add each /api/admin endpoint to
+/// <see cref="ExpectedPolicies"/>.
 /// </summary>
 public class AdminAuthorizationGuardTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
-    /// <summary>The explicit expected-policy map. Includes the test-only endpoints from <see cref="AdminTestController"/>.</summary>
+    /// <summary>Expected policy per endpoint, including test-only <see cref="AdminTestController"/> ones.</summary>
     private static readonly Dictionary<string, ExpectedAccess> ExpectedPolicies = new()
     {
         ["GET /api/admin/me"] = ExpectedAccess.StaffOnly,
@@ -32,9 +32,8 @@ public class AdminAuthorizationGuardTests : IClassFixture<CraftStoreWebApplicati
         ["GET /api/admin/reports/inventory"] = ExpectedAccess.ManagerOnly,
         ["GET /api/admin/reports/filters"] = ExpectedAccess.ManagerOnly,
         ["GET /api/admin/reports/inventory/export"] = ExpectedAccess.ManagerOnly,
-        // Issue #43: the Staff Portal chat endpoint - Cashier and Manager both reach it (Inventory is gated
-        // inside the chat tool set itself, not at the controller/policy level), so it carries the same
-        // StaffOnly policy as every other Staff-Portal-wide endpoint, not ManagerOnly.
+        // Issue #43: Staff chat is StaffOnly (Cashier and Manager); Inventory is gated within the tool set, not by
+        // policy.
         ["POST /api/admin/chat"] = ExpectedAccess.StaffOnly
     };
 

@@ -1,8 +1,8 @@
 namespace CraftStore.Web.Services.Orders;
 
 /// <summary>
-/// Simulated payment. Nothing is charged and no payment gateway is called: a card is "accepted" when it is
-/// well-formed (a real card number checksum and an expiry that has not passed). Only the last four digits are kept.
+/// Simulated payment, no gateway or charge: a card is "accepted" if well-formed (Luhn checksum, unexpired). Only the
+/// last four digits are kept.
 /// Test card: 4242 4242 4242 4242, any future expiry, any 3-digit code.
 /// </summary>
 public static class DemoCard
@@ -11,15 +11,15 @@ public static class DemoCard
     public static string Digits(string cardNumber) =>
         new(cardNumber.Where(c => c is not (' ' or '-')).ToArray());
 
-    /// <summary>13 to 19 digits that pass the Luhn checksum, the check-digit rule every real card number follows.</summary>
+    /// <summary>13-19 digits passing the Luhn checksum used by real card numbers.</summary>
     public static bool IsValidNumber(string cardNumber)
     {
         var digits = Digits(cardNumber);
         if (digits.Length is < 13 or > 19 || !digits.All(char.IsAsciiDigit))
             return false;
 
-        // Luhn: from the right, double every second digit (subtracting 9 if that makes it two digits), then add
-        // everything up. A valid number's sum ends in 0. This catches most typos, like one wrong or swapped digit.
+        // Luhn: from the right, double every second digit (minus 9 if two digits) and sum; valid sums end in 0.
+        // Catches most typos, like a wrong or swapped digit.
         var sum = 0;
         for (var i = 0; i < digits.Length; i++)
         {
@@ -35,7 +35,7 @@ public static class DemoCard
         return sum % 10 == 0;
     }
 
-    /// <summary>A card is good through the last day of its expiry month, so "10/26" is still valid all of October 2026.</summary>
+    /// <summary>Valid through the last day of the expiry month: "10/26" works all of October 2026.</summary>
     public static bool IsExpired(string mmYy, DateTimeOffset now)
     {
         var parts = mmYy.Split('/', StringSplitOptions.TrimEntries);

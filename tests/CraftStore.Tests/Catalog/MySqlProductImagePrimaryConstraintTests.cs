@@ -6,22 +6,15 @@ using Xunit.Abstractions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Verifies, against a real MySQL instance via the project's Pomelo provider, the guarantee ADR 0006 and ticket
-/// #14 describe but that EF Core's InMemory provider (used everywhere else in this suite) cannot prove: at most
-/// one Primary Image per Product, enforced by a generated <c>PrimaryOwner</c> column with a unique index (see
-/// <see cref="CraftStoreDbContext"/>'s configuration of <see cref="ProductImage"/>).
-///
-/// Every test here is skipped - cleanly, via <see cref="SkipUnlessMySqlConfiguredAsync"/> - unless the
-/// <c>CRAFTSTORE_MYSQL_TEST_CONNECTION</c> environment variable names a real MySQL connection string. xUnit 2.9.3
-/// (this project's version) has no built-in conditional skip and no Skippable-style package is referenced, so
-/// this is a plain runtime check at the top of each test that writes to test output and returns early - see
-/// README.md "Verifying the one-Primary-Image rule on real MySQL" for how to set the variable and run these.
-///
-/// While investigating this ticket, running the (then-)migration against a clean real MySQL database failed with
-/// "Cannot add foreign key constraint" (MySQL errno 1215): InnoDB rejects a STORED generated column that reads a
-/// cascade-deleted foreign key's own column. <see cref="CraftStoreDbContext"/> now configures PrimaryOwner as
-/// VIRTUAL instead, which has no such restriction and still supports the unique index - these tests prove that
-/// fix against a live database rather than just asserting it compiles.
+/// Verifies on real MySQL (Pomelo) what InMemory can't: at most one Primary Image per Product, via the generated
+/// <c>PrimaryOwner</c> column's unique index (ADR 0006, ticket #14; see <see cref="CraftStoreDbContext"/>'s
+/// <see cref="ProductImage"/> configuration).
+/// Tests skip (a runtime check via <see cref="SkipUnlessMySqlConfiguredAsync"/>, since xUnit 2.9.3 has no
+/// conditional skip) unless <c>CRAFTSTORE_MYSQL_TEST_CONNECTION</c> is set; see README.md "Verifying the
+/// one-Primary-Image rule on real MySQL".
+/// The original STORED column failed on real MySQL with errno 1215 "Cannot add foreign key constraint" (InnoDB
+/// rejects STORED columns reading a cascade-deleted FK). PrimaryOwner is now VIRTUAL, which still supports the
+/// unique index; these tests prove it live.
 /// </summary>
 public class MySqlProductImagePrimaryConstraintTests
 {
@@ -32,16 +25,13 @@ public class MySqlProductImagePrimaryConstraintTests
     public MySqlProductImagePrimaryConstraintTests(ITestOutputHelper output) => _output = output;
 
     /// <summary>
-    /// Returns the configured connection string, or null if these tests should be skipped. Reads only the
-    /// environment variable - never a committed file - so no real credential can end up checked in.
+    /// The connection string, or null to skip. Read only from the environment, so no credential is checked in.
     /// </summary>
     private static string? GetConfiguredConnectionString() =>
         Environment.GetEnvironmentVariable(ConnectionStringEnvVar);
 
     /// <summary>
-    /// The skip gate every test method calls first. Returns null (meaning "skip") after writing an explanatory
-    /// line to test output when no connection string is configured; otherwise returns a ready-to-use context
-    /// whose schema is guaranteed up to date (migrations applied).
+    /// Skip gate: returns null (after logging why) if unconfigured, else a context with migrations applied.
     /// </summary>
     private async Task<CraftStoreDbContext?> SkipUnlessMySqlConfiguredAsync()
     {
@@ -132,9 +122,8 @@ public class MySqlProductImagePrimaryConstraintTests
 
             context.ProductImages.Add(NewImage(product.Id, isPrimary: true, storageKey: "second.svg"));
 
-            // EF Core has no client-side knowledge of the shadow PrimaryOwner column or its unique index - it
-            // sends the INSERT and the exception below comes from MySQL rejecting the duplicate key, proving the
-            // database-level constraint rather than any check-before-save on the .NET side.
+            // EF knows nothing of PrimaryOwner or its index, so the exception comes from MySQL, proving the
+            // database-level constraint.
             var ex = await Assert.ThrowsAsync<DbUpdateException>(() => context.SaveChangesAsync());
             Assert.Contains("Duplicate entry", ex.InnerException?.Message ?? ex.Message);
         }
@@ -157,8 +146,7 @@ public class MySqlProductImagePrimaryConstraintTests
             context.ProductImages.Add(NewImage(productA.Id, isPrimary: true, storageKey: "a-primary.svg"));
             context.ProductImages.Add(NewImage(productB.Id, isPrimary: true, storageKey: "b-primary.svg"));
 
-            // Each Product's own primary maps to a different PrimaryOwner value (its own id), so the shared unique
-            // index never sees a duplicate - this is expected to succeed with no exception.
+            // Each Product's primary has its own PrimaryOwner value (its id), so this should succeed.
             await context.SaveChangesAsync();
 
             var imageCount = await context.ProductImages

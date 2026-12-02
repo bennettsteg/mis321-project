@@ -3,8 +3,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The standard 100-Product catalog is seeded automatically by the host itself when it runs in Development (see
-/// Program.cs), the same way the dev Staff accounts are (see DevStaffSeedingTests) - never as part of a migration.
+/// The Development host seeds the standard catalog itself (Program.cs), like dev Staff accounts, never via
+/// migrations.
 /// </summary>
 public class ProductCatalogSeedingTests
 {

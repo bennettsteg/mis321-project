@@ -8,9 +8,11 @@ public enum SqlParameterBindingMode
     /// <summary>The model-supplied value is bound to the placeholder as-is.</summary>
     ExactMatch,
 
-    /// <summary>The model supplies the search term; the validator wraps it in `%` wildcards before binding. The model never writes wildcard syntax itself.</summary>
+    /// <summary>
+    /// The model supplies the search term; the validator adds the `%` wildcards, so the model never writes them.
+    /// </summary>
     ContainsSearch,
 
-    /// <summary>The value is always substituted server-side (e.g. the caller's own identity). The model is never allowed to supply a value for this parameter.</summary>
+    /// <summary>Always filled server-side (e.g. caller identity); the model may never supply it.</summary>
     SystemReserved
 }

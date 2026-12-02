@@ -7,8 +7,8 @@ using Microsoft.Extensions.DependencyInjection;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The Checkout page through the real host: a plain POST form with antiforgery, field errors shown inline, the
-/// Customer's email prefilled, and a successful Order that clears the Cart and redirects to its confirmation.
+/// Checkout page via the real host: antiforgery POST, inline errors, prefilled Customer email, success clears the
+/// Cart and redirects to confirmation.
 /// </summary>
 public class CheckoutPageTests : CartTestBase
 {

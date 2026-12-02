@@ -5,10 +5,9 @@ using System.Text;
 namespace CraftStore.Web.Services.Reporting.Export;
 
 /// <summary>
-/// An Excel workbook (.xlsx), written directly as Office Open XML so the project needs no spreadsheet library. One
-/// worksheet per table: a bold header row that stays frozen while scrolling, an AutoFilter on every column, real number
-/// cells (money as "$#,##0.00", counts as "#,##0", dates as dates) and column widths fitted to the content. Text goes in
-/// as inline strings, which Excel never evaluates as a formula.
+/// .xlsx written directly as Office Open XML, so no spreadsheet library. One sheet per table: frozen bold header,
+/// AutoFilter, real number cells (money "$#,##0.00", counts "#,##0", dates) and fitted widths. Text is inline
+/// strings, never evaluated as formulas.
 /// </summary>
 public class XlsxReportWriter : IReportWriter
 {
@@ -178,7 +177,9 @@ public class XlsxReportWriter : IReportWriter
         return earlier.Contains(clean, StringComparer.OrdinalIgnoreCase) ? $"{clean[..Math.Min(clean.Length, 28)]} {index + 1}" : clean;
     }
 
-    /// <summary>XML-escapes text and drops characters XML 1.0 cannot hold (control characters other than tab and newlines).</summary>
+    /// <summary>
+    /// XML-escapes and drops characters XML 1.0 disallows (control characters other than tab and newlines).
+    /// </summary>
     private static string Escape(string text)
     {
         var xml = new StringBuilder(text.Length);

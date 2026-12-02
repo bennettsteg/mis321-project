@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #28: the dev host seeds months of historical Orders across both Channels so Reporting has data, only in
-/// Development and without duplicating on restart. Exercised through the real host, as <c>DevStaffSeedingTests</c> is.
+/// Ticket #28: the Development host seeds months of Orders in both Channels for Reporting, without duplicating on
+/// restart.
 /// </summary>
 public class OrderHistorySeedingTests
 {

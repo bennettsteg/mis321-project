@@ -3,9 +3,8 @@ using CraftStore.Web.Contracts.Admin;
 namespace CraftStore.Web.Services.Reporting.Export;
 
 /// <summary>
-/// The Inventory report as a file (Manager only): the same figures as the Reporting page's inventory section, from
-/// the same <see cref="IReportingService"/> calls, plus a full list of every Product's stock. An optional Category
-/// narrows every table, as it does on the page.
+/// Inventory report file (Manager only): the page's inventory figures from the same <see cref="IReportingService"/>
+/// calls, plus every Product's stock. An optional Category narrows every table.
 /// </summary>
 public interface IInventoryExportService
 {

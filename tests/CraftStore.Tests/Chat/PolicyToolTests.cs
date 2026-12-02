@@ -7,12 +7,10 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Tool-execution tests for the Policy tool (issue #37's proof of the new <see cref="IChatTool"/> framework):
-/// no model involved, just the tool's own contract/execution against a real database. Uses SQLite in memory
-/// rather than the EF Core InMemory provider, because only a real relational provider can run the literal,
-/// ADO.NET-parameter-bound SQL a model authors - see <see cref="CraftStore.Tests.CheckoutAtomicityTests"/> for
-/// the same rationale elsewhere in this suite. EnsureCreated() also applies <see cref="CraftStore.Web.Data.SeedData"/>,
-/// which seeds the "returns" and "exchanges" PolicyDocuments rows this tool answers from.
+/// Policy tool execution (issue #37, first <see cref="IChatTool"/>) against SQLite in memory, since only a
+/// relational provider runs the model-authored parameterized SQL (as in
+/// <see cref="CraftStore.Tests.CheckoutAtomicityTests"/>). EnsureCreated() applies
+/// <see cref="CraftStore.Web.Data.SeedData"/>, including the "returns" and "exchanges" PolicyDocuments.
 /// </summary>
 public sealed class PolicyToolTests : IDisposable
 {
@@ -97,5 +95,30 @@ public sealed class PolicyToolTests : IDisposable
         Assert.DoesNotContain("Customers", schemaText);
         Assert.DoesNotContain("Staff", schemaText);
         Assert.DoesNotContain("Orders", schemaText);
+    }
+
+    /// <summary>
+    /// `Key` is reserved in MySQL, so unquoted it fails there, which <see cref="SqlToolCallValidator"/> (structure
+    /// only) can't catch and lenient SQLite hides - how this shipped broken. The guardrail is the tool's
+    /// instructions: pin that the example backtick-quotes `Key` and never mentions a nonexistent "Topic" column.
+    /// </summary>
+    [Fact]
+    public void GetDefinition_BacktickQuotesTheReservedKeyColumn()
+    {
+        var tool = new PolicyTool(NewContext());
+        var definition = tool.GetDefinition();
+
+        // The default JSON encoder escapes backticks, hiding them from a plain string search; the real payload is
+        // decoded for the model.
+        var jsonOptions = new System.Text.Json.JsonSerializerOptions
+        {
+            Encoder = System.Text.Encodings.Web.JavaScriptEncoder.UnsafeRelaxedJsonEscaping
+        };
+        var schemaText = definition.Description +
+            System.Text.Json.JsonSerializer.Serialize(definition.ParametersSchema, jsonOptions);
+
+        Assert.Contains("`Key`", schemaText);
+        Assert.DoesNotContain("Topic =", schemaText);
+        Assert.DoesNotContain("Topic LIKE", schemaText);
     }
 }

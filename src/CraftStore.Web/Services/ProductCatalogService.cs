@@ -75,8 +75,8 @@ public class ProductCatalogService(CraftStoreDbContext context, IProductImageSto
             .Select(c => new { c.Id, c.Name })
             .ToListAsync();
 
-        // The Landing Page's "Shop by category" cover picture (ticket #20): the Primary Image of each Category's
-        // lowest-Id Product. No new Category column - computed here rather than via a parallel lookup method.
+        // Landing Page "Shop by category" cover (ticket #20): the Primary Image of each Category's lowest-Id
+        // Product, computed here rather than stored in a Category column.
         var firstProductIdByCategoryId = await context.Products
             .GroupBy(p => p.CategoryId)
             .Select(g => new { CategoryId = g.Key, FirstProductId = g.Min(p => p.Id) })
@@ -116,8 +116,10 @@ public class ProductCatalogService(CraftStoreDbContext context, IProductImageSto
             .ToList();
     }
 
-    /// <summary>Primary Image URL (see GLOSSARY.md) for each given Product id that has one; Products without a
-    /// Primary Image are simply absent from the result, so callers should fall back to a placeholder tile.</summary>
+    /// <summary>
+    /// Primary Image URL (GLOSSARY.md) by Product id. Products without one are absent; callers should show a
+    /// placeholder.
+    /// </summary>
     private async Task<Dictionary<int, string>> GetPrimaryImageUrlsByProductIdAsync(IEnumerable<int> productIds)
     {
         var ids = productIds.ToList();

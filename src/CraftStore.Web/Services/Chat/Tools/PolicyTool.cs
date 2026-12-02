@@ -4,10 +4,9 @@ using CraftStore.Web.Services.Chat.Tools.Sql;
 namespace CraftStore.Web.Services.Chat.Tools;
 
 /// <summary>
-/// Answers return/exchange policy questions by letting the model author read-only SQL against a curated
-/// PolicyDocuments(Key, Title, Content) schema (see <see cref="CraftStore.Web.Models.PolicyDocument"/>). Proves
-/// the self-registering <see cref="IChatTool"/> framework end-to-end (issue #37) and replaces the old
-/// single-string-argument getReturnPolicy tool. Allowed for every identity tier, same as the tool it replaces.
+/// Return/exchange policy answers via model-authored read-only SQL over PolicyDocuments(Key, Title, Content)
+/// (<see cref="CraftStore.Web.Models.PolicyDocument"/>). First end-to-end <see cref="IChatTool"/> (issue #37),
+/// replacing getReturnPolicy. All tiers.
 /// </summary>
 public class PolicyTool(CraftStoreDbContext context) : IChatTool
 {

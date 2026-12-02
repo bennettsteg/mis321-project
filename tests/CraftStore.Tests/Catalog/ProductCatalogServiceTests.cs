@@ -8,10 +8,8 @@ namespace CraftStore.Tests;
 
 public class ProductCatalogServiceTests
 {
-    // Fixture notes for the search-text tests below: each Product's Name, Brand, and Description are deliberately
-    // distinct strings so a search term can be chosen that hits exactly one field. The "Fiber Arts" Category name
-    // contains "arts", a substring that appears in no Product's Name/Brand/Description, so a search for "arts" can
-    // only match via the Category-name join.
+    // Search fixture: Name, Brand and Description are distinct so a term can hit exactly one field. "arts" appears
+    // only in the "Fiber Arts" Category name, so it matches via the Category join alone.
     private static CraftStoreDbContext CreateContext(string dbName)
     {
         var options = new DbContextOptionsBuilder<CraftStoreDbContext>()
@@ -163,8 +161,8 @@ public class ProductCatalogServiceTests
         await using var context = CreateContext(nameof(GetProducts_SearchText_CombinedWithCategoryFilter_AppliesBoth));
         var service = new ProductCatalogService(context, new FakeProductImageStore());
 
-        // "skein" matches both Fiber Arts products by name, but CategoryId narrows it to one Category
-        // (a no-op here since both already share that Category) while proving search and filter compose.
+        // "skein" matches both Fiber Arts products; CategoryId narrows nothing here but proves search and filter
+        // compose.
         var result = await service.GetProductsAsync(new ProductFilter { SearchText = "skein", CategoryId = 2 });
 
         Assert.Equal(2, result.Items.Count);
@@ -179,8 +177,8 @@ public class ProductCatalogServiceTests
         await using var context = CreateContext(nameof(GetProducts_SearchText_CombinedWithPriceAndStockFilters_AppliesAll));
         var service = new ProductCatalogService(context, new FakeProductImageStore());
 
-        // Both paint Products' descriptions share "tones"/"pigment"? No - search on "Paint" (category name,
-        // also present in Product 1's name) combined with price/stock narrows to the single in-stock match.
+        // Search "Paint" (Category name, also in Product 1's name) plus price/stock filters narrows to the one
+        // in-stock match.
         var result = await service.GetProductsAsync(new ProductFilter
         {
             SearchText = "paint",
@@ -215,8 +213,7 @@ public class ProductCatalogServiceTests
         Assert.Equal(4, result.TotalCount);
     }
 
-    // Fixture for sort tests (ticket #17): Id10 and Id11 deliberately share a Price (10.00) so the price-sort
-    // assertions also prove the stable tiebreak (ascending Id) runs when the primary key ties.
+    // Sort fixture (ticket #17): Id10 and Id11 share a price (10.00) to prove the ascending-Id tiebreak.
     private static CraftStoreDbContext CreateSortContext(string dbName)
     {
         var options = new DbContextOptionsBuilder<CraftStoreDbContext>()
@@ -295,9 +292,8 @@ public class ProductCatalogServiceTests
         Assert.Equal(new[] { 8, 1, 3, 5 }, result.Items.Select(p => p.Id));
     }
 
-    // Fixture for pagination tests (ticket #17): generates `count` Products with sequential Ids 1..count, so the
-    // default (Featured) sort - none of these are Featured - falls back entirely to the ascending-Id tiebreak,
-    // making page contents predictable (page N holds Ids ((N-1)*24+1) through min(N*24, count)).
+    // Pagination fixture (ticket #17): Ids 1..count, none Featured, so default sort is by Id and page N holds Ids
+    // (N-1)*24+1 through min(N*24, count).
     private static CraftStoreDbContext CreateManyProductsContext(string dbName, int count)
     {
         var options = new DbContextOptionsBuilder<CraftStoreDbContext>()

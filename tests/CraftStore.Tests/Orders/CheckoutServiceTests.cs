@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// CheckoutService against an in-memory database: validation, stock and price re-checks, and placing the Order
-/// (saved with copied amounts, stock reduced, Cart cleared). The clock is 7 Oct 2026 (see <see cref="TestClock"/>).
+/// CheckoutService on an in-memory database: validation, stock/price re-checks and placing Orders. Clock is 7 Oct
+/// 2026 (<see cref="TestClock"/>).
 /// </summary>
 public class CheckoutServiceTests
 {

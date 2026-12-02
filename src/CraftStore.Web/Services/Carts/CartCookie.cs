@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.WebUtilities;
 namespace CraftStore.Web.Services.Carts;
 
 /// <summary>
-/// The Guest's cart-token cookie: an opaque random value (never a database id) that is HttpOnly, Secure, SameSite=Lax
-/// and lives 30 days from the last Cart write, matching how long the server keeps an idle Guest Cart.
+/// Guest cart-token cookie: opaque random value (never a database id), HttpOnly, Secure, SameSite=Lax, lasting 30
+/// days from the last Cart write, like the server's idle Guest Cart.
 /// </summary>
 public static partial class CartCookie
 {
@@ -18,7 +18,7 @@ public static partial class CartCookie
     [GeneratedRegex("^[A-Za-z0-9_-]{43}$")]
     private static partial Regex TokenShape();
 
-    /// <summary>The Cart owner for this request: the signed-in Customer, otherwise the Guest named by a well-formed cookie.</summary>
+    /// <summary>This request's Cart owner: the signed-in Customer, else the Guest in a well-formed cookie.</summary>
     public static CartOwner OwnerOf(HttpContext httpContext)
     {
         var customerId = httpContext.User.FindFirstValue(ClaimTypes.NameIdentifier);
@@ -28,14 +28,13 @@ public static partial class CartCookie
         return CartOwner.Guest(ReadToken(httpContext.Request));
     }
 
-    /// <summary>The Guest's token if the cookie is present and well-formed, else null (garbage is ignored, never trusted).</summary>
+    /// <summary>The Guest token if the cookie is well-formed, else null.</summary>
     public static string? ReadToken(HttpRequest request) =>
         request.Cookies.TryGetValue(Name, out var value) && value is not null && TokenShape().IsMatch(value) ? value : null;
 
     /// <summary>
-    /// The owner for a write, and the cookie's 30 days restart. A Guest keeps a cookie token only if it names a Cart
-    /// the server created; any other token (absent, or well-formed but planted by someone else) is replaced by a
-    /// fresh server-generated one, so an attacker cannot choose the token a victim's Cart will live under.
+    /// Owner for a write; restarts the 30 days. A Guest's token is kept only if it names a server-created Cart,
+    /// otherwise replaced, so an attacker can't plant a token for a victim's Cart.
     /// </summary>
     public static async Task<CartOwner> OwnerForWriteAsync(HttpContext httpContext, ICartService cartService)
     {
@@ -51,8 +50,7 @@ public static partial class CartCookie
     }
 
     /// <summary>
-    /// Call right after a Customer signs in: folds the Guest Cart named by the cookie into the Customer's Cart
-    /// and retires the cookie, so the Cart follows the account from here on.
+    /// Call after Customer sign-in: merges the cookie's Guest Cart into the Customer's and retires the cookie.
     /// </summary>
     public static async Task MergeGuestCartIntoCustomerAsync(HttpContext httpContext, ICartService cartService, int customerId)
     {

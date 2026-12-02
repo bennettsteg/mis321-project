@@ -5,13 +5,12 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace CraftStore.Web.Services.Admin;
 
 /// <summary>
-/// The rate limit on the Users page lookups: <see cref="PermitLimit"/> lookups per Staff member per
-/// <see cref="Window"/>, shared across Customer and Order Lookup. Generous for a person helping at the counter, far
-/// too slow to guess Order Confirmation Codes or emails. Extra requests get 429 immediately (no queueing).
+/// Rate limit on Users page lookups: <see cref="PermitLimit"/> per Staff member per <see cref="Window"/>, shared by
+/// Customer and Order Lookup. Plenty at the counter, far too slow to guess codes or emails. Excess gets an immediate
+/// 429 (no queue).
 /// <para>
-/// Partitioned by the Staff member's id. <c>app.UseRateLimiter()</c> must come after <c>UseAuthorization()</c>: the
-/// Staff principal is only on <c>HttpContext.User</c> once the StaffOnly policy has authenticated it, and anonymous
-/// calls are then already turned away with 401 before they count.
+/// Partitioned by Staff id, so <c>app.UseRateLimiter()</c> must follow <c>UseAuthorization()</c>: StaffOnly puts the
+/// principal on <c>HttpContext.User</c>, and anonymous calls get 401 before counting.
 /// </para>
 /// </summary>
 public static class StaffLookupRateLimit

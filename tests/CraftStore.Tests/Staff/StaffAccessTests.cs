@@ -4,7 +4,7 @@ using System.Text.Json;
 
 namespace CraftStore.Tests;
 
-/// <summary>Staff API access: scheme isolation from the Customer cookie, Role policies, API status codes and CSRF.</summary>
+/// <summary>Staff API access: Customer cookie isolation, Role policies, status codes and CSRF.</summary>
 public class StaffAccessTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
     private readonly CraftStoreWebApplicationFactory _factory;

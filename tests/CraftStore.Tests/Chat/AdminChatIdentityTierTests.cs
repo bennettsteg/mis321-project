@@ -6,13 +6,11 @@ using CraftStore.Web.Services.Chat;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Identity-tier resolution and reachability for the Staff Portal chat endpoint (<c>/api/admin/chat</c>, issue
-/// #43): only a Staff cookie can ever reach it (Cashier or Manager tier, resolved from the already-authenticated
-/// principal - never Guest or Customer), an unsafe POST needs the same antiforgery token as every other
-/// <c>/api/admin</c> endpoint (see <c>StaffAccessTests</c>), and a Customer cookie or anonymous caller is
-/// rejected before the action ever runs. Mirrors <see cref="ChatIdentityTierTests"/>'s pattern against the same
-/// <see cref="ChatRecordingWebApplicationFactory"/>, whose <see cref="ChatRecordingWebApplicationFactory.StaffPortalChat"/>
-/// records this endpoint's resolved tier independently of the Storefront endpoint's.
+/// Tier resolution and access for <c>/api/admin/chat</c> (issue #43): only a Staff cookie reaches it (Cashier or
+/// Manager, never Guest/Customer), POSTs need the antiforgery token like other <c>/api/admin</c> endpoints
+/// (<c>StaffAccessTests</c>), and Customer or anonymous callers are rejected first. Mirrors
+/// <see cref="ChatIdentityTierTests"/> using <see cref="ChatRecordingWebApplicationFactory"/>, whose
+/// <see cref="ChatRecordingWebApplicationFactory.StaffPortalChat"/> records this endpoint's tier separately.
 /// </summary>
 public class AdminChatIdentityTierTests : IClassFixture<ChatRecordingWebApplicationFactory>
 {

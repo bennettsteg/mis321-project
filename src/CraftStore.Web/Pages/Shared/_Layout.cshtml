@@ -7,16 +7,14 @@
     var isSignedIn = User.Identity?.IsAuthenticated == true;
     var cartItemCount = (await CartService.GetCartAsync(CraftStore.Web.Services.Carts.CartCookie.OwnerOf(Context))).ItemCount;
 
-    // The top bar is shared chrome, not part of any one page's model, so its Category links/dropdown are
-    // fetched independently here rather than by coupling to SearchResultsModel (ticket #18).
+    // The top bar is shared chrome, so it fetches its Category links itself rather than coupling to
+    // SearchResultsModel (ticket #18).
     var topBarCategories = await CatalogService.GetCategoriesAsync();
 
     var topBarSearchText = Context.Request.Query["searchText"].ToString();
 
-    // Only reflect the current categoryId in the dropdown when it arrived alongside search text - i.e. the
-    // shopper's last action was an actual top-bar search, not just following a Category link (top-bar__categories
-    // strip or a Landing Page category card). Otherwise a bare category-filtered page would silently scope the next
-    // top-bar search to that Category even though the shopper never touched the dropdown.
+    // Preselect categoryId in the dropdown only if it came with search text (a real top-bar search). Otherwise
+    // following a Category link would silently scope the next search to it.
     var topBarCategoryId = !string.IsNullOrEmpty(topBarSearchText)
         && int.TryParse(Context.Request.Query["categoryId"].ToString(), out var topBarParsedCategoryId)
         ? topBarParsedCategoryId

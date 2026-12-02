@@ -5,7 +5,7 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Tests;
 
-/// <summary>The Orders &amp; Returns page's data: a Customer's own Orders, and a Guest's single lookup by code.</summary>
+/// <summary>Orders &amp; Returns data: a Customer's own Orders, and a Guest's lookup by code.</summary>
 public class OrderSummaryLookupTests
 {
     private static CraftStoreDbContext CreateContext(string dbName)

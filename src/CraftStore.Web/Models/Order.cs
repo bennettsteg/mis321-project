@@ -1,15 +1,17 @@
 namespace CraftStore.Web.Models;
 
 /// <summary>
-/// A completed purchase from storefront Checkout (or, later, POS), told apart by <see cref="Channel"/>.
-/// Unlike a Cart, an Order is a record of what happened: the money amounts and each line's name and price are
-/// copied at the moment of purchase, so later price or rate changes never alter a past Order. See GLOSSARY.md (Order).
+/// A completed purchase from Checkout (later also POS), distinguished by <see cref="Channel"/>. Unlike a Cart, it
+/// copies amounts, line names and prices at purchase, so later changes never alter it. See GLOSSARY.md (Order).
 /// </summary>
 public class Order
 {
     public int Id { get; set; }
 
-    /// <summary>Random code shown to the shopper; the sole lookup key for a Guest's Order. See GLOSSARY.md (Order Confirmation Code).</summary>
+    /// <summary>
+    /// Random shopper-facing code; the only lookup key for a Guest's Order. See GLOSSARY.md (Order Confirmation
+    /// Code).
+    /// </summary>
     public required string ConfirmationCode { get; set; }
 
     public OrderChannel Channel { get; set; }

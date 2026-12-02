@@ -1,8 +1,7 @@
-// The only module that talks to the server. Screens and the shell never call fetch directly.
-//
-// - Unsafe requests (anything but GET/HEAD/OPTIONS) carry the antiforgery token in X-CSRF-TOKEN. The token is issued
-//   by GET /api/admin/me and cached for the session.
-// - A 401 means the Staff session is gone: the browser is sent to the login page.
+// The only module that talks to the server; screens and shell never call fetch directly.
+// - Unsafe requests (not GET/HEAD/OPTIONS) send the antiforgery token in X-CSRF-TOKEN, issued by GET /api/admin/me
+//   and cached for the session.
+// - A 401 means the Staff session is gone, so the browser goes to the login page.
 
 export const LOGIN_URL = "/admin/login";
 const ME_URL = "/api/admin/me";
@@ -48,8 +47,8 @@ async function send(method, url, body) {
 }
 
 /**
- * A failed call. `status` is the HTTP status; `message` is the server's own `message` when it sent one; `body` is the
- * parsed JSON body (for a 400, a validation problem whose `errors` maps field names to messages).
+ * A failed call. `status` is the HTTP status, `message` the server's `message` if any, `body` the parsed JSON
+ * (for a 400, a validation problem whose `errors` maps field names to messages).
  */
 export class ApiError extends Error {
   constructor(status, message, body) {
@@ -132,14 +131,14 @@ export function getReportFilters() {
 }
 
 /**
- * Reporting sales charts (Manager only). `filter` is { days } for a preset range ending today, or { from, to } (store
- * dates, "yyyy-mm-dd") for a custom one; plus optional `channel` ("Online" | "InStore") and `categoryId`.
+ * Reporting sales charts (Manager only). `filter` is { days } (preset ending today) or { from, to } (store
+ * dates, "yyyy-mm-dd"), plus optional `channel` ("Online" | "InStore") and `categoryId`.
  */
 export function getSales(filter) {
   return get(`/api/admin/reports/sales?${salesQuery(filter)}`);
 }
 
-/** The query string for a sales filter; pure, so it can be checked without a network. Empty values are left out. */
+/** Query string for a sales filter, omitting empty values. Pure, so testable without a network. */
 export function salesQuery({ days, from, to, channel, categoryId } = {}) {
   const query = new URLSearchParams();
   if (from || to) {
@@ -159,8 +158,8 @@ export function getInventory(categoryId) {
 }
 
 /**
- * The download address of the Inventory report as a file: `format` is "xlsx", "pdf" or "csv". A plain link is enough:
- * it is a GET, and the Staff cookie goes with it.
+ * Download URL for the Inventory report; `format` is "xlsx", "pdf" or "csv". A plain link works: it's a GET and
+ * carries the Staff cookie.
  */
 export function inventoryExportUrl(format, categoryId) {
   const query = new URLSearchParams({ format });

@@ -4,9 +4,8 @@ using System.Text;
 namespace CraftStore.Web.Services.Reporting.Export;
 
 /// <summary>
-/// CSV for spreadsheets and other tools: every table in turn, each under a line naming it and separated by a blank
-/// line. Numbers are written plain (no currency sign or thousands separator) so they stay numbers when opened. UTF-8
-/// with a byte-order mark, so Excel reads non-ASCII Product names correctly.
+/// CSV: each table under a name line, separated by blank lines. Plain numbers (no currency or thousands separators)
+/// so they stay numeric. UTF-8 with BOM so Excel reads non-ASCII names.
 /// </summary>
 public class CsvReportWriter : IReportWriter
 {
@@ -51,8 +50,8 @@ public class CsvReportWriter : IReportWriter
     }
 
     /// <summary>
-    /// Text that a spreadsheet would run as a formula (it starts with =, +, -, @ or a control character) gets a leading
-    /// apostrophe, so a Product name typed by staff can never become a formula in someone's spreadsheet.
+    /// Prefixes an apostrophe to text a spreadsheet would run as a formula (starts with =, +, -, @ or a control
+    /// character), preventing formula injection via Product names.
     /// </summary>
     private static string Neutralize(string text) =>
         text.Length > 0 && text[0] is '=' or '+' or '-' or '@' or '\t' or '\r' ? "'" + text : text;

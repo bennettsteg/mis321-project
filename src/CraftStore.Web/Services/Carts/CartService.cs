@@ -176,7 +176,9 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         await db.SaveChangesAsync();
     }
 
-    /// <summary>Read path: the id of the owner's live Cart. An expired Guest Cart reads as no Cart (it is purged on a later write).</summary>
+    /// <summary>
+    /// Read path: id of the owner's live Cart. An expired Guest Cart reads as none (purged on a later write).
+    /// </summary>
     private async Task<int?> FindCartIdAsync(CartOwner owner)
     {
         if (owner.CustomerId is int customerId)
@@ -192,7 +194,9 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
             .SingleOrDefaultAsync();
     }
 
-    /// <summary>Write path: the owner's Cart with its items, or null. An expired Guest Cart is reset to empty and reused.</summary>
+    /// <summary>
+    /// Write path: the owner's Cart with items, or null. An expired Guest Cart is emptied and reused.
+    /// </summary>
     private async Task<Cart?> FindCartAsync(CartOwner owner)
     {
         var query = db.Carts.Include(c => c.Items);
@@ -231,7 +235,9 @@ public class CartService(CraftStoreDbContext db, TimeProvider clock) : ICartServ
         return cart;
     }
 
-    /// <summary>Lazy cleanup: each write also drops a batch of expired Guest Carts, so no scheduled job is needed.</summary>
+    /// <summary>
+    /// Lazy cleanup: each write drops a batch of expired Guest Carts, so no scheduled job is needed.
+    /// </summary>
     private async Task PurgeStaleGuestCartsAsync(Cart except)
     {
         var cutoff = StaleCutoff;

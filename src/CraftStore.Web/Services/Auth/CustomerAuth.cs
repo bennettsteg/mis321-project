@@ -38,8 +38,7 @@ public static class CustomerAuth
             new(ChatIdentityClaims.Tier, ChatIdentityClaims.TierCustomer)
         };
 
-        // Customers who registered before names existed have an empty Name; they simply get no Name claim, and the
-        // top bar falls back to their email.
+        // Pre-name Customers have an empty Name, so get no Name claim (top bar shows email).
         if (!string.IsNullOrWhiteSpace(customer.Name))
             claims.Add(new Claim(ClaimTypes.Name, customer.Name));
 

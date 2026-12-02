@@ -8,9 +8,8 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #31's database guarantees, on SQLite in memory rather than the InMemory provider (like CheckoutAtomicityTests):
-/// only a real relational database has the unique index behind "one Pending Reorder per Product", transactions, and
-/// the single <c>StockQuantity = StockQuantity + n</c> UPDATE that Mark received uses on MySQL.
+/// Ticket #31 database guarantees on SQLite in memory: only a relational database has the one-Pending-Reorder unique
+/// index, transactions and the <c>StockQuantity = StockQuantity + n</c> UPDATE used on MySQL.
 /// </summary>
 public sealed class ReorderDatabaseTests : IDisposable
 {
@@ -134,8 +133,8 @@ public sealed class ReorderDatabaseTests : IDisposable
             Assert.Equal(ReorderOutcome.Done, (await Service(db).ReceiveAsync(reorderId, "manager@craftstore.test")).Outcome);
         Assert.Equal(StartingStock + 10, await StockAsync());
 
-        // The sale's stale "23" must not overwrite the received units: StockQuantity is a concurrency token, so its
-        // save fails (Checkout then sends the shopper to review the Cart, and a retry reads the new stock).
+        // The sale's stale "23" must not overwrite received units: the concurrency token fails its save (Checkout
+        // then sends the shopper to the Cart; a retry reads new stock).
         await Assert.ThrowsAsync<DbUpdateConcurrencyException>(() => sale.SaveChangesAsync());
         Assert.Equal(StartingStock + 10, await StockAsync());
 
@@ -147,9 +146,8 @@ public sealed class ReorderDatabaseTests : IDisposable
     }
 
     /// <summary>
-    /// A second Mark received (a double click, or a second Manager) adds nothing. Run one after the other here; when
-    /// two truly overlap, the claim UPDATE's "WHERE Status = Pending" lets only one of them flip the Reorder, and the
-    /// other's transaction adds no stock.
+    /// A second Mark received adds nothing. Run sequentially here; truly overlapping calls are covered by the claim
+    /// UPDATE's "WHERE Status = Pending", which lets only one add stock.
     /// </summary>
     [Fact]
     public async Task Receive_ASecondReceiveAddsNothing()

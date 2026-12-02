@@ -13,9 +13,8 @@ using Microsoft.Extensions.Logging;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #30: the Products page's list and edit endpoints, driven over HTTP as a signed-in Manager (or Cashier, to show
-/// they're refused). The standard 100-Product catalog is seeded by the dev host, and each test edits its own Product
-/// id, since the factory (and its database) is shared by the class.
+/// Ticket #30: Products list/edit endpoints as Manager (or Cashier, refused). Tests share the factory and seeded
+/// catalog, so each edits its own Product id.
 /// </summary>
 public class ProductAdminTests : IClassFixture<ProductAdminTests.LoggingFactory>
 {
@@ -155,9 +154,8 @@ public class ProductAdminTests : IClassFixture<ProductAdminTests.LoggingFactory>
         Assert.Contains("Storefront Visible Glitter Glue", page);
         Assert.Contains("Aisle 42", page);
 
-        // ProductsTool itself is exercised against a real relational provider in ProductsToolTests (it authors
-        // raw SQL, which the EF InMemory provider backing this factory can't run) - here we only need to confirm
-        // the edit landed in the same CraftStoreDbContext/database the chat tools read from.
+        // ProductsTool needs a relational provider (tested in ProductsToolTests); here just confirm the edit reached
+        // the database chat tools read.
         using var scope = _factory.Services.CreateScope();
         var context = scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>();
         var product = await context.Products.SingleAsync(p => p.Name == "Storefront Visible Glitter Glue");

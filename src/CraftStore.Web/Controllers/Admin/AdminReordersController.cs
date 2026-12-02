@@ -9,8 +9,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace CraftStore.Web.Controllers.Admin;
 
 /// <summary>
-/// Reorders from the Products page (Manager only): request one for a Product, mark it Received (stock goes up) or
-/// Cancel it. Every success returns the Product's fresh state, so the page can redraw that one row.
+/// Reorders (Manager only): request, mark Received (stock goes up) or Cancel. Success returns the Product's fresh
+/// state so the page can redraw that row.
 /// </summary>
 [Route("api/admin")]
 [Authorize(Policy = StaffAuth.ManagerOnlyPolicy)]

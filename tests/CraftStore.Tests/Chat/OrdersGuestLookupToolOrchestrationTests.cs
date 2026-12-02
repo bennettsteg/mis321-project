@@ -10,15 +10,11 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Orchestration-level tier-gating tests for the Guest confirmation-code Orders tool (issue #41; Cashier/Manager
-/// access added by issue #43 - see <see cref="CraftStore.Web.Services.Chat.ChatToolSets.ForStaffPortal"/>).
-/// Proves two things a tool-execution test alone can't: that <see cref="ChatOrchestrationService"/> never even
-/// offers "lookupOrderByConfirmationCode" to a Customer's tool list, and that a crafted direct call naming it is
-/// rejected instead of invoked for that tier - closing the cross-customer side channel called out in issue #34's
-/// user story 19 (a Customer who obtains or guesses another Customer's confirmation code must not be able to use
-/// it through chat) - while Guest, Cashier, and Manager can all invoke it end to end. Mirrors
-/// <see cref="ChatOrchestrationServiceTests"/>'s pattern: SQLite in memory, no real model
-/// (<see cref="FakeChatModelClient"/> scripts it).
+/// Tier gating for the Guest confirmation-code Orders tool (issue #41; Cashier/Manager added by #43,
+/// <see cref="CraftStore.Web.Services.Chat.ChatToolSets.ForStaffPortal"/>). Proves
+/// <see cref="ChatOrchestrationService"/> never offers "lookupOrderByConfirmationCode" to a Customer and rejects a
+/// crafted call (issue #34 user story 19: a guessed code must not work through chat), while Guest, Cashier and
+/// Manager can use it end to end. SQLite in memory with <see cref="FakeChatModelClient"/>.
 /// </summary>
 public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
 {
@@ -105,10 +101,8 @@ public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
     [Fact]
     public async Task GetReplyAsync_CustomerTier_ToolIsNeitherOfferedNorInvokable()
     {
-        // Issue #34's user story 19: a Customer who obtains or guesses another Customer's confirmation code must
-        // not be able to use it through chat - unlike Guest/Cashier/Manager (see the test below), a Customer must
-        // never get this tool, because they have their own Customer-scoped Orders tool and no legitimate reason
-        // to look up an Order by a code that isn't their own.
+        // Issue #34 user story 19: unlike Guest/Cashier/Manager (next test), a Customer must never get this tool, so
+        // an obtained or guessed code can't expose another's Order. Customers have their own Orders tool.
         await SeedOrderAsync("GUEST1234");
         var modelClient = new FakeChatModelClient(
             ChatModelResult.FromToolCalls([LookupCall("GUEST1234")]),
@@ -134,9 +128,8 @@ public sealed class OrdersGuestLookupToolOrchestrationTests : IDisposable
     [InlineData(IdentityTier.Manager)]
     public async Task GetReplyAsync_StaffTiers_CanInvokeOrdersGuestLookupToolEndToEnd(IdentityTier tier)
     {
-        // Issue #43: at the Staff Portal chat endpoint, this confirmation-code lookup tool is "the Orders tool"
-        // for both Cashier and Manager - a staff member looking up any customer's order at the counter, same
-        // query shape as the Guest-facing storefront lookup.
+        // Issue #43: on the Staff Portal this is the "Orders" tool for Cashier and Manager, looking up any Order at
+        // the counter.
         await SeedOrderAsync("GUEST1234");
         var modelClient = new FakeChatModelClient(
             ChatModelResult.FromToolCalls([LookupCall("GUEST1234")]),

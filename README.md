@@ -223,6 +223,13 @@ For local testing purposes runs
 
 User never directly interacts with AI only ever the backend
 
+**AI context (system prompt, behavior rules, few-shot examples):** all defined in `BuildSystemPrompt` and the
+`ToolCallingGuidance`/`FormattingGuidance` constants in
+[`ChatOrchestrationService.cs`](src/CraftStore.Web/Services/Chat/ChatOrchestrationService.cs) - this is the one
+place to edit what the model is told (what it can help with, how to format a reply, when it must call a tool
+vs. reply in plain text, the few-shot examples it's shown). It is rebuilt fresh per request, varying only by the
+caller's identity tier (Guest/Customer/Cashier/Manager).
+
 There are two chat endpoints (issue #43), each reachable only by its own cookie scheme, so tool exposure is
 decided entirely by which endpoint authenticated the request - never by anything the client sends:
 
@@ -325,4 +332,3 @@ Razor Page forms (cart, login, logout) use the same cookie with a hidden form fi
 See visualized version here:
 https://claude.ai/artifact/4156To2c4FNPCcKNHKRX8C
 
-# Chase Branch/Pull request Test

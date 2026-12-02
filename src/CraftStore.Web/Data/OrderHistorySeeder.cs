@@ -5,14 +5,12 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Web.Data;
 
 /// <summary>
-/// Development-only historical Orders, so Reporting has realistic data to chart. Creates a few Orders a day for the
-/// last <see cref="DaysOfHistory"/> days across both Channels, with 1-4 lines each priced from the current catalog,
-/// and a small share marked Returned. Follows the same dev-startup precedent as <see cref="DevStaffSeeder"/> and
-/// <see cref="ProductCatalogSeeder"/>: never in a migration, only run by Program.cs in Development.
+/// Development-only historical Orders so Reporting has data to chart: a few a day for <see cref="DaysOfHistory"/>
+/// days across both Channels, 1-4 lines at current prices, a small share Returned. Like <see cref="DevStaffSeeder"/>
+/// and <see cref="ProductCatalogSeeder"/>, run only by Program.cs in Development, never in a migration.
 /// <para>
-/// Every seeded Order's contact email ends in <see cref="SeedEmailDomain"/>, which is how the seeder recognises its
-/// own data: if any such Order exists it does nothing, so running it on every startup never duplicates history.
-/// Seeded Orders do not change Product stock: they describe the past, and the catalog's stock is "now".
+/// Seeded contact emails end in <see cref="SeedEmailDomain"/>; if any exist the seeder does nothing, so history is
+/// never duplicated. Product stock is unchanged: these Orders are the past, catalog stock is "now".
 /// </para>
 /// </summary>
 public static class OrderHistorySeeder
@@ -20,7 +18,7 @@ public static class OrderHistorySeeder
     public const int DaysOfHistory = 120;
     public const string SeedEmailDomain = "@seed.craftstore.test";
 
-    /// <summary>Config switch (default on). The test host turns it off so tests that count Orders start from zero.</summary>
+    /// <summary>Config switch (default on). Tests turn it off so Order counts start at zero.</summary>
     public const string EnabledSetting = "DevSeed:OrderHistory";
 
     private const int RandomSeed = 321;
@@ -61,8 +59,8 @@ public static class OrderHistorySeeder
             return;
         }
 
-        // Deterministic, so every developer gets the same-shaped history. Codes still come from the real
-        // cryptographic generator, so they look and behave exactly like Checkout's.
+        // Deterministic, so developers get same-shaped history. Codes still use the real cryptographic generator,
+        // like Checkout's.
         var random = new Random(RandomSeed);
         var today = clock.GetUtcNow().UtcDateTime.Date;
         var usedCodes = (await db.Orders.Select(o => o.ConfirmationCode).ToListAsync()).ToHashSet();

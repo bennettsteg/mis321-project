@@ -7,9 +7,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Web.Services.Reporting;
 
 /// <summary>
-/// Reporting's numbers, computed live from Orders and Products on every request - there are no summary tables, so a
-/// new Order shows on the next refresh. "Revenue" is merchandise sales (Order subtotals, before tax and shipping), and
-/// Returned Orders are left out of every figure (see Contracts/Admin/ReportDtos.cs).
+/// Reporting numbers, computed live (no summary tables), so new Orders show on next refresh. "Revenue" is Order
+/// subtotals before tax and shipping; Returned Orders are excluded (Contracts/Admin/ReportDtos.cs).
 /// </summary>
 public interface IReportingService
 {
@@ -54,8 +53,7 @@ public class ReportingService(CraftStoreDbContext db, StoreCalendar calendar) : 
 
     public async Task<InventoryReport> GetInventoryAsync(int? categoryId = null)
     {
-        // About a hundred Products: one narrow read, then every figure below comes from the same snapshot, so the
-        // tiles, chart and lists always agree with each other.
+        // About a hundred Products: one narrow read, so tiles, chart and lists share a snapshot and agree.
         var products = await db.Products
             .Where(p => categoryId == null || p.CategoryId == categoryId)
             .Select(p => new { p.Id, p.Name, p.Price, p.StockQuantity, p.Aisle, p.CategoryId, CategoryName = p.Category!.Name })
@@ -160,9 +158,9 @@ public class ReportingService(CraftStoreDbContext db, StoreCalendar calendar) : 
             && (channel == null || i.Order.Channel == channel)
             && (categoryId == null || i.Product!.CategoryId == categoryId));
 
-        // Daily and Channel figures need the store-local date of each Order, which is a time-zone conversion the
-        // database can't do portably; a year is a few thousand narrow rows, so group them here. Without a Category an
-        // Order's revenue is its Subtotal; with one, only its lines in that Category.
+        // Daily and Channel figures need store-local dates, which databases can't convert portably, so group here (a
+        // year is only a few thousand narrow rows). Without a Category, revenue is the Subtotal; with one, only that
+        // Category's lines.
         var orders = categoryId is null
             ? await Sales
                 .Where(o => o.PlacedAtUtc >= fromUtc && o.PlacedAtUtc < untilUtc && (channel == null || o.Channel == channel))

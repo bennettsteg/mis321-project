@@ -5,7 +5,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CraftStore.Web.Pages;
 
-/// <summary>The Product Detail Page (see GLOSSARY.md): one Product's gallery, description, stock, and buy box.</summary>
+/// <summary>Product Detail Page (GLOSSARY.md): gallery, description, stock and buy box.</summary>
 public class ProductsModel(IProductCatalogService catalogService) : PageModel
 {
     /// <summary>How many other Products to show in the "More in this Category" row.</summary>
@@ -14,9 +14,8 @@ public class ProductsModel(IProductCatalogService catalogService) : PageModel
     public ProductDetailDto Product { get; private set; } = null!;
 
     /// <summary>
-    /// Which picture is shown large, set via the ?image= query param - the no-JS thumbnail-switch mechanism
-    /// (plain links, ADR 0005). Always a valid index into <see cref="ProductDetailDto.Images"/>, or 0 if there are
-    /// none.
+    /// The large picture, set by ?image= (no-JS thumbnail links, ADR 0005). Always a valid index into
+    /// <see cref="ProductDetailDto.Images"/>, or 0 if none.
     /// </summary>
     public int SelectedImageIndex { get; private set; }
 

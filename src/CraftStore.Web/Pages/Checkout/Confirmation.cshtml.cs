@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CraftStore.Web.Pages.Checkout;
 
 /// <summary>
-/// The Order confirmation page (/Checkout/Confirmation/{code}), where Checkout lands after placing an Order.
-/// The code in the URL is the only key, so the page shows just enough to recognise the Order (see <see cref="OrderConfirmationView"/>).
+/// Where Checkout lands (/Checkout/Confirmation/{code}). The code is the only key, so only enough to recognise the
+/// Order is shown (<see cref="OrderConfirmationView"/>).
 /// </summary>
 public class ConfirmationModel(IOrderLookupService orders) : PageModel
 {

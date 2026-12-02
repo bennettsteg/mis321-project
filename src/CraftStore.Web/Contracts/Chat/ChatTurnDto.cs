@@ -1,4 +1,4 @@
 namespace CraftStore.Web.Contracts.Chat;
 
-/// <summary>A prior turn in the conversation, client-supplied since chat history isn't persisted server-side.</summary>
+/// <summary>A prior conversation turn, client-supplied since chat history isn't persisted.</summary>
 public record ChatTurnDto(string Role, string Content);

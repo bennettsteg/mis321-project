@@ -21,8 +21,8 @@ public abstract record ProductEditResult
 }
 
 /// <summary>
-/// Staff Portal Product maintenance (Manager only): list every Product, and edit its descriptive fields. There is no
-/// create or delete (Order history references Products), and stock is never written here.
+/// Staff Product maintenance (Manager only): list and edit descriptive fields. No create or delete (Order history
+/// references Products), and stock is never written.
 /// </summary>
 public interface IProductAdminService
 {
@@ -103,9 +103,8 @@ public class ProductAdminService(CraftStoreDbContext db, ILogger<ProductAdminSer
         if (errors.Count > 0)
             return new ProductEditResult.Invalid(errors);
 
-        // A stock change (a sale) can land between our read and our save; StockQuantity is a concurrency token too,
-        // so that would fail the save even though nobody touched the edited fields. Retry once from a fresh read in
-        // that case: the Version check below still refuses a genuinely stale edit.
+        // A sale between read and save would fail this save (StockQuantity is also a concurrency token) though
+        // edited fields are untouched. Retry once; the Version check still refuses stale edits.
         for (var attempt = 1; ; attempt++)
         {
             var product = await db.Products.SingleOrDefaultAsync(p => p.Id == productId);

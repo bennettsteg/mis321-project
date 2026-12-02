@@ -1,5 +1,5 @@
-// Checkout payment fields: type digits only and the spacing / slash appear on their own.
-// Progressive enhancement only - the server accepts the same values typed by hand (DemoCard / CheckoutForm).
+// Checkout payment fields add the spacing and slash as digits are typed. Progressive enhancement only: the server
+// accepts hand-typed values (DemoCard / CheckoutForm).
 (function () {
   function digitsOnly(value) {
     return value.replace(/\D/g, "");
@@ -10,8 +10,8 @@
     return digits.slice(0, 19).replace(/(\d{4})(?=\d)/g, "$1 ");
   }
 
-  // "1227" -> "12/27". A first digit of 2-9 can only be a month, so "3" becomes "03/".
-  // The slash is held back while deleting so Backspace can step past it instead of re-adding it.
+  // "1227" -> "12/27". A first digit 2-9 must be a month, so "3" -> "03/". No slash while deleting, so Backspace can
+  // pass it.
   function formatExpiry(digits, deleting) {
     if (digits.length === 1 && digits > "1") digits = "0" + digits;
     digits = digits.slice(0, 4);

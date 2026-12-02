@@ -8,10 +8,9 @@ using Microsoft.AspNetCore.RateLimiting;
 namespace CraftStore.Web.Controllers.Admin;
 
 /// <summary>
-/// The Users page's two read-only lookups (StaffOnly, from the base class): a Customer by exact email, and an Order by
-/// its Order Confirmation Code (the only way to find a Guest's Order). Both are POSTs so emails and codes travel in
-/// the body and never land in URLs, browser history or access logs; that also puts them behind the antiforgery check.
-/// Both are rate-limited per Staff member so neither can be used to guess codes or emails in bulk (ADR 0007).
+/// The Users page's read-only lookups (StaffOnly): Customer by exact email, Order by Order Confirmation Code (the
+/// only way to find a Guest Order). POSTs, so emails and codes stay out of URLs, history and logs and get
+/// antiforgery checks. Rate-limited per Staff member to prevent bulk guessing (ADR 0007).
 /// </summary>
 [Route("api/admin/lookup")]
 [EnableRateLimiting(StaffLookupRateLimit.PolicyName)]

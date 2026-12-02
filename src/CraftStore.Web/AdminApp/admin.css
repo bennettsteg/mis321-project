@@ -18,9 +18,9 @@
   color: var(--color-body-muted);
 }
 
-/* {component.global-nav}, Staff Portal shell variant (the login page keeps the plain one). Flat, as DESIGN.md's
-   elevation table asks of headers, with a teal rule underneath; pinned to the top so the screens stay one click away.
-   Row one: brand, screen links, account. Under 860px the links drop to their own row and scroll sideways. */
+/* {component.global-nav}, Staff Portal variant (login keeps the plain one). Flat with a teal rule underneath
+   (DESIGN.md elevation table), pinned to the top. Row one: brand, screen links, account. Under 860px the links
+   get their own sideways-scrolling row. */
 .portal-nav {
   position: sticky;
   top: 0;
@@ -825,7 +825,7 @@
   opacity: 0.55;
 }
 
-/* Reporting filters: the "Border" level of DESIGN.md's elevation table, as filters use - a 1px border, no shadow. */
+/* Reporting filters use DESIGN.md's "Border" elevation level: 1px border, no shadow. */
 .report-filters {
   margin-top: var(--spacing-lg);
   padding: var(--spacing-md) var(--spacing-lg);
@@ -1160,8 +1160,8 @@
   margin-bottom: var(--spacing-md);
 }
 
-/* A tile that needs attention (Low Stock or out-of-stock Products exist): a warning edge, never color alone - the
-   label and count say what it is. */
+/* Tile needing attention (Low or out-of-stock Products): warning edge, with label and count so it never relies
+   on color. */
 .report-kpi--attention {
   border-left: 4px solid var(--color-warning);
 }

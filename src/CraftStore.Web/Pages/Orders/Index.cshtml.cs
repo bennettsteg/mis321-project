@@ -7,8 +7,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CraftStore.Web.Pages.Orders;
 
 /// <summary>
-/// The Orders &amp; Returns page (/Orders). A logged-in Customer sees their own Orders and the ones that were returned.
-/// A Guest is asked to log in, or can look one Order up by its Order Confirmation Code (the sole key for a Guest's Order).
+/// /Orders: a Customer sees their Orders and returns. A Guest can log in or look up one Order by its Order
+/// Confirmation Code (the only key for a Guest Order).
 /// </summary>
 public class IndexModel(IOrderLookupService orders) : PageModel
 {

@@ -1,8 +1,8 @@
 namespace CraftStore.Web.Services.Orders;
 
 /// <summary>
-/// The store's money rules, in one place. Cart, Checkout and the saved Order all use <see cref="For"/>, so the
-/// numbers a shopper sees are the numbers that get saved. Change the constants here to change the rates.
+/// The store's money rules. Cart, Checkout and saved Orders all use <see cref="For"/>, so shown numbers are saved
+/// numbers. Change rates via the constants here.
 /// </summary>
 public static class OrderPricing
 {
@@ -12,7 +12,9 @@ public static class OrderPricing
     /// <summary>Sales tax rate, applied to the item subtotal only (never to shipping).</summary>
     public const decimal SalesTaxRate = 0.08m;
 
-    /// <summary>The four amounts for an item subtotal. An empty Cart (subtotal zero) is charged nothing, not shipping.</summary>
+    /// <summary>
+    /// The four amounts for an item subtotal. A zero subtotal is charged nothing, not even shipping.
+    /// </summary>
     public static OrderTotals For(decimal subtotal)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(subtotal);

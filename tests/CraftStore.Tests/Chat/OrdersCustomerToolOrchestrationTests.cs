@@ -10,14 +10,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Orchestration tests for the Customer-scoped Orders tool (issue #40). The headline property under test: a
-/// Customer-tier tool call can never resolve to another Customer's Orders, no matter what the model's generated
-/// query claims to filter by - either the real, session-derived customerId is the only value ever bound (so the
-/// model's own query text is irrelevant to which Customer's rows come back), or the call is rejected outright
-/// before any query runs. No real model is involved; <see cref="FakeChatModelClient"/> scripts what "the model"
-/// says, per this project's established testing pattern (see <see cref="ChatOrchestrationServiceTests"/>). Uses
-/// SQLite in memory, not the EF Core InMemory provider, because the Orders tool executes real,
-/// ADO.NET-parameter-bound SQL.
+/// Customer-scoped Orders tool (issue #40). Key property: no model query can reach another Customer's Orders, since
+/// only the session customerId is ever bound or the call is rejected before running.
+/// <see cref="FakeChatModelClient"/> scripts the model; SQLite in memory runs the real parameterized SQL (see
+/// <see cref="ChatOrchestrationServiceTests"/>).
 /// </summary>
 public sealed class OrdersCustomerToolOrchestrationTests : IDisposable
 {
@@ -116,10 +112,8 @@ public sealed class OrdersCustomerToolOrchestrationTests : IDisposable
     [Fact]
     public async Task GetReplyAsync_ModelTriesToFilterByAnotherCustomersId_StillOnlyEverSeesTheCallersOwnOrders()
     {
-        // The model's query template filters by @customerId (as instructed), but it also tries to supply a
-        // parameter value for that same system-reserved placeholder - Customer B's id - hoping to read Customer
-        // B's Orders while Customer A is signed in. The validator must reject this outright; no Order from
-        // either Customer leaks into the fed-back tool result.
+        // The model filters by @customerId but also supplies Customer B's id for it while A is signed in. The
+        // validator must reject it, leaking no Orders into the tool result.
         var crossCustomerCall = OrdersCallWithParameters($"{{\"customerId\":{_customerBId}}}");
         var modelClient = new FakeChatModelClient(
             ChatModelResult.FromToolCalls([crossCustomerCall]),

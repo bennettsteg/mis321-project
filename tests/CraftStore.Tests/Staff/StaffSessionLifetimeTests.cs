@@ -5,7 +5,9 @@ using Microsoft.Extensions.DependencyInjection;
 
 namespace CraftStore.Tests;
 
-/// <summary>A clock tests can move forward; wired into the Staff cookie handler by <see cref="ClockedWebApplicationFactory"/>.</summary>
+/// <summary>
+/// A movable clock, wired into the Staff cookie handler by <see cref="ClockedWebApplicationFactory"/>.
+/// </summary>
 public class TestClock : TimeProvider
 {
     private DateTimeOffset _now = new(2026, 10, 7, 9, 0, 0, TimeSpan.Zero);
@@ -23,7 +25,7 @@ public class ClockedWebApplicationFactory : CraftStoreWebApplicationFactory
         services.PostConfigure<CookieAuthenticationOptions>(StaffAuth.Scheme, options => options.TimeProvider = Clock);
 }
 
-/// <summary>The Staff session lapses after 60 minutes without activity, and never lives past 10 hours from sign-in.</summary>
+/// <summary>Staff sessions lapse after 60 idle minutes and never exceed 10 hours.</summary>
 public class StaffSessionLifetimeTests : IClassFixture<ClockedWebApplicationFactory>
 {
     private readonly ClockedWebApplicationFactory _factory;

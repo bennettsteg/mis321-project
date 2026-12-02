@@ -4,24 +4,18 @@ using CraftStore.Web.Services.Chat.Tools;
 namespace CraftStore.Web.Services.Chat;
 
 /// <summary>
-/// The single place that decides which <see cref="IChatTool"/> instances each chat endpoint offers, each bound
-/// to that endpoint's own read-only <see cref="CraftStoreDbContext"/> (issue #42/#43). This deliberately
-/// replaces issue #37's flat, DI-discovered <c>IEnumerable&lt;IChatTool&gt;</c> registration: that shape gives
-/// every tool exactly one instance for the whole app, which can't have two different instances of the same tool
-/// type (e.g. <see cref="ProductsTool"/>) backed by two different connections. Per-tool identity-tier gating
-/// (<see cref="IChatTool.AllowedTiers"/>) still happens entirely inside <see cref="ChatOrchestrationService"/>,
-/// unchanged - this class only decides which tools are even in play for a given endpoint; which of those a given
-/// caller may actually invoke is still resolved from their tier.
+/// Sole decider of each chat endpoint's <see cref="IChatTool"/> instances, each bound to that endpoint's read-only
+/// <see cref="CraftStoreDbContext"/> (issue #42/#43). Replaces issue #37's flat <c>IEnumerable&lt;IChatTool&gt;</c>
+/// DI registration, which can't give two instances of a tool (e.g. <see cref="ProductsTool"/>) different
+/// connections. Which offered tool a caller may invoke is still decided by <see cref="IChatTool.AllowedTiers"/> in
+/// <see cref="ChatOrchestrationService"/>.
 /// </summary>
 public static class ChatToolSets
 {
     /// <summary>
-    /// The Storefront endpoint's (<c>/api/chat</c>) tool set: Products, Orders (Customer-scoped for a signed-in
-    /// Customer, Guest confirmation-code lookup for a Guest - mutually exclusive via each tool's own
-    /// <see cref="IChatTool.AllowedTiers"/>), and Policy. Deliberately never includes
-    /// <see cref="InventoryTool"/> - Manager/Cashier tiers are not meaningful on this endpoint at all (see
-    /// <see cref="CraftStore.Web.Controllers.ChatController"/>), so offering it here would be dead code, not a
-    /// second line of defense.
+    /// <c>/api/chat</c> tools: Products, Orders (Customer-scoped or Guest code lookup, made exclusive by
+    /// <see cref="IChatTool.AllowedTiers"/>) and Policy. Never <see cref="InventoryTool"/>: Staff tiers don't exist
+    /// on this endpoint (<see cref="CraftStore.Web.Controllers.ChatController"/>), so it would be dead code.
     /// </summary>
     public static IReadOnlyList<IChatTool> ForStorefront(CraftStoreDbContext dbContext) =>
     [
@@ -32,13 +26,10 @@ public static class ChatToolSets
     ];
 
     /// <summary>
-    /// The Staff Portal endpoint's (<c>/api/admin/chat</c>) tool set: Products, Orders, Policy, and the
-    /// Manager-only Inventory tool. Uses <see cref="OrdersGuestLookupTool"/> - the confirmation-code lookup, with
-    /// no Customer-ownership filter baked into its SQL - as the "Orders" tool here, not
-    /// <see cref="OrdersCustomerTool"/>: a Cashier/Manager has no signed-in Customer id of their own for that
-    /// tool's SystemReserved <c>customerId</c> parameter to resolve to, whereas confirmation-code lookup is
-    /// exactly the "look up any order for a customer at the counter" capability Staff need, and
-    /// <see cref="OrdersGuestLookupTool.AllowedTiers"/> already permits Cashier and Manager for this reason.
+    /// <c>/api/admin/chat</c> tools: Products, Orders, Policy and Manager-only Inventory. "Orders" is
+    /// <see cref="OrdersGuestLookupTool"/>, not <see cref="OrdersCustomerTool"/>: Staff have no Customer id for
+    /// <c>customerId</c>, and confirmation-code lookup is exactly looking up any order at the counter (its
+    /// <see cref="OrdersGuestLookupTool.AllowedTiers"/> includes Cashier and Manager).
     /// </summary>
     public static IReadOnlyList<IChatTool> ForStaffPortal(CraftStoreDbContext dbContext) =>
     [

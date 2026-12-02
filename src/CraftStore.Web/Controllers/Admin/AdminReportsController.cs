@@ -9,13 +9,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace CraftStore.Web.Controllers.Admin;
 
 /// <summary>
-/// Reporting (Manager only), one read endpoint per chart family. The page polls these about every 30 seconds while it
-/// is visible; each call is a live aggregate over Orders and Products.
+/// Reporting (Manager only), one read endpoint per chart family. Polled about every 30 seconds; each call is a live
+/// aggregate over Orders and Products.
 ///
-/// Sales take either a preset <c>days</c> (7, 30 or 90, ending today) or a custom <c>from</c>/<c>to</c> range of store
-/// dates (up to <see cref="ReportingService.MaxRangeDays"/> days, ending no later than today), plus an optional
-/// <c>channel</c> (Online or InStore) and <c>categoryId</c>. Inventory takes an optional <c>categoryId</c>, and so does
-/// its export.
+/// Sales take a preset <c>days</c> (7, 30 or 90, ending today) or custom <c>from</c>/<c>to</c> store dates (at most
+/// <see cref="ReportingService.MaxRangeDays"/> days, ending by today), plus optional <c>channel</c> (Online or
+/// InStore) and <c>categoryId</c>. Inventory and its export take an optional <c>categoryId</c>.
 /// </summary>
 [Route("api/admin/reports")]
 [Authorize(Policy = StaffAuth.ManagerOnlyPolicy)]

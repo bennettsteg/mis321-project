@@ -5,13 +5,10 @@ using System.Text;
 namespace CraftStore.Web.Services.Reporting.Export;
 
 /// <summary>
-/// A printable PDF, written directly (PDF 1.4, the built-in Helvetica fonts) so the project needs no PDF library.
-/// US Letter, landscape so wide tables fit: the title and filter line, then each table under its name with a shaded
-/// header row that repeats on every page it runs onto. Numbers are right-aligned; text too long for its column is cut
-/// with "...". Every page carries "Page n of N" and the time the report was generated.
-///
-/// Grayscale only: DESIGN.md's tokens are CSS variables a PDF cannot read, and a report meant for printing reads best
-/// in black and gray.
+/// Printable PDF written directly (PDF 1.4, built-in Helvetica), so no PDF library. US Letter landscape: title and
+/// filter line, then named tables with a shaded header repeated on each page. Numbers right-aligned, long text cut
+/// with "...", each page shows "Page n of N" and generation time.
+/// Grayscale only: a PDF can't read DESIGN.md's CSS tokens, and grayscale prints best.
 /// </summary>
 public class PdfReportWriter : IReportWriter
 {
@@ -183,8 +180,8 @@ public class PdfReportWriter : IReportWriter
         }
 
         /// <summary>
-        /// A PDF string literal in WinAnsiEncoding: escapes \ ( ), maps the common typographic characters to their WinAnsi
-        /// bytes and replaces anything else outside Latin-1 with "?".
+        /// PDF string literal in WinAnsiEncoding: escapes \ ( ), maps common typographic characters, and replaces
+        /// other non-Latin-1 with "?".
         /// </summary>
         private static string EscapeText(string text)
         {

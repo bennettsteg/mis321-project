@@ -16,15 +16,10 @@ public class SearchResultsModel(IProductCatalogService catalogService) : PageMod
     [BindProperty(SupportsGet = true)] public ProductSortOption Sort { get; set; } = ProductSortOption.Featured;
 
     /// <summary>
-    /// 1-based, bound from the "page" query string via <see cref="FromQueryAttribute"/> rather than the usual
-    /// <c>[BindProperty(SupportsGet = true)]</c>: Razor Pages populates an ambient route value also named "page"
-    /// (used internally to select which Razor Page handles the request), and the composite value provider behind
-    /// <c>[BindProperty]</c> checks Route before Query - so it silently binds that ambient value (never an int)
-    /// instead of the real query value every time. <c>[FromQuery]</c> pins the source to the query string only,
-    /// sidestepping the collision. Named <c>PageNumber</c>, not <c>Page</c>, to avoid also hiding the inherited
-    /// <see cref="PageModel.Page"/> result-factory method.
-    /// A non-numeric value fails model binding silently and leaves this at its default (1) rather than throwing;
-    /// an out-of-range value is clamped in <see cref="OnGetAsync"/>.
+    /// 1-based "page" query value. Uses <see cref="FromQueryAttribute"/>, not <c>[BindProperty(SupportsGet =
+    /// true)]</c>: Razor Pages sets its own route value named "page", and [BindProperty] checks Route before Query,
+    /// so it would always bind that instead. Named <c>PageNumber</c> to avoid hiding <see cref="PageModel.Page"/>.
+    /// Non-numeric values leave the default 1; out-of-range is clamped in <see cref="OnGetAsync"/>.
     /// </summary>
     [FromQuery(Name = "page")] public int PageNumber { get; set; } = 1;
 
@@ -33,7 +28,7 @@ public class SearchResultsModel(IProductCatalogService catalogService) : PageMod
     public int TotalCount { get; private set; }
     public int TotalPages { get; private set; }
 
-    /// <summary>The page actually served - <see cref="PageNumber"/> clamped into range - marks the active page link.</summary>
+    /// <summary>The page actually served (<see cref="PageNumber"/> clamped); marks the active link.</summary>
     public int CurrentPage { get; private set; }
 
     public async Task OnGetAsync()
@@ -59,12 +54,9 @@ public class SearchResultsModel(IProductCatalogService catalogService) : PageMod
     }
 
     /// <summary>
-    /// The href for a numbered page link: the current search text, filters, and sort, plus the target page. Built
-    /// by hand (not via <c>asp-all-route-data</c>) because that tag helper's <c>asp-page</c> companion treats a
-    /// "page" route value as its own page-selection ambient value and drops it from the generated URL entirely -
-    /// the same collision <see cref="PageNumber"/>'s doc comment explains on the inbound side. Omits a key
-    /// entirely when its value is the default, so links stay clean and filter-form submissions (which carry no
-    /// "page" field) naturally reset to page one.
+    /// Href for a page link: current search, filters and sort plus the page. Built by hand because
+    /// <c>asp-all-route-data</c> drops a "page" value, treating it as the page selector (see
+    /// <see cref="PageNumber"/>). Default values are omitted for clean links.
     /// </summary>
     public string PageLinkHref(int page)
     {

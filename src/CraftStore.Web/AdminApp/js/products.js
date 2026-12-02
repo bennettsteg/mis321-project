@@ -1,21 +1,19 @@
-// Products screen (Manager only): find a Product by name or Category, see stock (read-only, Low Stock highlighted),
-// edit its descriptive fields, and Reorder it. No create, delete or direct stock editing: stock only changes through
-// sales and Reorders.
+// Products screen (Manager only): search by name or Category, see read-only stock (Low Stock highlighted), edit
+// descriptive fields and Reorder. No create, delete or stock editing: stock only changes through sales and Reorders.
 //
-// Stored data (one copy, in state.screenData.products):
+// State (state.screenData.products):
 //   status      "idle" | "loading" | "ready" | "error"
-//   products    [AdminProductDto] as last loaded (each carries the `version` it was loaded at)
+//   products    [AdminProductDto] as last loaded (each with its loaded `version`)
 //   categories  [{ id, name }]
-//   threshold   the store-wide Low Stock threshold
-//   search      the name filter text;  categoryId  the Category filter ("" = all)
+//   threshold   store-wide Low Stock threshold
+//   search      name filter text;  categoryId  Category filter ("" = all)
 //   editing     null | { id, version, form: { name, description, brand, price, categoryId, aisle, featured },
 //                        status: "editing" | "saving" | "conflict", errors: { field: message }, message }
 //   reordering  null | { productId, quantity, status: "editing" | "saving", error }   the open Reorder form
-//   busyReorderId  the Pending Reorder being received or cancelled right now, or null
-//   notice      a one-line confirmation after a save, or null
-//   problem     a one-line failure (e.g. a Reorder someone else already resolved), or null
-//
-// Filtering happens here, over the loaded list (about a hundred Products), so typing never waits on the server.
+//   busyReorderId  Pending Reorder being received or cancelled, or null
+//   notice      one-line confirmation after a save, or null
+//   problem     one-line failure (e.g. a Reorder already resolved by someone else), or null
+// Filtering is client-side (about a hundred Products), so typing never waits on the server.
 
 import { pageHeader } from "./ui.js";
 

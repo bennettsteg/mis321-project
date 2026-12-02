@@ -4,9 +4,8 @@ using System.Text;
 namespace CraftStore.Web.Services.Chat.Tools.Sql;
 
 /// <summary>
-/// Validates a model-authored <see cref="SqlToolCallArguments"/> against a tool's <see cref="SqlToolContract"/>
-/// before execution. This is the code-layer guardrail described in ADR 0003's SQL-authoring redesign: it never
-/// executes the query itself, it only decides whether the submitted query template and parameters are safe to run.
+/// Code-layer guardrail (ADR 0003): checks <see cref="SqlToolCallArguments"/> against a
+/// <see cref="SqlToolContract"/> to decide if it is safe to run. Never executes.
 /// </summary>
 public static class SqlToolCallValidator
 {
@@ -33,9 +32,8 @@ public static class SqlToolCallValidator
             return SqlToolValidationResult.Reject($"The query contains an inline literal ('{literal.Text}'); use a placeholder and supply the value as a parameter instead.");
         }
 
-        // Rejects every bare AS token, which also forbids `WITH name AS (...)` CTEs - none of the current tools'
-        // contracts allow SqlStatementType.With in practice, so this is safe today; a future CTE-using tool would
-        // need this revisited to distinguish a CTE's AS from a column alias's AS.
+        // Rejects every bare AS, which also forbids `WITH name AS (...)` CTEs. Safe today since no contract uses
+        // SqlStatementType.With in practice; a CTE-using tool would need to tell a CTE's AS from a column alias's.
         if (statementTokens.Any(t => t.Kind == SqlTokenKind.Word && string.Equals(t.Text, "AS", StringComparison.OrdinalIgnoreCase)))
         {
             return SqlToolValidationResult.Reject("Column aliases are not permitted; select columns by their real names so a tool's output columns stay predictable.");
@@ -202,10 +200,8 @@ public static class SqlToolCallValidator
     private sealed record SqlToken(SqlTokenKind Kind, string Text);
 
     /// <summary>
-    /// A minimal hand-rolled tokenizer sufficient to detect statement boundaries, statement-leading keywords,
-    /// placeholders, and inline literals. It is not a full SQL parser and does not need to be: the validator
-    /// only needs to classify tokens, not understand SQL semantics. Internal by design — tests exercise the
-    /// validator's accept/reject behavior, not this tokenizer's output.
+    /// Minimal tokenizer for statement boundaries, leading keywords, placeholders and literals. Not a SQL parser,
+    /// since the validator only classifies tokens. Internal: tests cover accept/reject, not tokens.
     /// </summary>
     private static class SqlTokenizer
     {

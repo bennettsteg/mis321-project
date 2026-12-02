@@ -4,22 +4,14 @@ using CraftStore.Web.Services.Chat.Tools.Sql;
 namespace CraftStore.Web.Services.Chat.Tools;
 
 /// <summary>
-/// Lets a signed-in Customer ask the AI Chat Assistant about their own Orders - status, items, and totals - via
-/// model-authored SQL over a curated Orders/OrderItems schema (issue #40). The scoping key is the authenticated
-/// Customer's own id: the model may reference it in its query template as the <c>@customerId</c> placeholder,
-/// but <see cref="Contract"/> declares it <see cref="SqlParameterBindingMode.SystemReserved"/>, so
-/// <see cref="SqlToolCallValidator"/> rejects outright any attempt by the model to supply a value for it
-/// (including a different Customer's id) - that rejection happens before this tool ever runs. The real value is
-/// always substituted server-side by <see cref="CraftStore.Web.Services.Chat.ChatOrchestrationService"/> from the
-/// Customer cookie's NameIdentifier claim (resolved in <see cref="CraftStore.Web.Controllers.ChatController"/>) -
-/// never from anything the model writes.
-///
-/// As defense in depth against a query that simply omits any Customer filter (and so would return every
-/// Customer's Orders, even though it never claimed a specific wrong id), <see cref="ExecuteAsync"/> itself
-/// refuses to run any query that doesn't reference the <c>@customerId</c> placeholder at all - the validator
-/// alone only guarantees the placeholder's *value* is trustworthy, not that the query actually uses it.
-///
-/// Available to the Customer tier only - see issue #41 for the separate Guest, confirmation-code-scoped variant.
+/// A signed-in Customer's own Orders (status, items, totals) via model-authored SQL over Orders/OrderItems (issue
+/// #40). The model may reference <c>@customerId</c>, but <see cref="Contract"/> marks it
+/// <see cref="SqlParameterBindingMode.SystemReserved"/>, so <see cref="SqlToolCallValidator"/> rejects any
+/// model-supplied value. <see cref="CraftStore.Web.Services.Chat.ChatOrchestrationService"/> substitutes it from the
+/// Customer cookie's NameIdentifier claim (<see cref="CraftStore.Web.Controllers.ChatController"/>).
+/// Defense in depth: a query omitting the Customer filter would return everyone's Orders, and the validator only
+/// guarantees the value, not its use. So <see cref="ExecuteAsync"/> refuses queries without <c>@customerId</c>.
+/// Customer tier only; Guests use the confirmation-code variant (issue #41).
 /// </summary>
 public class OrdersCustomerTool(CraftStoreDbContext context) : IChatTool
 {

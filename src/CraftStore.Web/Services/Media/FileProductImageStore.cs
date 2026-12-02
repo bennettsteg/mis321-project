@@ -3,10 +3,9 @@ using System.Security.Cryptography;
 namespace CraftStore.Web.Services.Media;
 
 /// <summary>
-/// First implementation of <see cref="IProductImageStore"/> (see ADR 0006): writes picture bytes as files under a
-/// configured root folder, outside <c>wwwroot</c> and gitignored (see README). Keys are the SHA-256 hash of the
-/// bytes plus the given extension, so identical bytes always resolve to the same file and a changed picture always
-/// gets a new name - the cache-busting <see cref="ProductImageMedia"/> relies on for its one-year immutable header.
+/// File-based <see cref="IProductImageStore"/> (ADR 0006) under a configured, gitignored root outside <c>wwwroot</c>
+/// (README). Keys are SHA-256 of the bytes plus extension, so identical bytes share a file and changes get a new
+/// name, which <see cref="ProductImageMedia"/>'s immutable caching relies on.
 /// </summary>
 public class FileProductImageStore(string root) : IProductImageStore
 {

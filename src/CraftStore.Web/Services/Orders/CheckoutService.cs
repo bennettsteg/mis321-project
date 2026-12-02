@@ -22,8 +22,8 @@ public class CheckoutService(CraftStoreDbContext db, ICartService cartService, T
         if (errors.Count > 0)
             return CheckoutResult.Invalid(errors);
 
-        // 3. The shopper must buy exactly what their Cart says. If anything sold out or stock dropped below the
-        //    quantity they chose, send them back to the Cart, which explains what changed.
+        // 3. The shopper must buy exactly what the Cart says. If anything sold out or stock fell below their
+        // quantity, send them to the Cart, which explains.
         if (!cart.CanCheckout)
             return CheckoutResult.CartNeedsReview;
 
@@ -70,9 +70,8 @@ public class CheckoutService(CraftStoreDbContext db, ICartService cartService, T
         };
         db.Orders.Add(order);
 
-        // 5. Save. CartService uses this same request's DbContext, so its ClearAsync writes the new Order, the stock
-        //    changes and the Cart removal in ONE SaveChanges, which the database runs as one transaction: either all
-        //    of it happens or none of it does. The extra SaveChanges is a no-op safety net if ClearAsync saved nothing.
+        // 5. Save. CartService shares this request's DbContext, so ClearAsync saves the Order, stock changes and
+        // Cart removal in ONE all-or-nothing SaveChanges. The extra SaveChanges is a no-op safety net.
         try
         {
             await cartService.ClearAsync(owner);
@@ -80,8 +79,8 @@ public class CheckoutService(CraftStoreDbContext db, ICartService cartService, T
         }
         catch (DbUpdateConcurrencyException)
         {
-            // Another shopper changed one of these Products' stock between our read and our save (StockQuantity is a
-            // concurrency token). Nothing was written; forget our pending changes and let the shopper review the Cart.
+            // Stock changed between read and save (StockQuantity is a concurrency token). Nothing was written;
+            // discard pending changes and let the shopper review the Cart.
             db.ChangeTracker.Clear();
             return CheckoutResult.CartNeedsReview;
         }
@@ -108,7 +107,9 @@ public class CheckoutService(CraftStoreDbContext db, ICartService cartService, T
         return errors;
     }
 
-    /// <summary>Collisions are astronomically unlikely (31^8 codes), but the unique index would reject one, so check first.</summary>
+    /// <summary>
+    /// Collisions are astronomically unlikely (31^8 codes), but check since the unique index would reject one.
+    /// </summary>
     private async Task<string> NewUniqueCodeAsync()
     {
         for (var attempt = 0; attempt < CodeAttempts; attempt++)

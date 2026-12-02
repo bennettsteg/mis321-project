@@ -154,8 +154,8 @@ public class CartFreshnessAndStockTests : CartTestBase
         var inStockId = await SeedProductAsync("Available Awl", 4m, stock: 5);
         var outOfStockId = await SeedProductAsync("Depleted Dowel", 4m, stock: 0);
 
-        // Filtered to this test's own $4.00 Products so the assertion isn't at the mercy of which page of the
-        // (now paginated, ticket #17) catalog these two land on among everything else seeded in this fixture.
+        // Filtered to this test's $4.00 Products so pagination (ticket #17) of other seeded Products can't affect
+        // the assertion.
         var page = WebUtility.HtmlDecode(await (await _factory.CreateBrowser().GetAsync("/SearchResults?minPrice=4&maxPrice=4")).Content.ReadAsStringAsync());
 
         Assert.Contains($"name=\"productId\" value=\"{inStockId}\"", page);

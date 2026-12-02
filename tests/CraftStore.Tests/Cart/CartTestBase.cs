@@ -4,7 +4,7 @@ using CraftStore.Web.Models;
 
 namespace CraftStore.Tests;
 
-/// <summary>Shared arrange/act helpers for the Cart tests: each test seeds its own products so tests never share stock.</summary>
+/// <summary>Shared Cart test helpers. Each test seeds its own products so stock is never shared.</summary>
 public abstract class CartTestBase : IClassFixture<CraftStoreWebApplicationFactory>
 {
     protected const string CartCookieName = "CraftStore.Cart";
@@ -63,7 +63,7 @@ public abstract class CartTestBase : IClassFixture<CraftStoreWebApplicationFacto
         return header[(CartCookieName.Length + 1)..].Split(';')[0];
     }
 
-    /// <summary>A bare client that sends exactly the given cart cookie: a browser restarted with the cookie still in its jar.</summary>
+    /// <summary>A client sending exactly this cart cookie, like a restarted browser.</summary>
     protected async Task<string> CartPageWithTokenAsync(string token)
     {
         var client = _factory.CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions

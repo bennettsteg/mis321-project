@@ -4,9 +4,7 @@ using CraftStore.Web.Services;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The gallery ordering rule from ADR 0006 - Primary Image first, then SortOrder, then Id - lives in one reusable
-/// place so pages (the Search Results/Catalog card today, the Product Detail Page and Landing Page later) never
-/// duplicate it inline.
+/// Gallery order (ADR 0006: Primary first, then SortOrder, then Id) lives in one reusable place for all pages.
 /// </summary>
 public class ProductImageGalleryTests
 {

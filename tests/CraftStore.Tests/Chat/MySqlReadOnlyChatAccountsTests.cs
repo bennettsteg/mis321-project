@@ -7,21 +7,14 @@ using Xunit.Abstractions;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Verifies, against a real MySQL instance, the two read-only accounts issue #42 creates for the
-/// AI Chat Assistant: <c>craftstore_storefront_ro</c> (<c>db/sql/001-create-storefront-readonly-account.sql</c>)
-/// and <c>craftstore_staffportal_ro</c> (<c>db/sql/002-create-staff-portal-readonly-account.sql</c>).
-///
-/// EF Core's InMemory provider (used everywhere else in this suite) has no concept of MySQL users or GRANTs, so
-/// this - like <see cref="CraftStore.Tests.MySqlProductImagePrimaryConstraintTests"/> - is a manual/integration
-/// smoke check, not part of the standard <c>dotnet test</c> run. Every test is skipped - cleanly, via
-/// <see cref="SkipUnlessMySqlConfiguredAsync"/> - unless the <c>CRAFTSTORE_MYSQL_TEST_CONNECTION</c> environment
-/// variable names a real MySQL connection string with enough privilege (e.g. root) to migrate the schema and run
-/// <c>CREATE USER</c>/<c>GRANT</c>. See README.md's "Verifying the AI Chat read-only accounts on real MySQL"
-/// section for how to set the variable and run these.
-///
-/// This test applies both grant scripts itself (they are idempotent - see their own file headers) rather than
-/// requiring a separate manual step, so a single <c>CRAFTSTORE_MYSQL_TEST_CONNECTION</c> run both proves the
-/// scripts are correct and exercises the accounts they create.
+/// Verifies on real MySQL the two read-only chat accounts of issue #42: <c>craftstore_storefront_ro</c>
+/// (<c>db/sql/001-create-storefront-readonly-account.sql</c>) and <c>craftstore_staffportal_ro</c>
+/// (<c>db/sql/002-create-staff-portal-readonly-account.sql</c>).
+/// InMemory has no users or GRANTs, so like <see cref="CraftStore.Tests.MySqlProductImagePrimaryConstraintTests"/>
+/// this is a manual check. Tests skip (<see cref="SkipUnlessMySqlConfiguredAsync"/>) unless
+/// <c>CRAFTSTORE_MYSQL_TEST_CONNECTION</c> names a connection able to migrate, <c>CREATE USER</c> and <c>GRANT</c>
+/// (e.g. root); see README.md "Verifying the AI Chat read-only accounts on real MySQL".
+/// The test applies both idempotent grant scripts itself, so one run proves both scripts and accounts.
 /// </summary>
 public class MySqlReadOnlyChatAccountsTests
 {
@@ -32,9 +25,7 @@ public class MySqlReadOnlyChatAccountsTests
     private const string StaffPortalUser = "craftstore_staffportal_ro";
     private const string StaffPortalPassword = "staffportal_ro_devpass";
 
-    // The exact table set both accounts are expected to have SELECT on - see the grant scripts' own comments for
-    // why this is the same list for both accounts (the Staff Portal account's extra privilege is tool coverage,
-    // not table coverage) and why Customers/Staff are excluded from both.
+    // Tables both accounts should have SELECT on. Why both match and exclude Customers/Staff: see the grant scripts.
     private static readonly string[] ExpectedReadableTables =
         ["Products", "Categories", "Orders", "OrderItems", "PolicyDocuments"];
 
@@ -52,10 +43,8 @@ public class MySqlReadOnlyChatAccountsTests
         Environment.GetEnvironmentVariable(ConnectionStringEnvVar);
 
     /// <summary>
-    /// The skip gate every test method calls first. Returns null (meaning "skip") after writing an explanatory
-    /// line to test output when no connection string is configured. Otherwise migrates the schema, applies both
-    /// grant scripts (idempotent), and returns the parsed root connection's database name so tests can build
-    /// per-account connection strings against the same server/port/database.
+    /// Skip gate: returns null (after logging why) if unconfigured. Else migrates, applies both grant scripts and
+    /// returns the root connection's database name for building per-account strings.
     /// </summary>
     private async Task<string?> SkipUnlessMySqlConfiguredAsync()
     {
@@ -82,12 +71,8 @@ public class MySqlReadOnlyChatAccountsTests
     }
 
     /// <summary>
-    /// Reads both checked-in grant scripts from <c>db/sql/</c> and executes them against the configured database
-    /// using the root connection. The scripts are written against a database literally named <c>craftstore</c>
-    /// (this repo's documented local/dev name - see the scripts' own headers); when the test database has a
-    /// different name (e.g. <c>craftstore_test</c>, per README's real-MySQL testing convention), this substitutes
-    /// the actual name in before running, so the committed scripts themselves never need editing for tests to use
-    /// them.
+    /// Runs both <c>db/sql/</c> scripts as root. They target database <c>craftstore</c>, so the test database's name
+    /// (e.g. <c>craftstore_test</c>) is substituted first, leaving committed scripts unedited.
     /// </summary>
     private static async Task ApplyGrantScriptsAsync(string rootConnectionString, string databaseName)
     {
@@ -112,9 +97,8 @@ public class MySqlReadOnlyChatAccountsTests
     }
 
     /// <summary>
-    /// Walks up from the test assembly's output directory to the repo root and returns <c>db/sql</c>. Avoids any
-    /// assumption about the test runner's working directory (it differs between `dotnet test` from the repo root
-    /// and from an IDE).
+    /// Walks up from the test output directory to find <c>db/sql</c>, since the working directory varies between CLI
+    /// and IDE.
     /// </summary>
     private static string FindSqlScriptsDirectory()
     {
@@ -134,9 +118,8 @@ public class MySqlReadOnlyChatAccountsTests
     }
 
     /// <summary>
-    /// Splits a script on statement-terminating semicolons. The committed grant scripts contain only simple
-    /// single-line CREATE USER/GRANT/FLUSH statements and comments (no stored routines, no semicolons inside
-    /// string literals), so a plain split is sufficient - there is no need for a real SQL parser here.
+    /// A plain semicolon split suffices: the scripts have only simple CREATE USER/GRANT/FLUSH statements and
+    /// comments (no routines or semicolons in strings).
     /// </summary>
     private static IEnumerable<string> SplitStatements(string script)
     {
@@ -185,10 +168,8 @@ public class MySqlReadOnlyChatAccountsTests
             }
             catch (MySqlException)
             {
-                // Access denied for this table - not readable by this account. Any other failure would also
-                // throw here and fail the test via an unexpected exception type at the call site, which is fine:
-                // this helper's whole job is "can this account SELECT this table," and a non-privilege error
-                // means something else is wrong worth seeing.
+                // Access denied: this account can't read the table. Other errors still fail the test, which is right
+                // since they mean something else is wrong.
             }
         }
         return readable;

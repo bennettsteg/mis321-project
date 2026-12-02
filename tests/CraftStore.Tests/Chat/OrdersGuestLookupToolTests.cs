@@ -8,10 +8,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Tool-execution tests for the Guest confirmation-code Orders tool (issue #41): no model involved, just the
-/// tool's own contract/execution against a real database. Uses SQLite in memory rather than the EF Core InMemory
-/// provider, because only a real relational provider can run the literal, ADO.NET-parameter-bound SQL a model
-/// authors - see <see cref="PolicyToolTests"/> for the same rationale.
+/// Guest confirmation-code Orders tool execution (issue #41) against SQLite in memory, since only a relational
+/// provider runs the model-authored parameterized SQL (as in <see cref="PolicyToolTests"/>).
 /// </summary>
 public sealed class OrdersGuestLookupToolTests : IDisposable
 {
@@ -159,9 +157,8 @@ public sealed class OrdersGuestLookupToolTests : IDisposable
     [Fact]
     public async Task ExecuteAsync_OrderBelongsToARegisteredCustomer_StillLookupableByCode()
     {
-        // This tool's own SQL has no CustomerId filter - Guest/Customer isolation is enforced entirely at the
-        // orchestration tier-gating layer (AllowedTiers), never baked into the tool's query shape. See
-        // IChatTool.AllowedTiers's doc comment.
+        // The tool's SQL deliberately has no CustomerId filter: isolation is entirely orchestration tier gating
+        // (IChatTool.AllowedTiers).
         await using var seedContext = NewContext();
         await SeedProductAsync(seedContext);
         var customer = new Customer { Name = "Jane Customer", Email = "jane@example.com", PasswordHash = "hash" };

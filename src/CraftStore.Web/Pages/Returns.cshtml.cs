@@ -5,8 +5,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CraftStore.Web.Pages;
 
 /// <summary>
-/// The Returns page: shows the store's return and exchange policies (read from PolicyDocument, the same
-/// source the AI Chat Assistant uses) and explains how to start a return in store.
+/// Shows return/exchange policies (from PolicyDocument, the AI Chat Assistant's source) and how to start a return in
+/// store.
 /// </summary>
 public class ReturnsModel(IPolicyService policyService) : PageModel
 {

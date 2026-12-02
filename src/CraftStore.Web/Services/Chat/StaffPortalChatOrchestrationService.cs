@@ -5,9 +5,8 @@ using Microsoft.Extensions.Logging;
 namespace CraftStore.Web.Services.Chat;
 
 /// <summary>
-/// The concrete <see cref="IStaffPortalChatOrchestrationService"/> registered in DI (issue #43) - the
-/// Staff-Portal-context counterpart of <see cref="StorefrontChatOrchestrationService"/>, constructed with
-/// <see cref="ChatToolSets.ForStaffPortal"/>'s tool set.
+/// DI implementation of <see cref="IStaffPortalChatOrchestrationService"/> with
+/// <see cref="ChatToolSets.ForStaffPortal"/>'s tools (issue #43).
 /// </summary>
 public sealed class StaffPortalChatOrchestrationService(
     IChatModelClient modelClient, IReadOnlyList<IChatTool> tools, ILogger<ChatOrchestrationService> logger)

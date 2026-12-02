@@ -8,11 +8,9 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Tool-execution tests for the Products tool (issue #38): no model involved, just the tool's own
-/// contract/execution against a real database. Uses SQLite in memory rather than the EF Core InMemory provider,
-/// because only a real relational provider can run the literal, ADO.NET-parameter-bound SQL a model authors -
-/// see <see cref="PolicyToolTests"/> for the same rationale. Products aren't part of migration HasData/SeedData
-/// (see <see cref="SeedData"/>), so each test seeds its own Product/Category rows after EnsureCreated().
+/// Products tool execution (issue #38) against SQLite in memory, since only a relational provider runs the
+/// model-authored parameterized SQL (see <see cref="PolicyToolTests"/>). Products aren't in <see cref="SeedData"/>,
+/// so each test seeds its own.
 /// </summary>
 public sealed class ProductsToolTests : IDisposable
 {

@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 
 namespace CraftStore.Web.Pages.Admin;
 
-/// <summary>Sign-out is POST-only (antiforgery-validated) so a third-party page cannot log Staff out with a link or image.</summary>
+/// <summary>POST-only with antiforgery, so a third-party link or image can't log Staff out.</summary>
 public class LogoutModel : PageModel
 {
     public IActionResult OnGet() => RedirectToPage("/Admin/Login");

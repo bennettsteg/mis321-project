@@ -11,14 +11,17 @@ public enum CheckoutOutcome
     /// <summary>There is nothing in the Cart to check out.</summary>
     EmptyCart,
 
-    /// <summary>Stock no longer covers the Cart (sold out, reduced, or bought by someone else a moment ago). Send the shopper back to the Cart.</summary>
+    /// <summary>
+    /// Stock no longer covers the Cart (sold out, reduced or just bought). Send the shopper back to the Cart.
+    /// </summary>
     CartNeedsReview,
 
     /// <summary>Prices changed after the shopper saw the total. Show the new total and let them confirm again.</summary>
     TotalChanged
 }
 
-/// <param name="Errors">Field name (a <see cref="CheckoutForm"/> property) to message, when <see cref="Outcome"/> is Invalid.</param>
+/// <param name="Errors">Field name (<see cref="CheckoutForm"/> property) to message, when <see cref="Outcome"/> is
+/// Invalid.</param>
 public record CheckoutResult(CheckoutOutcome Outcome, string? ConfirmationCode = null, IReadOnlyDictionary<string, string>? Errors = null)
 {
     public static CheckoutResult Placed(string code) => new(CheckoutOutcome.Placed, code);

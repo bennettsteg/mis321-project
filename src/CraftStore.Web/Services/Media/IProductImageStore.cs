@@ -1,18 +1,16 @@
 namespace CraftStore.Web.Services.Media;
 
 /// <summary>
-/// The only code that knows where Product Image bytes live (see ADR 0006). A <see cref="Models.ProductImage"/> row
-/// stores a key returned from <see cref="SaveAsync"/>, never a URL - <see cref="GetUrl"/> turns a key into the URL a
-/// page can render, and <see cref="OpenAsync"/> reads the bytes back. A future cloud-backed implementation (S3, Azure
-/// Blob behind a CDN) only needs to satisfy this interface; no caller changes.
+/// The only code that knows where Product Image bytes live (ADR 0006). <see cref="Models.ProductImage"/> stores a
+/// key from <see cref="SaveAsync"/>, never a URL; <see cref="GetUrl"/> turns it into one and <see cref="OpenAsync"/>
+/// reads the bytes. A cloud store (S3, Azure Blob) would only implement this interface.
 /// </summary>
 public interface IProductImageStore
 {
     /// <summary>
-    /// Saves the bytes under a content-hashed key and returns that key. Identical bytes always return the same key
-    /// (so a changed picture gets a new key for cache-busting, and saving the same picture twice never duplicates a
-    /// file). <paramref name="fileExtension"/> is kept as part of the key (e.g. ".svg") so <see cref="GetUrl"/> and
-    /// static-file serving can infer a content type.
+    /// Saves under a content-hashed key and returns it: identical bytes give the same key (no duplicates), changed
+    /// ones a new key (cache-busting). <paramref name="fileExtension"/> (e.g. ".svg") stays in the key so
+    /// <see cref="GetUrl"/> and static serving can infer content type.
     /// </summary>
     Task<string> SaveAsync(Stream content, string fileExtension, CancellationToken cancellationToken = default);
 

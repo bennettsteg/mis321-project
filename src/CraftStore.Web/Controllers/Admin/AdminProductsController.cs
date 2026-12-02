@@ -8,8 +8,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace CraftStore.Web.Controllers.Admin;
 
 /// <summary>
-/// The Products page (Manager only): list Products and edit their descriptive fields. No create, delete or stock
-/// editing. Edits use optimistic concurrency: the body carries the Version the editor loaded, and a stale one gets 409.
+/// Products page (Manager only): list and edit descriptive fields; no create, delete or stock editing. Optimistic
+/// concurrency: the body carries the loaded Version, and a stale one gets 409.
 /// </summary>
 [Route("api/admin/products")]
 [Authorize(Policy = StaffAuth.ManagerOnlyPolicy)]

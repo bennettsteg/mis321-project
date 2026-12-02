@@ -1,14 +1,18 @@
 namespace CraftStore.Web.Services.Orders;
 
-/// <summary>Read-only access to placed Orders by their Order Confirmation Code (the sole lookup key for a Guest).</summary>
+/// <summary>Read-only access to Orders by Order Confirmation Code (a Guest's only key).</summary>
 public interface IOrderLookupService
 {
-    /// <summary>The Order for this code, or null. Case and surrounding spaces are ignored, so "cs-7k3p9qxm " works.</summary>
+    /// <summary>
+    /// The Order for this code, or null. Ignores case and surrounding spaces ("cs-7k3p9qxm " works).
+    /// </summary>
     Task<OrderConfirmationView?> FindByConfirmationCodeAsync(string? code);
 
-    /// <summary>The same Order as <see cref="FindByConfirmationCodeAsync"/>, as a summary with its Status. A Guest's way to check an Order.</summary>
+    /// <summary>
+    /// Like <see cref="FindByConfirmationCodeAsync"/>, but a summary with Status; how a Guest checks an Order.
+    /// </summary>
     Task<OrderSummary?> FindSummaryByConfirmationCodeAsync(string? code);
 
-    /// <summary>Every Order this Customer placed, newest first. Guest Orders are never included: they have no Customer.</summary>
+    /// <summary>This Customer's Orders, newest first. Never Guest Orders (they have no Customer).</summary>
     Task<IReadOnlyList<OrderSummary>> GetOrdersForCustomerAsync(int customerId);
 }

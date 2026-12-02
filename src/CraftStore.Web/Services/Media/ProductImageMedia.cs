@@ -4,18 +4,16 @@ using Microsoft.Extensions.FileProviders;
 namespace CraftStore.Web.Services.Media;
 
 /// <summary>
-/// Serves Product Image files from the configured <c>ProductImages:Root</c> folder (outside <c>wwwroot</c>, so the
-/// public static-file middleware never reaches it) under <c>/media/product-images/</c>. Modeled on
-/// <see cref="Auth.StaffPortal"/>'s <c>MapStaffPortal</c>, with the opposite caching intent: these files are public
-/// (no auth) and cached hard for a year as <c>immutable</c>, relying on <see cref="FileProductImageStore"/>'s
-/// content-hashed filenames (see ADR 0006) to bust the cache whenever a picture actually changes.
+/// Serves Product Images from <c>ProductImages:Root</c> (outside <c>wwwroot</c>) at <c>/media/product-images/</c>.
+/// Like <see cref="Auth.StaffPortal"/>'s <c>MapStaffPortal</c> but public and cached <c>immutable</c> for a year,
+/// relying on content-hashed names (<see cref="FileProductImageStore"/>, ADR 0006) for cache-busting.
 /// </summary>
 public static class ProductImageMedia
 {
     public const string RoutePrefix = "/media/product-images";
     private const string ConfigKey = "ProductImages:Root";
 
-    /// <summary>Resolves the configured root to an absolute path, relative to the content root if it isn't already rooted.</summary>
+    /// <summary>The configured root as an absolute path (relative paths are from the content root).</summary>
     public static string ResolveRoot(IConfiguration configuration, IHostEnvironment environment)
     {
         var configured = configuration[ConfigKey]
@@ -28,9 +26,8 @@ public static class ProductImageMedia
     {
         var root = ResolveRoot(app.Configuration, app.Environment);
 
-        // PhysicalFileProvider requires the folder to exist at construction time; FileProductImageStore otherwise
-        // only creates it lazily on first save, which may not have happened yet (e.g. a fresh clone, or a Production
-        // host that never seeds pictures).
+        // PhysicalFileProvider needs the folder to exist, but the store only creates it on first save, which may not
+        // have happened (fresh clone, non-seeding Production host).
         Directory.CreateDirectory(root);
 
         var files = new PhysicalFileProvider(root);

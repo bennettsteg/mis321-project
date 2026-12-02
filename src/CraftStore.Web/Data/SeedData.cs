@@ -4,11 +4,9 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Web.Data;
 
 /// <summary>
-/// Categories keep fixed ids here because every Product in the standard test catalog (see
-/// <see cref="ProductCatalogSeeder"/>) refers to one by id. Products themselves are NOT seeded here: HasData lands
-/// in migrations, but the 100-Product standard catalog is large, generated test/dev data, not the kind of thing
-/// that belongs permanently baked into migration history. It is seeded at startup instead - see
-/// <see cref="ProductCatalogSeeder"/>, which follows the same dev-startup precedent as <see cref="DevStaffSeeder"/>.
+/// Categories have fixed ids because the standard test catalog refers to them. Products are NOT seeded here: HasData
+/// lands in migrations, which large generated test/dev data doesn't belong in. <see cref="ProductCatalogSeeder"/>
+/// seeds them at startup.
 /// </summary>
 public static class SeedData
 {
@@ -27,8 +25,8 @@ public static class SeedData
             new Category { Id = 10, Name = "Floral & Garden" }
         );
 
-        // Staff are deliberately NOT seeded here: HasData lands in migrations, and the dev accounts carry public
-        // passwords. See DevStaffSeeder, which runs only in Development.
+        // Staff are deliberately NOT seeded here (their public passwords would land in migrations); see
+        // DevStaffSeeder.
 
         modelBuilder.Entity<PolicyDocument>().HasData(
             new PolicyDocument

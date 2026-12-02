@@ -8,8 +8,7 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The Inventory report export (CSV, Excel, PDF): the writers on a small known document, then the endpoint over HTTP
-/// as a signed-in Manager.
+/// Inventory export (CSV, Excel, PDF): writers on a small document, then the endpoint as a Manager.
 /// </summary>
 public class InventoryExportTests : IClassFixture<CraftStoreWebApplicationFactory>
 {

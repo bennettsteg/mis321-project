@@ -28,11 +28,9 @@ var connectionString = builder.Configuration.GetConnectionString("CraftStoreDb")
 builder.Services.AddDbContext<CraftStoreDbContext>(options =>
     options.UseMySql(connectionString, ServerVersion.AutoDetect(connectionString)));
 
-// Issue #42/#43: each chat endpoint's tool execution runs under its own read-only MySQL account, never the main,
-// privileged CraftStoreDb connection above. ChatStorefrontDbContext/ChatStaffPortalDbContext are schema-identical
-// subclasses of CraftStoreDbContext that exist purely so each can be registered against its own connection
-// string - see their own doc comments and db/sql/001-create-storefront-readonly-account.sql /
-// 002-create-staff-portal-readonly-account.sql for the MySQL accounts themselves.
+// Issue #42/#43: each chat endpoint runs tools under its own read-only MySQL account, never the privileged
+// CraftStoreDb one above. The two CraftStoreDbContext subclasses exist only to take separate connection strings (see
+// db/sql/001 and 002 for the accounts).
 var storefrontChatConnectionString = builder.Configuration.GetConnectionString("CraftStoreChatStorefrontRo")
     ?? throw new InvalidOperationException("Missing ConnectionStrings:CraftStoreChatStorefrontRo configuration.");
 var staffPortalChatConnectionString = builder.Configuration.GetConnectionString("CraftStoreChatStaffPortalRo")
@@ -46,7 +44,7 @@ builder.Services.AddDbContext<ChatStaffPortalDbContext>(options =>
 builder.Services.AddScoped<IProductCatalogService, ProductCatalogService>();
 builder.Services.AddScoped<IPolicyService, PolicyService>();
 
-// Picture bytes behind IProductImageStore live outside wwwroot in a configured, gitignored folder - see ADR 0006 and README.
+// Product picture bytes live outside wwwroot in a configured, gitignored folder - ADR 0006, README.
 builder.Services.AddSingleton<IProductImageStore>(_ =>
     new FileProductImageStore(ProductImageMedia.ResolveRoot(builder.Configuration, builder.Environment)));
 
@@ -68,12 +66,9 @@ builder.Services.AddScoped<IInventoryExportService, InventoryExportService>();
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();
 
-// Issue #43: two chat endpoints, each with its own orchestration instance - Storefront offers Products/Orders
-// (Customer-scoped or Guest confirmation-code)/Policy, Staff Portal offers Products/Orders/Policy/Inventory
-// (Manager-only within that set). ChatToolSets is the single place that decides each endpoint's tool set; this
-// deliberately replaces issue #37's flat AddScoped<IChatTool, TTool>() registrations; a single IEnumerable<IChatTool>
-// can't give two different instances of the same tool type two different backing DbContexts. Per-tool tier
-// gating (IChatTool.AllowedTiers) still happens inside ChatOrchestrationService exactly as before.
+// Issue #43: each chat endpoint has its own orchestration instance, with tool sets decided solely by ChatToolSets.
+// This replaces flat IChatTool registrations (issue #37), since one IEnumerable<IChatTool> can't give two instances
+// of a tool different DbContexts. ChatOrchestrationService still does per-tool tier gating (IChatTool.AllowedTiers).
 builder.Services.AddHttpClient<IChatModelClient, OllamaChatModelClient>(client =>
 {
     var ollamaBaseUrl = builder.Configuration["Ollama:BaseUrl"] ?? "http://localhost:11434";
@@ -91,8 +86,8 @@ builder.Services.AddScoped<IStaffPortalChatOrchestrationService>(sp => new Staff
     ChatToolSets.ForStaffPortal(sp.GetRequiredService<ChatStaffPortalDbContext>()),
     sp.GetRequiredService<ILogger<ChatOrchestrationService>>()));
 
-// Two cookie schemes, one per audience. Customer is the default (storefront pages); Staff is selected explicitly
-// by the Staff policies, so a Customer cookie can never satisfy them and vice versa.
+// Two cookie schemes, one per audience: Customer is default, Staff policies select Staff explicitly, so neither
+// cookie satisfies the other.
 builder.Services.AddAuthentication(CustomerAuth.Scheme)
     .AddCookie(CustomerAuth.Scheme, CustomerAuth.ConfigureCookie)
     .AddCookie(StaffAuth.Scheme, StaffAuth.ConfigureCookie);

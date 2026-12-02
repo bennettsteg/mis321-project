@@ -1,22 +1,20 @@
 namespace CraftStore.Web.Contracts;
 
 /// <summary>
-/// Shared pagination math for the Search Results Page (ticket #17), used by both the query-building service and
-/// the page model so the "effective" page number used to compute Skip/Take always matches the one shown as the
-/// pager's current page.
+/// Search Results Page pagination math (ticket #17), shared by the query service and page model so the page used for
+/// Skip/Take matches the pager.
 /// </summary>
 public static class Paging
 {
     public const int PageSize = 24;
 
-    /// <summary>Total number of pages for a given result count. Always at least 1, even when there are 0 results.</summary>
+    /// <summary>Total pages for a result count; always at least 1.</summary>
     public static int TotalPages(int totalCount) =>
         totalCount == 0 ? 1 : (int)Math.Ceiling(totalCount / (double)PageSize);
 
     /// <summary>
-    /// Clamps a requested page number into [1, TotalPages]. A non-positive request (including the model-binding
-    /// default left behind by a non-numeric query value) clamps up to 1; a request past the end clamps down to the
-    /// last page instead of erroring.
+    /// Clamps a requested page into [1, TotalPages]. Non-positive (including the default from a non-numeric query
+    /// value) becomes 1; past the end becomes the last page.
     /// </summary>
     public static int ClampPage(int requestedPage, int totalCount)
     {

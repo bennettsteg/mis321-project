@@ -9,9 +9,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Ticket #29: the Users page's Customer Lookup (exact email) and Order Lookup (Order Confirmation Code), driven
-/// through the real endpoints as a signed-in Cashier or Manager. Each test signs in as its own freshly seeded Staff
-/// member, because the lookups are rate-limited per Staff member and the factory is shared.
+/// Ticket #29: Customer (exact email) and Order (confirmation code) Lookup as Cashier or Manager. Each test uses its
+/// own Staff member, since rate limits are per Staff and the factory is shared.
 /// </summary>
 public class StaffLookupTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
@@ -43,7 +42,7 @@ public class StaffLookupTests : IClassFixture<CraftStoreWebApplicationFactory>
         return staff.Http.SendAsync(request);
     }
 
-    /// <summary>A Customer with one In-Store and one Online Order, plus another Customer's Order that must never show.</summary>
+    /// <summary>A Customer with In-Store and Online Orders, plus another's Order that must never show.</summary>
     private async Task<(string Email, string OnlineCode, string InStoreCode)> SeedCustomerWithOrdersAsync(string name)
     {
         var email = $"shopper-{Guid.NewGuid():N}@example.com";

@@ -9,9 +9,8 @@ using Microsoft.Extensions.Options;
 namespace CraftStore.Web.Services.Auth;
 
 /// <summary>
-/// The Staff cookie authentication scheme and the authorization policies bound to it. Kept entirely separate from
-/// <see cref="CustomerAuth"/>: its own cookie, its own login page, and policies that authenticate against this
-/// scheme only, so a Customer cookie can never satisfy them.
+/// The Staff cookie scheme and its policies, entirely separate from <see cref="CustomerAuth"/> (own cookie and login
+/// page), so a Customer cookie never satisfies them.
 /// </summary>
 public static class StaffAuth
 {

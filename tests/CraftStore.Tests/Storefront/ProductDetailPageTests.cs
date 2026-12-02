@@ -5,9 +5,8 @@ using CraftStore.Web.Models;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// HTTP-level tests for the Product Detail Page (ticket #19, GLOSSARY.md "Product Detail Page") at
-/// <c>/Products/{id}</c>. Each test seeds its own Product (and, where needed, its own Product Images) so tests never
-/// depend on the standard catalog's generated picture counts.
+/// Product Detail Page (ticket #19, GLOSSARY.md) at <c>/Products/{id}</c>. Tests seed their own Products and images,
+/// independent of catalog picture counts.
 /// </summary>
 public class ProductDetailPageTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
@@ -18,10 +17,7 @@ public class ProductDetailPageTests : IClassFixture<CraftStoreWebApplicationFact
 
     public ProductDetailPageTests(CraftStoreWebApplicationFactory factory) => _factory = factory;
 
-    /// <summary>
-    /// A fresh Category with no Products of its own, so a "More in this Category" assertion never has to compete
-    /// with the standard catalog's generated Products (every one of SeedData's 10 Categories already has some).
-    /// </summary>
+    /// <summary>A fresh Category, so "More in this Category" isn't crowded by catalog Products.</summary>
     private async Task<int> SeedCategoryAsync(string name)
     {
         var id = Interlocked.Increment(ref _nextCategoryId);
@@ -132,8 +128,7 @@ public class ProductDetailPageTests : IClassFixture<CraftStoreWebApplicationFact
         Assert.Matches(new Regex(@"<img class=""product-gallery__image"" src=""/media/product-images/primary\.svg"""), defaultView);
         Assert.DoesNotContain("<img class=\"product-gallery__image\" src=\"/media/product-images/second.svg\"", defaultView);
 
-        // A plain <a> link with ?image=1 switches the large picture to the second image in gallery order - no
-        // JavaScript is involved (ADR 0005 allows JS only for the chat widget, present on every page regardless).
+        // A plain link with ?image=1 shows the second image, with no JavaScript (ADR 0005).
         Assert.Matches(new Regex(@"<img class=""product-gallery__image"" src=""/media/product-images/second\.svg"""), secondView);
         Assert.Matches(new Regex($@"<a[^>]*href=""/Products/{id}\?image=1"""), defaultView);
 

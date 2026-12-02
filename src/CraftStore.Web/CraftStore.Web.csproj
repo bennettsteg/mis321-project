@@ -8,13 +8,13 @@
   </PropertyGroup>
 
   <ItemGroup>
-    <!-- The Staff Portal SPA sits outside wwwroot (served only through the gated /admin endpoint); ship it with a publish. -->
+    <!-- The Staff Portal SPA is outside wwwroot (served only via gated /admin), so include it in publish. -->
     <Content Include="AdminApp\**" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
 
   <ItemGroup>
-    <!-- The standard 100-Product test/dev catalog (see ProductCatalogSeeder); embedded so it loads the same way
-         regardless of the process's working directory (repo root for `dotnet test`, src/CraftStore.Web for `dotnet run`). -->
+    <!-- Standard 100-Product test/dev catalog (ProductCatalogSeeder), embedded so loading doesn't depend on the
+         working directory (`dotnet test` and `dotnet run` differ). -->
     <EmbeddedResource Include="Data\Catalog\standard-catalog.json" />
   </ItemGroup>
 

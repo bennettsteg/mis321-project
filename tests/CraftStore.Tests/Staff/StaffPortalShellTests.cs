@@ -6,8 +6,8 @@ using CraftStore.Web.Controllers.Admin;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The Staff Portal gate: the SPA under <c>/admin</c> is served only to signed-in Staff, with no-store caching, and its
-/// files are not reachable from the public static root. Real logins through the fixture.
+/// Staff Portal gate: <c>/admin</c> SPA only for signed-in Staff, no-store, and not reachable from the public static
+/// root.
 /// </summary>
 public class StaffPortalShellTests : IClassFixture<CraftStoreWebApplicationFactory>
 {

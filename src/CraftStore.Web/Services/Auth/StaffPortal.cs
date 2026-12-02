@@ -4,10 +4,10 @@ using Microsoft.Extensions.FileProviders;
 namespace CraftStore.Web.Services.Auth;
 
 /// <summary>
-/// Serves the Staff Portal SPA (the <c>AdminApp</c> folder, which lives outside <c>wwwroot</c> so the public static
-/// file middleware can never reach it) under <c>/admin</c>, behind the <c>StaffOnly</c> policy and never cached.
-/// <c>/admin/login</c> and <c>/admin/logout</c> are Razor pages with literal routes, which win over this catch-all and
-/// stay outside the gate. Unknown paths are 404: the SPA uses hash routing, so there is no index fallback.
+/// Serves the Staff Portal SPA (<c>AdminApp</c>, outside <c>wwwroot</c> so static files can't reach it) under
+/// <c>/admin</c>, behind <c>StaffOnly</c> and never cached. The <c>/admin/login</c> and <c>/admin/logout</c> Razor
+/// pages have literal routes that beat this catch-all, so are ungated. Unknown paths 404: hash routing needs no
+/// index fallback.
 /// </summary>
 public static class StaffPortal
 {

@@ -6,8 +6,8 @@ using Microsoft.AspNetCore.Mvc.RazorPages;
 namespace CraftStore.Web.Pages;
 
 /// <summary>
-/// The Cart page. Every change is a plain POST form (antiforgery-validated by Razor Pages) that redirects back,
-/// so the page works without JavaScript and a refresh never repeats an action.
+/// Changes are antiforgery-validated POSTs that redirect back, so the page works without JavaScript and refresh
+/// never repeats an action.
 /// </summary>
 public class CartModel(ICartService cartService) : PageModel
 {
@@ -19,9 +19,8 @@ public class CartModel(ICartService cartService) : PageModel
         Cart = await cartService.GetCartAsync(CartCookie.OwnerOf(HttpContext));
 
     /// <summary>
-    /// Add-to-cart from any page; <paramref name="returnUrl"/> (a local URL, e.g. the filtered catalog or the
-    /// Product Detail Page) is where the shopper lands next. <paramref name="quantity"/> is the Product Detail
-    /// Page's quantity picker (ticket #19) - most callers (e.g. the catalog card) omit it and get the default of 1.
+    /// Add-to-cart from any page, then go to <paramref name="returnUrl"/> (a local URL). <paramref name="quantity"/>
+    /// comes from the Product Detail Page picker (ticket #19); others default to 1.
     /// </summary>
     public async Task<IActionResult> OnPostAddAsync(int productId, string? returnUrl, int quantity = 1)
     {

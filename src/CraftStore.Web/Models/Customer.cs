@@ -5,8 +5,8 @@ public class Customer
     public int Id { get; set; }
 
     /// <summary>
-    /// The name shown in the storefront top bar after login, instead of the email. Required at registration; rows
-    /// created before this existed hold "" and the top bar falls back to their email.
+    /// Shown in the storefront top bar instead of email. Required at registration; older rows hold "" and fall back
+    /// to email.
     /// </summary>
     public required string Name { get; set; }
     public required string Email { get; set; }

@@ -60,8 +60,8 @@
         </select>
       </div>
 
-      @* No "page" field here on purpose - submitting this form (a filter, search, or sort change) always lands
-         back on page one, per ticket #17. Numbered page links below carry "page" explicitly instead. *@
+      @* Deliberately no "page" field: changing filters, search or sort returns to page one (ticket #17). Page
+         links below set "page" explicitly. *@
       <div class="filters__actions">
         <button class="filters__apply" type="submit">Apply filters</button>
         <a class="filters__reset" asp-page="/SearchResults">Reset filters</a>

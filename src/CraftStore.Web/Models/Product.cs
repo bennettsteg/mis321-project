@@ -22,9 +22,8 @@ public class Product
     public bool Featured { get; set; }
 
     /// <summary>
-    /// Goes up by one on every Staff Portal edit, and is a concurrency token: an edit made from an older copy of the
-    /// Product is refused instead of overwriting newer changes. Stock changes (sales, Reorders) leave it alone, since
-    /// stock is not part of the edit form.
+    /// Incremented on each Staff Portal edit and used as a concurrency token, so edits from an older copy are
+    /// refused. Stock changes don't touch it, since stock isn't in the edit form.
     /// </summary>
     public int Version { get; set; }
 }

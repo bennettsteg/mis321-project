@@ -1,5 +1,5 @@
-// Pure render functions: given the stored state they only write to the DOM. No fetching, no state changes, no
-// event listeners (the shell uses delegated handlers attached once in app.js), so calling them again is always safe.
+// Pure render functions: state in, DOM out. No fetching, state changes or listeners (app.js attaches delegated
+// handlers once), so calling them again is always safe.
 
 import { screensFor } from "./screens.js";
 
@@ -23,9 +23,8 @@ export function renderApp(root, state) {
 }
 
 /**
- * The top banner: the store's mark and "Staff Portal" on the left, the screens this Role may see in the middle (the
- * active one marked), and who is signed in on the right: an initials badge, their email, a Role badge and Log out.
- * It stays pinned to the top while the screen scrolls.
+ * Top banner, pinned while scrolling: brand and "Staff Portal" on the left, this Role's screens in the middle
+ * (active one marked), and initials badge, email, Role badge and Log out on the right.
  */
 function renderHeader(state) {
   const header = document.createElement("header");

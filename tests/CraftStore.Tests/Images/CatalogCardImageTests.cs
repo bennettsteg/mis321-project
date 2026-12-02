@@ -4,10 +4,8 @@ using CraftStore.Web.Models;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The catalog card (ticket #14) shows a Product's Primary Image when it has one, and falls back to the neutral
-/// placeholder tile otherwise. The standard catalog's seeded Products all get pictures (see
-/// <see cref="ProductCatalogSeederTests"/>), so this seeds its own zero-image Product directly to exercise the
-/// fallback.
+/// Catalog card (ticket #14): Primary Image if present, else placeholder. Seeded Products all have pictures
+/// (<see cref="ProductCatalogSeederTests"/>), so this seeds an imageless one.
 /// </summary>
 public class CatalogCardImageTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
@@ -51,8 +49,7 @@ public class CatalogCardImageTests : IClassFixture<CraftStoreWebApplicationFacto
             return Task.CompletedTask;
         });
 
-        // Searched by name so this Product is isolated regardless of which page it would otherwise land on among
-        // the 100-Product standard catalog (ticket #17's pagination, 24 per page).
+        // Searched by name to isolate it from catalog pagination (ticket #17, 24 per page).
         var html = await GetHtmlAsync("/SearchResults?searchText=Picture-less");
 
         Assert.Contains("Picture-less Test Product", html);

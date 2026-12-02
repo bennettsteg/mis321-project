@@ -1,12 +1,11 @@
-// Users screen (Cashier and Manager): Customer Lookup by exact email and Order Lookup by Order Confirmation Code.
-// Both are read-only and exact-match only; there is deliberately no way to list or browse Customers (ADR 0007).
+// Users screen (Cashier and Manager): read-only, exact-match Customer Lookup by email and Order Lookup by Order
+// Confirmation Code. Deliberately no way to list or browse Customers (ADR 0007).
 //
-// Stored data (one copy, in state.screenData.users):
+// State (state.screenData.users):
 //   { customer: Lookup, order: Lookup }
 //   Lookup = { query, status: "idle" | "loading" | "found" | "notFound" | "error", result, message }
-//
-// `render` is pure. `actions` are the screen's event handlers: app.js calls them on a form submit with the stored
-// data, the submitted form, the api module and refresh(); they change the data and call refresh().
+// `render` is pure. app.js calls `actions` on form submit with the data, form, api and refresh(); they update data
+// and call refresh().
 
 import { pageHeader } from "./ui.js";
 

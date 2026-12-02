@@ -4,8 +4,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The published dev Manager and Cashier exist only when the host runs in Development: they are never part of the
-/// model's HasData seed (and so never in a migration), because their passwords are public in the README.
+/// Dev Manager and Cashier exist only in Development, never in HasData or migrations, since their passwords are
+/// public.
 /// </summary>
 public class DevStaffSeedingTests
 {

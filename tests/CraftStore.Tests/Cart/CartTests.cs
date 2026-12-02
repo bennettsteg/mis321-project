@@ -6,8 +6,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Cart behavior through the real Razor pages: plain POST forms (antiforgery, post/redirect/get) and the
-/// HttpOnly token cookie that identifies a Guest. Each test arranges its own products so tests never share stock.
+/// Cart behavior through real Razor pages (antiforgery POSTs, post/redirect/get) and the HttpOnly Guest token
+/// cookie. Each test seeds its own products.
 /// </summary>
 public class CartTests : CartTestBase
 {
@@ -122,7 +122,9 @@ public class CartTests : CartTestBase
 
     private const string PlantedToken = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"; // well-formed, but no Cart has it
 
-    /// <summary>An add-to-cart POST from a browser whose jar was seeded with <paramref name="plantedToken"/> by an attacker.</summary>
+    /// <summary>
+    /// An add-to-cart POST from a browser whose cookie an attacker seeded with <paramref name="plantedToken"/>.
+    /// </summary>
     private static async Task<HttpResponseMessage> AddWithPlantedCookieAsync(HttpClient browser, int productId, string plantedToken)
     {
         var antiforgery = await browser.GetAntiforgeryTokenAsync("/SearchResults");

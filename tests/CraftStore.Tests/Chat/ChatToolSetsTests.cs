@@ -5,10 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Unit tests for <see cref="ChatToolSets"/> - the single place that curates which <see cref="IChatTool"/>
-/// instances each chat endpoint offers (issue #43). No DI container, no real connection: each tool's
-/// constructor only stores the <see cref="CraftStoreDbContext"/> it's given, so an unopened in-memory context is
-/// enough to prove which tools are in each set.
+/// <see cref="ChatToolSets"/> (issue #43) tests. No DI or real connection: tool constructors only store the
+/// <see cref="CraftStoreDbContext"/>, so an unopened in-memory one suffices.
 /// </summary>
 public class ChatToolSetsTests
 {

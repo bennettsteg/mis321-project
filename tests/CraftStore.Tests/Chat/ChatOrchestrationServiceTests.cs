@@ -10,13 +10,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Orchestration tests for the issue #37 rewrite: dispatch through the self-registering <see cref="IChatTool"/>
-/// framework - Policy, Products (issue #38), and Inventory (issue #39) tools; Orders is out of scope, see issue
-/// #40/#41 - tier gating, the one-retry-then-fail-closed sequence, and row-cap/truncation. No real model is
-/// involved - <see cref="FakeChatModelClient"/> scripts what "the model" says, per the project's established
-/// testing pattern. Uses SQLite in memory (not the EF Core InMemory provider) because these tools execute real,
-/// ADO.NET-parameter-bound SQL - see <see cref="CheckoutAtomicityTests"/> for the same rationale elsewhere in
-/// this suite.
+/// Orchestration tests (issue #37): <see cref="IChatTool"/> dispatch for Policy, Products (#38) and Inventory (#39)
+/// (Orders is #40/#41), tier gating, retry-then-fail-closed and row-cap truncation.
+/// <see cref="FakeChatModelClient"/> scripts the model. SQLite in memory because the tools run real parameterized
+/// SQL (as in <see cref="CheckoutAtomicityTests"/>).
 /// </summary>
 public sealed class ChatOrchestrationServiceTests : IDisposable
 {
@@ -79,8 +76,8 @@ public sealed class ChatOrchestrationServiceTests : IDisposable
     [Fact]
     public async Task GetReplyAsync_SystemPrompt_CoversProductsOrdersAndPolicyNotJustPolicy()
     {
-        // The prompt predates ProductsTool/InventoryTool/OrdersCustomerTool/OrdersGuestLookupTool (issue #37's
-        // Policy-only prompt); it must now describe the assistant's actual current scope, not just policy.
+        // The prompt must describe the assistant's whole current scope, not just policy as in the original issue #37
+        // prompt.
         var modelClient = new FakeChatModelClient(ChatModelResult.FromText("Hi, how can I help?"));
         var service = CreateServiceWithPolicyTool(modelClient);
 
@@ -213,8 +210,8 @@ public sealed class ChatOrchestrationServiceTests : IDisposable
 
         Assert.Equal("You can return items within 30 days.", reply);
         Assert.Equal(3, modelClient.CallCount);
-        // FakeChatModelClient records the same mutable message list by reference on every call, so the final
-        // entry reflects the whole conversation - both the fed-back rejection and the eventual success live in it.
+        // FakeChatModelClient records the same message list by reference, so the last entry holds the whole
+        // conversation, rejection and success included.
         var finalMessages = modelClient.MessagesPerCall[^1];
         Assert.Contains(finalMessages, m => m.Role == ChatRole.Tool && m.Content.Contains("rejected"));
         Assert.Contains(finalMessages, m => m.Role == ChatRole.Tool && m.Content.Contains("Return Policy"));

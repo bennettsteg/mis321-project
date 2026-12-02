@@ -5,8 +5,7 @@ using CraftStore.Web.Models;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// HTTP-level tests for the Landing Page (ticket #20): the home page's "Shop by category" grid, Featured Products
-/// row, and chat-assistant invite tile. The hero itself predates this ticket and isn't re-tested here.
+/// Landing Page (ticket #20): "Shop by category" grid, Featured Products and chat invite tile (not the older hero).
 /// </summary>
 public class LandingPageTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
@@ -26,8 +25,7 @@ public class LandingPageTests : IClassFixture<CraftStoreWebApplicationFactory>
     {
         var html = await GetHtmlAsync("/");
 
-        // The standard catalog's ten Categories (see SeedData); every seeded Product gets 1-4 pictures, so every
-        // Category's lowest-id Product has a Primary Image to use as its cover.
+        // All ten SeedData Categories have a cover, since every seeded Product has pictures.
         string[] categoryNames =
         [
             "Paint", "Yarn", "Fabric", "Beads & Jewelry", "Drawing & Sketching",
@@ -54,8 +52,7 @@ public class LandingPageTests : IClassFixture<CraftStoreWebApplicationFactory>
 
         var html = await GetHtmlAsync("/");
 
-        // The shared top bar's category strip also lists every Category by name (no pictures), so search for this
-        // Category's cover tile starting from the Landing Page's own "Shop by category" grid, not the top bar.
+        // The top bar also lists Category names, so search from the "Shop by category" grid.
         var gridStart = html.IndexOf("category-grid", StringComparison.Ordinal);
         var cardStart = html.IndexOf("Empty Test Category", gridStart, StringComparison.Ordinal);
         Assert.True(cardStart >= 0, "Empty Test Category cover card not found in the category grid");

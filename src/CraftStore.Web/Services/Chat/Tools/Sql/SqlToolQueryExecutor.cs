@@ -3,15 +3,10 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Web.Services.Chat.Tools.Sql;
 
 /// <summary>
-/// Shared ADO.NET execution for an already-validated SQL-authoring tool call. Every <see cref="IChatTool"/>
-/// implementation's <c>ExecuteAsync</c> should delegate here rather than re-implementing row-capping,
-/// statement-timeout, and parameter-binding mechanics itself - this is how issue #37's cross-cutting row cap
-/// and statement timeout apply uniformly across every current and future SQL-authoring tool without being
-/// duplicated per tool.
-///
-/// Every parameter is bound as a real <see cref="System.Data.Common.DbParameter"/> - never string
-/// concatenation. The query text is the model-authored, already-validated template; only the parameter values
-/// are supplied separately and bound by the ADO.NET provider underneath the given <see cref="DbContext"/>.
+/// Shared ADO.NET execution for validated tool queries. Every <see cref="IChatTool.ExecuteAsync"/> should use it so
+/// row cap, statement timeout and parameter binding apply uniformly (issue #37).
+/// Parameters are real <see cref="System.Data.Common.DbParameter"/>s on the given <see cref="DbContext"/>, never
+/// concatenated into the template.
 /// </summary>
 public static class SqlToolQueryExecutor
 {

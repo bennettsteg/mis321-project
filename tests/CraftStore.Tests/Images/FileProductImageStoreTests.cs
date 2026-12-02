@@ -4,8 +4,8 @@ using CraftStore.Web.Services.Media;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Exercises <see cref="FileProductImageStore"/> directly against a temporary folder - the small, non-HTTP seam the
-/// ticket calls for (save returns a content-hashed key, same bytes give the same key, open/URL round-trip).
+/// Tests <see cref="FileProductImageStore"/> on a temp folder: content-hashed keys (same bytes, same key) and
+/// open/URL round-trip.
 /// </summary>
 public class FileProductImageStoreTests : IDisposable
 {

@@ -1,9 +1,9 @@
 namespace CraftStore.Web.Contracts;
 
 /// <summary>
-/// Everything the Product Detail Page (see GLOSSARY.md) needs for one Product: every picture in gallery order
-/// (Primary Image first - see ADR 0006 and <see cref="CraftStore.Web.Services.ProductImageGallery"/>), not just the
-/// Primary Image the catalog card/<see cref="ProductDto"/> uses.
+/// Product Detail Page (see GLOSSARY.md) data: every picture in gallery order (Primary Image first - ADR 0006,
+/// <see cref="CraftStore.Web.Services.ProductImageGallery"/>), unlike <see cref="ProductDto"/>, which has only the
+/// Primary.
 /// </summary>
 public record ProductDetailDto(
     int Id,

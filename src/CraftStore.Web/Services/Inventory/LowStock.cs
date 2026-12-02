@@ -9,8 +9,8 @@ public enum StockLevel
 }
 
 /// <summary>
-/// The single store-wide Low Stock rule (see GLOSSARY.md, Low Stock). One threshold for every Product - there are no
-/// per-Product reorder levels. Used by the Products page highlight, and by Reporting's Low Stock list and KPI tile.
+/// The store-wide Low Stock rule (GLOSSARY.md): one threshold for every Product, no per-Product reorder levels. Used
+/// by the Products page highlight and Reporting's Low Stock list and KPI tile.
 /// </summary>
 public static class LowStock
 {

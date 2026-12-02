@@ -4,16 +4,12 @@ using CraftStore.Web.Services.Chat.Tools.Sql;
 namespace CraftStore.Web.Services.Chat.Tools;
 
 /// <summary>
-/// Answers "where's X" / product-lookup questions by letting the model author read-only SQL against a curated
-/// Products(Name, Price, Aisle, StockQuantity) schema, optionally joined to Categories(Name) (see
-/// <see cref="CraftStore.Web.Models.Product"/> and <see cref="CraftStore.Web.Models.Category"/>). StockQuantity
-/// is offered as a column so the model can reference it at all (the validator rejects every inline literal -
-/// see <see cref="SqlToolCallValidator"/> - so the model cannot author its own "StockQuantity &gt; 0" expression),
-/// but <see cref="ExecuteAsync"/> redacts any selected StockQuantity column server-side into a simple InStock
-/// boolean before the model ever sees a row - the exact count is never exposed; that's Inventory-tool-only
-/// (issue #39). Proves the self-registering <see cref="IChatTool"/> framework's second real tool (issue #38) and
-/// replaces the old single-string-argument getProductInfo tool. Allowed for every identity tier, now including
-/// Cashier.
+/// "Where's X" / product lookups via model-authored read-only SQL over Products(Name, Price, Aisle, StockQuantity),
+/// optionally joined to Categories(Name) (<see cref="CraftStore.Web.Models.Product"/>,
+/// <see cref="CraftStore.Web.Models.Category"/>). StockQuantity is exposed because the validator rejects literals
+/// (<see cref="SqlToolCallValidator"/>), so the model can't write "StockQuantity &gt; 0"; <see cref="ExecuteAsync"/>
+/// redacts it to an InStock boolean, so exact counts stay Inventory-only (issue #39). Second <see cref="IChatTool"/>
+/// (issue #38), replacing getProductInfo. All tiers.
 /// </summary>
 public class ProductsTool(CraftStoreDbContext context) : IChatTool
 {
@@ -71,11 +67,9 @@ public class ProductsTool(CraftStoreDbContext context) : IChatTool
     }
 
     /// <summary>
-    /// If the model's query selected the real StockQuantity column, replaces it with a derived InStock boolean
-    /// before the row ever reaches the model - the exact count is never exposed (issue #39 territory). This is
-    /// enforced here in code rather than left to the model's instruction-following, because
-    /// <see cref="SqlToolCallValidator"/> rejects inline literals, so the model has no way to author its own
-    /// "StockQuantity &gt; 0" expression and must be offered the raw column to filter/select on stock at all.
+    /// Replaces a selected StockQuantity column with an InStock boolean before the model sees it, so exact counts
+    /// never leak (issue #39). Enforced in code, not by instruction, because the model needs the raw column to
+    /// filter on stock (literals are rejected by <see cref="SqlToolCallValidator"/>).
     /// </summary>
     private static Dictionary<string, object?> RedactStockQuantity(Dictionary<string, object?> row)
     {

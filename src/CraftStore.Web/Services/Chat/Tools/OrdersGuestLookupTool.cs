@@ -4,22 +4,15 @@ using CraftStore.Web.Services.Chat.Tools.Sql;
 namespace CraftStore.Web.Services.Chat.Tools;
 
 /// <summary>
-/// Lets a Guest look up an Order's status by its Order Confirmation Code - the account-free lookup key already
-/// used by the storefront's own "track my order" page (see <see cref="CraftStore.Web.Services.Orders.OrderLookupService"/>).
-/// The model authors read-only SQL against a curated Orders/OrderItems schema; the confirmation code is always a
-/// model-supplied, exact-match bound parameter - never a literal embedded in the query text (issue #41).
-///
-/// Allowed for the Guest tier, and - since issue #43 - the Cashier and Manager tiers too: at the Staff Portal
-/// chat endpoint this is the "Orders" tool (see <see cref="CraftStore.Web.Services.Chat.ChatToolSets.ForStaffPortal"/>),
-/// letting a Cashier or Manager look up any Order by its confirmation code the same way a customer-facing Guest
-/// does - exactly the "look up an order at the counter" capability Staff need, and no less safe for them than
-/// for a Guest, since neither identity carries an ownership claim this tool could check in the first place.
-///
-/// A logged-in Customer must never be offered this tool: since the confirmation code is the sole lookup key and
-/// carries no ownership check of its own, letting a Customer invoke it would let them pull up another Customer's
-/// Order just by having obtained or guessed its code (see issue #34's user story 19). That isolation is enforced
-/// entirely by <see cref="ChatOrchestrationService"/> checking <see cref="AllowedTiers"/> before this tool is
-/// ever offered or invoked - this tool's own SQL has no CustomerId filter, by design.
+/// Guest Order lookup by Order Confirmation Code, the same account-free key as "track my order"
+/// (<see cref="CraftStore.Web.Services.Orders.OrderLookupService"/>). Model-authored read-only SQL over
+/// Orders/OrderItems; the code is always an exact-match bound parameter, never a literal (issue #41).
+/// Allowed for Guest and, since issue #43, Cashier and Manager (the Staff Portal "Orders" tool,
+/// <see cref="CraftStore.Web.Services.Chat.ChatToolSets.ForStaffPortal"/>, for counter lookups). Equally safe for
+/// them, as neither carries an ownership claim to check.
+/// Never offer this to a logged-in Customer: with no ownership check, an obtained or guessed code would expose
+/// another Customer's Order (issue #34, user story 19). Only <see cref="ChatOrchestrationService"/>'s
+/// <see cref="AllowedTiers"/> check enforces this; the SQL deliberately has no CustomerId filter.
 /// </summary>
 public class OrdersGuestLookupTool(CraftStoreDbContext context) : IChatTool
 {

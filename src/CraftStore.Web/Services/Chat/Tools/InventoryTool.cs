@@ -4,13 +4,10 @@ using CraftStore.Web.Services.Chat.Tools.Sql;
 namespace CraftStore.Web.Services.Chat.Tools;
 
 /// <summary>
-/// Answers exact-stock-quantity questions by letting the model author read-only SQL against a curated
-/// Products(Name, Aisle, StockQuantity) schema (see <see cref="CraftStore.Web.Models.Product"/>). Manager-tier
-/// only: exact stock counts are operational data, not something a Cashier or customer-facing identity should be
-/// able to pull via chat, so the tier gate lives in <see cref="AllowedTiers"/> - enforced by
-/// <see cref="ChatOrchestrationService"/> before this tool is even offered to the model, regardless of how a
-/// lower-tier caller phrases the question. Replaces the old single-string-argument getProductStock tool (issue
-/// #39); does not touch getProductInfo (issue #38's responsibility).
+/// Exact stock counts via model-authored read-only SQL over Products(Name, Aisle, StockQuantity)
+/// (<see cref="CraftStore.Web.Models.Product"/>). Manager only, since counts are operational data:
+/// <see cref="ChatOrchestrationService"/> checks <see cref="AllowedTiers"/> before offering it, however a lower tier
+/// phrases the question. Replaces getProductStock (issue #39).
 /// </summary>
 public class InventoryTool(CraftStoreDbContext context) : IChatTool
 {

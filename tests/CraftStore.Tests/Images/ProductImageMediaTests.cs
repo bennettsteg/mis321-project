@@ -3,9 +3,8 @@ using System.Net;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// HTTP-level test of the <c>/media/product-images/</c> endpoint (ticket #14, ADR 0006): writes a file directly
-/// into the factory's configured <c>ProductImages:Root</c> folder, bypassing the image store entirely, so this only
-/// exercises the endpoint itself (cache header, content type, 404 for a missing key).
+/// HTTP test of <c>/media/product-images/</c> (ticket #14, ADR 0006): writes straight into
+/// <c>ProductImages:Root</c>, bypassing the store, to test only the endpoint (cache header, content type, 404).
 /// </summary>
 public class ProductImageMediaTests : IClassFixture<CraftStoreWebApplicationFactory>
 {

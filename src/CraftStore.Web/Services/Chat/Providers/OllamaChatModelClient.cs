@@ -4,7 +4,9 @@ using CraftStore.Web.Services.Chat.Tools;
 
 namespace CraftStore.Web.Services.Chat.Providers;
 
-/// <summary>Talks to a local Ollama instance's /api/chat endpoint per ADR 0003. The backend proxies the browser's chat requests here - Ollama is never reachable from the client.</summary>
+/// <summary>
+/// Calls local Ollama's /api/chat (ADR 0003). The backend proxies browser requests, so clients never reach Ollama.
+/// </summary>
 public class OllamaChatModelClient(HttpClient httpClient, IConfiguration configuration) : IChatModelClient
 {
     private static readonly JsonSerializerOptions JsonOptions = new(JsonSerializerDefaults.Web);

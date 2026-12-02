@@ -1,12 +1,9 @@
 namespace CraftStore.Web.Services.Reporting.Export;
 
 /// <summary>
-/// A report to export, independent of file format: a title, a line saying what it covers, and one or more tables. Each
-/// writer (CSV, Excel, PDF) turns the same document into its own file, so the three always hold the same numbers.
-///
-/// Cells are typed by their runtime value, and every writer formats them the same way: <see cref="decimal"/> is money
-/// (the store records no other decimal figure in a report), <see cref="int"/> a count, <see cref="DateOnly"/> a store
-/// date, <see cref="string"/> text and null an empty cell.
+/// A format-independent report (title, coverage line, tables), so the CSV, Excel and PDF writers show the same
+/// numbers. Cells are typed by runtime value: <see cref="decimal"/> is money (no other decimals appear),
+/// <see cref="int"/> a count, <see cref="DateOnly"/> a store date, <see cref="string"/> text, null empty.
 /// </summary>
 public record ReportDocument(string Title, string Subtitle, DateTime GeneratedAtUtc, IReadOnlyList<ReportTable> Tables);
 

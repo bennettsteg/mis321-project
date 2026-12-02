@@ -14,8 +14,8 @@ public enum ReorderStatus
 }
 
 /// <summary>
-/// A Manager's request to restock a Product by a quantity. There are no suppliers or purchase orders: a Reorder only
-/// records that more is on the way, and adds the quantity to stock when marked Received. See GLOSSARY.md (Reorder).
+/// A Manager's restock request. No suppliers or purchase orders: it records that stock is coming and adds the
+/// quantity when marked Received. See GLOSSARY.md (Reorder).
 /// </summary>
 public class Reorder
 {

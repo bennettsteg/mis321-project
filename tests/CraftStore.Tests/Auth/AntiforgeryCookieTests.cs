@@ -5,7 +5,7 @@ using Microsoft.Extensions.Options;
 
 namespace CraftStore.Tests;
 
-/// <summary>The antiforgery cookie is HttpOnly and sent over HTTPS only, whatever scheme the request arrived on.</summary>
+/// <summary>The antiforgery cookie is HttpOnly and HTTPS-only, whatever the request scheme.</summary>
 public class AntiforgeryCookieTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
     private readonly CraftStoreWebApplicationFactory _factory;

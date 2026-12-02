@@ -13,10 +13,8 @@ public enum ExpectedAccess
 }
 
 /// <summary>
-/// The comparison behind the authorization guard test: every <c>/api/admin/*</c> endpoint must be listed in an explicit
-/// expected-policy map and must carry exactly that named policy. Returns human-readable problems; empty means the
-/// endpoints and the map agree. Separate from the test that feeds it the real host's endpoints so the checker itself
-/// can be shown to catch violations.
+/// Guard-test comparison: every <c>/api/admin/*</c> endpoint must be mapped and carry exactly that policy. Returns
+/// readable problems (empty = OK). Separate so the checker itself can be shown to catch violations.
 /// </summary>
 public static class AdminEndpointGuard
 {

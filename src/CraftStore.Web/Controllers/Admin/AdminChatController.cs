@@ -8,15 +8,12 @@ using Microsoft.AspNetCore.Mvc;
 namespace CraftStore.Web.Controllers.Admin;
 
 /// <summary>
-/// The Staff-Portal-facing chat endpoint (issue #43) - inherits <see cref="AdminApiController"/>'s
-/// <c>StaffOnly</c> policy and antiforgery validation, same as every other <c>/api/admin</c> endpoint, so only a
-/// Staff cookie (Cashier or Manager role) can ever reach it; a Customer cookie, or no cookie at all, gets a 401
-/// before this action ever runs. Offers exactly Products, Orders, Policy, and the Manager-only Inventory tool via
-/// <see cref="IStaffPortalChatOrchestrationService"/> - the others are available to both Cashier and Manager, see
-/// <see cref="ChatToolSets.ForStaffPortal"/>.
+/// Staff Portal chat endpoint (issue #43). Inherits <see cref="AdminApiController"/>'s <c>StaffOnly</c> policy and
+/// antiforgery check, so a Customer or missing cookie gets 401. Offers Products, Orders and Policy to Cashier and
+/// Manager, plus Inventory to Manager only, via <see cref="IStaffPortalChatOrchestrationService"/> (see
+/// <see cref="ChatToolSets.ForStaffPortal"/>).
 ///
-/// Listed in <c>AdminAuthorizationGuardTests.ExpectedPolicies</c> as <c>StaffOnly</c> so this endpoint can never
-/// be left unguarded by accident.
+/// Listed as <c>StaffOnly</c> in <c>AdminAuthorizationGuardTests.ExpectedPolicies</c> so it can't be left unguarded.
 /// </summary>
 [Route("api/admin/chat")]
 public class AdminChatController(IStaffPortalChatOrchestrationService orchestration) : AdminApiController
@@ -39,11 +36,9 @@ public class AdminChatController(IStaffPortalChatOrchestrationService orchestrat
     }
 
     /// <summary>
-    /// Resolves Cashier or Manager from the already-authenticated Staff principal - the <c>StaffOnly</c> policy
-    /// on <see cref="AdminApiController"/> guarantees <see cref="ControllerBase.User"/> carries one of these two
-    /// roles by the time this action runs, so there is no Guest/Customer fallback to consider here at all (unlike
-    /// <see cref="ChatController"/>'s Storefront-side resolution). Nothing in the request body or headers is ever
-    /// consulted.
+    /// Cashier or Manager, from the Staff principal only (never the body or headers). <c>StaffOnly</c> on
+    /// <see cref="AdminApiController"/> guarantees one of the two, so unlike <see cref="ChatController"/> there is
+    /// no Guest/Customer fallback.
     /// </summary>
     private IdentityTier ResolveTier() =>
         User.IsInRole(nameof(StaffRole.Manager)) ? IdentityTier.Manager : IdentityTier.Cashier;

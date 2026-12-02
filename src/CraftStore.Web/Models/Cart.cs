@@ -1,8 +1,8 @@
 namespace CraftStore.Web.Models;
 
 /// <summary>
-/// A Cart belongs to exactly one owner: a Customer (<see cref="CustomerId"/>) or a Guest identified by the opaque
-/// <see cref="GuestToken"/> held in an HttpOnly cookie. See GLOSSARY.md (Cart, Guest).
+/// A Cart has exactly one owner: a Customer (<see cref="CustomerId"/>) or a Guest identified by
+/// <see cref="GuestToken"/>, an opaque HttpOnly cookie value. See GLOSSARY.md (Cart, Guest).
 /// </summary>
 public class Cart
 {

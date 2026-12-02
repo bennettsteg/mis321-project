@@ -6,9 +6,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Test-only endpoints that stand in for future Staff Portal APIs, so the shared base's behavior (StaffOnly,
-/// antiforgery) and a stricter ManagerOnly endpoint can be observed without adding production surface.
-/// Registered into the host by <see cref="CraftStoreWebApplicationFactory"/>.
+/// Test-only stand-ins for Staff APIs, to observe the base behavior (StaffOnly, antiforgery) and ManagerOnly without
+/// production surface. Registered by <see cref="CraftStoreWebApplicationFactory"/>.
 /// </summary>
 public class AdminTestController : AdminApiController
 {
@@ -23,7 +22,7 @@ public class AdminTestController : AdminApiController
     public IActionResult ChangeSomething() => Ok(new { changed = true });
 }
 
-/// <summary>Test-only browser page behind the Staff policy (the real gated pages arrive with the Staff Portal).</summary>
+/// <summary>Test-only page behind the Staff policy.</summary>
 [Route("test-support/staff-page")]
 [Authorize(Policy = StaffAuth.StaffOnlyPolicy)]
 public class StaffPageTestController : Controller

@@ -1,9 +1,8 @@
 namespace CraftStore.Web.Services.Reporting;
 
 /// <summary>
-/// The store's own calendar. Orders are saved in UTC, but "today" and each day on a chart mean the store's local day,
-/// in the time zone set by <see cref="TimeZoneSetting"/> (an IANA id; default <see cref="DefaultTimeZone"/>, Central
-/// Time). Without this, an evening sale in Alabama would land on tomorrow's bar.
+/// Orders are stored in UTC, but "today" and chart days are store-local, per <see cref="TimeZoneSetting"/> (IANA id,
+/// default <see cref="DefaultTimeZone"/>, Central Time). Otherwise an Alabama evening sale would land on tomorrow.
 /// </summary>
 public class StoreCalendar
 {

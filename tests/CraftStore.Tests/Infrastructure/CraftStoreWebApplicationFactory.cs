@@ -10,9 +10,8 @@ using Microsoft.Extensions.Hosting;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Boots the real CraftStore.Web host in-process for HTTP-level tests. MySQL is swapped for the
-/// EF Core InMemory provider (one isolated database per factory instance), required configuration
-/// is supplied so startup succeeds, and users can be seeded through the Seed* helpers.
+/// Boots the real host in-process with MySQL swapped for InMemory (one database per factory), required config
+/// supplied and Seed* user helpers.
 /// </summary>
 public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
 {
@@ -30,10 +29,8 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     public string DatabaseName => _databaseName;
 
     /// <summary>
-    /// The folder this host's <c>IProductImageStore</c> and <c>/media/product-images/</c> endpoint both resolve
-    /// "ProductImages:Root" to (see <c>ProductImageMedia.ResolveRoot</c>) - a fresh OS temp folder per factory
-    /// instance, so tests never write real files into the repo. A test can write a file directly into this folder to
-    /// exercise the media endpoint without going through the image store.
+    /// "ProductImages:Root" for this host (<c>ProductImageMedia.ResolveRoot</c>): a fresh temp folder per factory,
+    /// so tests never write into the repo. Tests may write files here to exercise the media endpoint directly.
     /// </summary>
     public string ProductImagesRoot => _productImagesRoot;
 
@@ -50,11 +47,8 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
         // Program.cs requires this at startup; the value only needs to be well-formed.
         builder.UseSetting("ConnectionStrings:CraftStoreDb", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
 
-        // Issue #43's two per-endpoint chat connection strings: Program.cs refuses to start without these too,
-        // same as CraftStoreDb above. Real tests never hit a real MySQL connection through either - both
-        // ChatStorefrontDbContext and ChatStaffPortalDbContext are swapped for the same InMemory database as
-        // CraftStoreDbContext below, so a test that seeds through CraftStoreDbContext is visible through either
-        // chat context too.
+        // Program.cs also requires the two chat connection strings (issue #43). No real MySQL is used: both chat
+        // contexts share the main context's InMemory database, so seeded data is visible to them.
         builder.UseSetting("ConnectionStrings:CraftStoreChatStorefrontRo", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
         builder.UseSetting("ConnectionStrings:CraftStoreChatStaffPortalRo", "Server=unused;Database=unused;Uid=unused;Pwd=unused");
 
@@ -100,8 +94,8 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     {
     }
 
-    // EF Core 9 registers the provider via IDbContextOptionsConfiguration<TContext>, which is not
-    // publicly nameable, so match it by its generic shape.
+    // EF Core 9 registers providers via IDbContextOptionsConfiguration<TContext>, which isn't publicly nameable, so
+    // match by generic shape.
     private static bool IsOptionsConfigurationFor<TContext>(Type serviceType) =>
         serviceType.IsGenericType
         && serviceType.Name.StartsWith("IDbContextOptionsConfiguration", StringComparison.Ordinal)
@@ -111,7 +105,7 @@ public class CraftStoreWebApplicationFactory : WebApplicationFactory<Program>
     {
         var host = base.CreateHost(builder);
 
-        // Creates the schema and applies the model's HasData seed (categories, products, policies); dev Staff are seeded by the host itself.
+        // Creates schema and HasData seed (categories, products, policies); the host seeds dev Staff itself.
         using var scope = host.Services.CreateScope();
         scope.ServiceProvider.GetRequiredService<CraftStoreDbContext>().Database.EnsureCreated();
 

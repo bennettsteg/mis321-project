@@ -5,8 +5,8 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The Orders &amp; Returns page (/Orders) through the real host: a Customer sees their own Orders and Returns, a
-/// Guest is offered log in or a lookup by Order Confirmation Code, and neither ever sees someone else's Order.
+/// /Orders via the real host: Customers see their Orders and Returns, Guests get login or code lookup, and nobody
+/// sees others' Orders.
 /// </summary>
 public class OrdersPageTests : IClassFixture<CraftStoreWebApplicationFactory>
 {

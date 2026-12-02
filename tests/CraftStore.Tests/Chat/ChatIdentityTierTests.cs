@@ -9,9 +9,8 @@ using CraftStore.Web.Services.Chat.Providers;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Records the identity tier an orchestration instance resolved, in place of calling a model. Implements both
-/// per-endpoint marker interfaces (issue #43) purely so one class can stand in for either endpoint's instance -
-/// each test registers its own separate instance per marker, so the two endpoints' recordings never mix.
+/// Records the resolved tier instead of calling a model. Implements both marker interfaces (issue #43) so one class
+/// fits either; each marker gets its own instance, keeping recordings separate.
 /// </summary>
 public class RecordingChatOrchestrationService : IStorefrontChatOrchestrationService, IStaffPortalChatOrchestrationService
 {
@@ -40,10 +39,8 @@ public class ChatRecordingWebApplicationFactory : CraftStoreWebApplicationFactor
 }
 
 /// <summary>
-/// Identity-tier resolution for the Storefront chat endpoint (<c>/api/chat</c>) - issue #43: this endpoint never
-/// authenticates against the Staff scheme at all, so it only ever resolves Guest or Customer, regardless of
-/// whether the caller also holds a Staff cookie. The Staff Portal endpoint's own tier resolution
-/// (Cashier/Manager only) is covered separately in <see cref="AdminChatIdentityTierTests"/>.
+/// Tier resolution for <c>/api/chat</c> (issue #43): it ignores the Staff scheme, so resolves only Guest or
+/// Customer. Cashier/Manager are covered in <see cref="AdminChatIdentityTierTests"/>.
 /// </summary>
 public class ChatIdentityTierTests : IClassFixture<ChatRecordingWebApplicationFactory>
 {
@@ -100,9 +97,8 @@ public class ChatIdentityTierTests : IClassFixture<ChatRecordingWebApplicationFa
     [Fact]
     public async Task SignedInManager_WithNoCustomerCookie_IsResolvedAsGuest()
     {
-        // Issue #43: the Storefront endpoint never consults the Staff scheme at all, so a Staff cookie alone -
-        // Manager or Cashier - carries no weight here. The Staff Portal endpoint is the only way to reach the
-        // Manager tier (see AdminChatIdentityTierTests).
+        // Issue #43: a Staff cookie alone carries no weight here; only the Staff Portal endpoint reaches Manager
+        // tier.
         var client = _factory.CreateBrowser();
         await client.LoginStaffAsync(StaffAuthTests.SeededManagerEmail, StaffAuthTests.SeededManagerPassword);
 
@@ -135,8 +131,8 @@ public class ChatIdentityTierTests : IClassFixture<ChatRecordingWebApplicationFa
     [Fact]
     public async Task StaffMemberWhoAlsoHoldsACustomerCookie_IsResolvedAsCustomer()
     {
-        // Since this endpoint ignores the Staff scheme entirely, holding a Customer cookie is the only thing
-        // that matters here, even for someone who is also signed in as Staff elsewhere.
+        // Staff cookies are ignored here, so only the Customer cookie matters, even for someone also signed in as
+        // Staff.
         await _factory.SeedCustomerAsync("manager-who-shops@example.com", "pw-for-manager-who-shops");
         var client = _factory.CreateBrowser();
         await client.LoginCustomerAsync("manager-who-shops@example.com", "pw-for-manager-who-shops");

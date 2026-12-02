@@ -1,29 +1,28 @@
-// Reporting screen (Manager only): KPI tiles, sales charts and the inventory section, refreshed about every 30
-// seconds while visible.
+// Reporting screen (Manager only): KPI tiles, sales charts and inventory, refreshed about every 30 seconds while
+// visible.
 //
-// Stored data (one copy, in state.screenData.reporting):
-//   days          the preset sales range (7, 30 or 90), or null while a custom range is applied
-//   custom        the applied custom range { from, to } (store dates, "yyyy-mm-dd"), or null
-//   draft         the custom range being typed { from, to }, and showCustom whether that form is open
-//   rangeError    why the typed custom range was refused, or null
-//   channel       "" (all), "Online" or "InStore": narrows the sales section
-//   categoryId    "" (all) or a Category id: narrows the sales and inventory sections and the inventory export
-//   filters       what the filters can offer (GET /api/admin/reports/filters), loaded once
-//   updating      true while a refresh after a filter change is in flight (the old numbers stay, marked as updating)
+// State (state.screenData.reporting):
+//   days          preset sales range (7, 30 or 90), or null while a custom range is applied
+//   custom        applied custom range { from, to } (store dates, "yyyy-mm-dd"), or null
+//   draft         custom range being typed { from, to };  showCustom  whether that form is open
+//   rangeError    why the typed range was refused, or null
+//   channel       "" (all), "Online" or "InStore": narrows sales
+//   categoryId    "" (all) or a Category id: narrows sales, inventory and the inventory export
+//   filters       available filter options (GET /api/admin/reports/filters), loaded once
+//   updating      true while refreshing after a filter change (old numbers stay, marked as updating)
 //   exportOpen    whether the export menu is open
-//   notice        a one-off message shown until the next refresh, or null
-//   status        "idle" | "loading" | "ready" | "error"   ("error" only when nothing has ever loaded)
-//   kpis, sales, inventory   the last successful responses (see Contracts/Admin/ReportDtos.cs)
+//   notice        one-off message until the next refresh, or null
+//   status        "idle" | "loading" | "ready" | "error"   ("error" only if nothing ever loaded)
+//   kpis, sales, inventory   last successful responses (see Contracts/Admin/ReportDtos.cs)
 //   lastUpdated   Date of the last successful refresh
-//   failedAt      Date of the last failed refresh, while the numbers on screen are older than it; else null
+//   failedAt      Date of the last failed refresh while numbers are older than it, else null
 //
-// Polling: a 30-second timer runs only while this screen is shown AND the browser tab is visible. Hiding the tab
-// stops it; showing the tab refreshes at once and restarts it; leaving the screen (leave()) stops it for good.
+// Polling: the timer runs only while this screen is shown AND the tab is visible. Hiding the tab stops it, showing
+// it refreshes and restarts, and leave() stops it.
 //
-// Charts: render() stays a function of the data - it builds the page, including an empty <canvas> per chart and a
-// data table under each. Chart.js needs its canvas attached to the page to measure it, so the charts are drawn on
-// the next animation frame, after the shell has attached the page. Each re-render destroys the previous charts.
-// Colors come from DESIGN.md tokens read off the page's CSS variables; nothing here hardcodes a color.
+// Charts: render() builds the page with an empty <canvas> and data table per chart. Chart.js needs an attached
+// canvas to measure, so charts are drawn on the next animation frame; each re-render destroys the previous ones.
+// Colors come from DESIGN.md tokens via CSS variables, never hardcoded.
 
 import { pageHeader } from "./ui.js";
 
@@ -178,8 +177,8 @@ export function hasFilters(data) {
 }
 
 /**
- * Why a custom range can't be used, as { field, message }, or null when it is fine. Mirrors the server's rules: both
- * dates, start on or before end, end no later than today, at most `maxRangeDays` days.
+ * Why a custom range is invalid, as { field, message }, or null. Mirrors the server: both dates, start <= end,
+ * end no later than today, at most `maxRangeDays` days.
  */
 export function validateRange(from, to, filters) {
   const isoDate = /^\d{4}-\d{2}-\d{2}$/;
@@ -217,8 +216,8 @@ function scheduleNext() {
 }
 
 /**
- * Fetches every report once, then schedules the next refresh. A slower, older response never overwrites a newer one.
- * `notice` is a message to show above the numbers until the next refresh (used when refused filters were reset).
+ * Fetches all reports, then schedules the next refresh. A slower, older response never overwrites a newer one.
+ * `notice` shows until the next refresh (used when refused filters were reset).
  */
 async function refreshNow(notice = null) {
   const ctx = poller.ctx;
@@ -812,7 +811,7 @@ function horizontalBarConfig(labels, values, label, valueFormat = money.format, 
   };
 }
 
-/** Two bars, one per Channel, each in its own fixed hue (Online = primary, In-Store = secondary); the axis names them. */
+/** One bar per Channel in a fixed hue (Online = primary, In-Store = secondary); the axis names them. */
 function channelConfig(channels) {
   const t = tokens();
   const hue = { Online: t.primary, InStore: t.secondary };
@@ -826,7 +825,7 @@ function channelConfig(channels) {
   };
 }
 
-/** Thin bars with 4px rounded data-ends, anchored square to the baseline, and a 2px surface gap between neighbours. */
+/** Thin bars, 4px rounded data-ends, square at the baseline, 2px gap between neighbours. */
 function barStyle(t, color) {
   return {
     backgroundColor: color,

@@ -11,6 +11,6 @@ public class ProductFilter
 
     public ProductSortOption Sort { get; set; } = ProductSortOption.Featured;
 
-    /// <summary>1-based. Out-of-range or non-positive values are clamped by <see cref="Paging"/>, never thrown on.</summary>
+    /// <summary>1-based; <see cref="Paging"/> clamps out-of-range values rather than throwing.</summary>
     public int Page { get; set; } = 1;
 }

@@ -7,31 +7,29 @@ using Microsoft.Extensions.Logging;
 namespace CraftStore.Web.Services.Chat;
 
 /// <summary>
-/// Drives the tool-calling loop between the model and the store's data. Tool authorization is enforced entirely
-/// here, keyed off the caller's server-resolved identity tier - the model's tool-call arguments never carry or
-/// imply identity, so a manipulated prompt can't leak Manager-only data to a Guest. See ADR 0003 and issue #1.
-///
-/// Every tool call is dispatched through the self-registering <see cref="IChatTool"/> framework (issue #37):
-/// tools are discovered via DI (<c>IEnumerable&lt;IChatTool&gt;</c>), not a shared dictionary. For each call this
-/// service looks up the matching tool by name, checks the caller's tier against <see cref="IChatTool.AllowedTiers"/>,
-/// validates the model's SQL-template-and-parameters call against the tool's declared
-/// <see cref="IChatTool.Contract"/> via <see cref="SqlToolCallValidator"/>, and only then executes it. A
-/// validation or execution failure is fed back to the model exactly once; a second consecutive failure returns
-/// <see cref="FallbackMessage"/> to the end user instead of looping further or exposing the underlying error.
+/// Drives the model's tool-calling loop. Tool authorization is enforced entirely here from the server-resolved
+/// identity tier; tool arguments never carry identity, so prompt manipulation can't leak Manager-only data (ADR
+/// 0003, issue #1). Tools are discovered via DI (<c>IEnumerable&lt;IChatTool&gt;</c>, issue #37). Each call is
+/// matched by name, checked against <see cref="IChatTool.AllowedTiers"/>, validated against
+/// <see cref="IChatTool.Contract"/> by <see cref="SqlToolCallValidator"/>, then executed. The first validation or
+/// execution failure is fed back to the model; a second consecutive one returns <see cref="FallbackMessage"/>
+/// without exposing the error.
 /// </summary>
 public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<IChatTool> tools, ILogger<ChatOrchestrationService> logger) : IChatOrchestrationService
 {
     private const int MaxToolRounds = 3;
 
-    /// <summary>A validation or execution failure is tolerated once per turn; a second one short-circuits to this fixed message.</summary>
+    /// <summary>One validation or execution failure is tolerated per turn; a second returns this message.</summary>
     private const string FallbackMessage = "Sorry, I can't help with that. Please contact the store directly.";
 
     private enum ToolOutcomeKind
     {
-        /// <summary>Unknown tool, forbidden for this tier, or malformed call arguments - a fixed message is returned; it never counts toward the retry budget.</summary>
+        /// <summary>
+        /// Unknown or forbidden tool, or malformed arguments: fixed message, not counted toward the retry budget.
+        /// </summary>
         NotAvailable,
 
-        /// <summary>The model's generated query failed validation or execution - counts toward the one-retry-then-fail-closed budget.</summary>
+        /// <summary>Query failed validation or execution; counts toward the one-retry budget.</summary>
         QueryFailure,
 
         Success
@@ -97,11 +95,9 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
         }
         catch (JsonException ex)
         {
-            // Surfaced back to the model as a tool result, not just logged: a small local model (e.g. qwen2.5)
-            // routinely collapses this call down to its placeholder values directly (e.g. {"name":"oil paint"})
-            // instead of the required {queryTemplate, parameters} envelope. A generic "malformed" message gives
-            // it nothing to act on and it gives up; naming the exact missing shape here reliably gets it to
-            // retry correctly on the very next round (confirmed against a live Ollama instance).
+            // Returned to the model, not just logged: small local models (e.g. qwen2.5) often send bare values
+            // ({"name":"oil paint"}) instead of {queryTemplate, parameters}. Naming the exact missing shape reliably
+            // gets a correct retry next round (confirmed on live Ollama), where a generic "malformed" didn't.
             logger.LogInformation("Chat tool \"{ToolName}\" call had malformed arguments: {ArgumentsJson}", call.Name, call.ArgumentsJson);
             return new(ToolOutcomeKind.NotAvailable, ChatToolResult.NotFound(ex.Message));
         }
@@ -133,17 +129,11 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
     }
 
     /// <summary>
-    /// Fills in the real value for every <see cref="SqlParameterBindingMode.SystemReserved"/> parameter this
-    /// tool's contract declares, server-side, from the caller's resolved identity - never from
-    /// <paramref name="validatedParameters"/>, which only ever holds values the model supplied (and
-    /// <see cref="SqlToolCallValidator"/> already guarantees the model could never supply one for a
-    /// SystemReserved parameter in the first place - see <see cref="SqlToolCallValidator.Validate"/>). This is
-    /// the one place a tool's SystemReserved placeholder actually gets a value.
-    ///
-    /// Today the only recognized SystemReserved parameter name is
-    /// <see cref="ChatSystemReservedParameterNames.CustomerId"/> (issue #40's Orders tool); extend the switch
-    /// below - and <see cref="ChatSystemReservedParameterNames"/> - when a future tool needs a different
-    /// identity-derived value, rather than inventing a new ad hoc name.
+    /// Fills every <see cref="SqlParameterBindingMode.SystemReserved"/> parameter server-side from the caller's
+    /// identity, never from <paramref name="validatedParameters"/> (model-supplied only;
+    /// <see cref="SqlToolCallValidator.Validate"/> rejects SystemReserved names). The only place these get values.
+    /// Only <see cref="ChatSystemReservedParameterNames.CustomerId"/> exists today (issue #40); for new
+    /// identity-derived values extend this switch and that class rather than inventing ad hoc names.
     /// </summary>
     private static IReadOnlyDictionary<string, object?> ResolveSystemReservedParameters(
         SqlToolContract contract, IReadOnlyDictionary<string, object?> validatedParameters, int? customerId)
@@ -166,7 +156,7 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
         return resolved;
     }
 
-    /// <summary>Parses the model's raw JSON arguments into the SQL-template-and-parameters shape every tool call now uses (issue #36).</summary>
+    /// <summary>Parses raw JSON arguments into the SQL-template-and-parameters shape (issue #36).</summary>
     private static SqlToolCallArguments ParseArguments(string argumentsJson)
     {
         using var document = JsonDocument.Parse(argumentsJson);
@@ -208,12 +198,9 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
         tools.Where(tool => tool.AllowedTiers.Contains(tier)).Select(tool => tool.GetDefinition()).ToList();
 
     /// <summary>
-    /// Staff (Cashier/Manager) get different stock-count guidance than Guest/Customer: the generic "never an
-    /// exact stock count - that's staff-only" line is correct for the Storefront, but is self-defeating on the
-    /// Staff Portal, where the caller *is* staff and <see cref="Tools.InventoryTool"/> (Manager tier) is offered
-    /// specifically so they can get one - without this branch, the model reads its own instructions as "never
-    /// tell anyone", second-guesses the tool it was just given, and refuses restocking-style questions even
-    /// though it's allowed to answer them.
+    /// Staff get different stock-count guidance: "never give exact counts" suits the Storefront, but on the Staff
+    /// Portal the caller is staff and <see cref="Tools.InventoryTool"/> (Manager) exists for exactly that. Without
+    /// this branch the model second-guesses the tool and refuses restocking questions.
     /// </summary>
     private static string BuildSystemPrompt(IdentityTier tier)
     {
@@ -236,13 +223,11 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
     }
 
     /// <summary>
-    /// Every current tool looks up one named product, order, or policy at a time - none of them list or
-    /// aggregate (e.g. "every low-stock product"), and <see cref="Tools.Sql.SqlToolCallValidator"/> can't let
-    /// the model fake one with an inline literal threshold, by design (see CLAUDE.md: low-stock
-    /// alerts/reporting are deliberately out of scope for the chat assistant). Without this rule the model
-    /// doesn't recognize "no tool fits" as an option: issue seen in practice was a Manager asking "what needs
-    /// reordering" - the model first fabricated "everything is in stock" with no tool call at all, then when
-    /// challenged, stalled with "let me check" instead of admitting the limitation.
+    /// Tools look up one named product, order or policy; none list or aggregate, and
+    /// <see cref="Tools.Sql.SqlToolCallValidator"/> deliberately blocks faking it with a literal threshold
+    /// (low-stock alerts/reporting are out of scope for chat, see CLAUDE.md). Without this rule the model doesn't
+    /// see "no tool fits": asked "what needs reordering", it invented "everything is in stock" with no tool call,
+    /// then stalled with "let me check".
     /// </summary>
     private const string NoMatchingToolGuidanceStaff = """
         Your tools only look up one product, order, or policy at a time - none of them list or total up every
@@ -262,12 +247,9 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
         """;
 
     /// <summary>
-    /// A small local model will sometimes answer a data question with a stalling reply ("let me check that for
-    /// you", "please wait a moment") and no tool call at all. <see cref="GetReplyAsync"/> treats any reply with
-    /// no tool call as the final answer for the turn (there is no second round to catch it in), so a stall
-    /// becomes the entire response the visitor ever sees. The fix has to be a prompt rule, not orchestration
-    /// logic - the model is free to answer with text alone, so the loop can't tell a legitimate text-only
-    /// answer (e.g. a policy question) apart from a stall without this instruction.
+    /// Small models sometimes stall ("let me check that for you") with no tool call. <see cref="GetReplyAsync"/>
+    /// treats such a reply as final, so the stall is all the visitor sees. This must be a prompt rule: the loop
+    /// can't tell a stall from a legitimate text-only answer (e.g. a policy question).
     /// </summary>
     private const string ToolCallingGuidance = """
         You cannot send a second message after this one, so never reply with a status update about what you
@@ -280,11 +262,8 @@ public class ChatOrchestrationService(IChatModelClient modelClient, IEnumerable<
         """;
 
     /// <summary>
-    /// The chat widget renders replies as plain text (no Markdown parser) but does preserve line breaks, so
-    /// Markdown the model is otherwise inclined to write - <c>**bold**</c>, <c>#</c> headings, backtick code -
-    /// shows up as literal punctuation instead of being rendered. These few-shot examples pin down a plain-text
-    /// shape for each answer type instead of just telling the model "no Markdown," which smaller local models
-    /// tend to ignore in favor of their Markdown training.
+    /// The widget renders plain text (keeping line breaks), so Markdown shows as literal punctuation. Few-shot
+    /// plain-text examples per answer type work better than "no Markdown", which small models tend to ignore.
     /// </summary>
     private const string FormattingGuidance = """
         Formatting rules: reply in plain text only. Never use **bold**, # headings, backtick code, or any other

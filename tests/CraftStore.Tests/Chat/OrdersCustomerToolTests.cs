@@ -8,17 +8,12 @@ using Microsoft.EntityFrameworkCore;
 namespace CraftStore.Tests.Chat;
 
 /// <summary>
-/// Tool-execution tests for the Customer-scoped Orders tool (issue #40): no model or orchestration involved,
-/// just the tool's own contract/execution against a real database. Uses SQLite in memory rather than the EF
-/// Core InMemory provider, same rationale as <see cref="PolicyToolTests"/> - the model-authored SQL is run
-/// through raw ADO.NET, which only a real relational provider can execute.
-///
-/// <see cref="OrdersCustomerTool.ExecuteAsync"/> never reads the HttpContext itself; in production,
-/// <see cref="CraftStore.Web.Services.Chat.ChatOrchestrationService"/> substitutes the real, authenticated
-/// Customer's id into the "customerId" bound parameter before calling it. These tests simulate that
-/// substitution directly by supplying the value in <c>boundParameters</c>, exactly as the orchestration layer
-/// would. The orchestration-level guarantee that this substituted value can never be influenced by the model is
-/// covered separately in <see cref="OrdersCustomerToolOrchestrationTests"/>.
+/// Customer Orders tool execution (issue #40) against SQLite in memory (raw ADO.NET, as in
+/// <see cref="PolicyToolTests"/>).
+/// <see cref="OrdersCustomerTool.ExecuteAsync"/> doesn't read HttpContext:
+/// <see cref="CraftStore.Web.Services.Chat.ChatOrchestrationService"/> puts the Customer id into "customerId", which
+/// these tests simulate via <c>boundParameters</c>. That the model can't influence it is covered in
+/// <see cref="OrdersCustomerToolOrchestrationTests"/>.
 /// </summary>
 public sealed class OrdersCustomerToolTests : IDisposable
 {

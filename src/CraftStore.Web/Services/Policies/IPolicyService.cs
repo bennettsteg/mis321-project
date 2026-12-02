@@ -3,8 +3,8 @@ using CraftStore.Web.Contracts;
 namespace CraftStore.Web.Services.Policies;
 
 /// <summary>
-/// Reads store policy content (returns, exchanges) for the storefront. This is the same PolicyDocument
-/// data the AI Chat Assistant's getReturnPolicy tool answers from, so the page and the assistant never disagree.
+/// Store policy content (returns, exchanges), from the same PolicyDocument data as the AI Chat Assistant, so they
+/// never disagree.
 /// </summary>
 public interface IPolicyService
 {

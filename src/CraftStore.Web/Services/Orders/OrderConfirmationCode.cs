@@ -3,9 +3,8 @@ using System.Security.Cryptography;
 namespace CraftStore.Web.Services.Orders;
 
 /// <summary>
-/// Makes Order Confirmation Codes like "CS-7K3P9QXM". The code is the only key a Guest needs to look up an Order, so
-/// it comes from a cryptographic random generator (unguessable, unlike an order number). Letters and digits that
-/// are easy to confuse (0/O, 1/I/L) are left out so the code is easy to read back over the phone.
+/// Makes codes like "CS-7K3P9QXM". The code is a Guest's only Order key, so it is cryptographically random
+/// (unguessable). Confusable characters (0/O, 1/I/L) are omitted for easy reading over the phone.
 /// </summary>
 public static class OrderConfirmationCode
 {

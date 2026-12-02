@@ -7,11 +7,10 @@ using Microsoft.Extensions.Logging.Abstractions;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The standard 100-Product, 10-Category test catalog is checked in as JSON and loaded by
-/// <see cref="ProductCatalogSeeder"/>, which this exercises directly (not through HTTP) since the ticket requires
-/// it be "callable by tests" the same way <c>DevStaffSeeder</c> is. Ticket #14 extends the seeder to also generate
-/// each Product's placeholder pictures through <see cref="IProductImageStore"/>, so these tests use a real
-/// <see cref="FileProductImageStore"/> against a temporary folder (cleaned up in <see cref="Dispose"/>).
+/// Exercises <see cref="ProductCatalogSeeder"/> directly (the ticket requires it be callable by tests, like
+/// <c>DevStaffSeeder</c>) for the 100-Product, 10-Category JSON catalog. It also generates placeholder pictures
+/// (ticket #14), so tests use a real <see cref="FileProductImageStore"/> in a temp folder (removed in
+/// <see cref="Dispose"/>).
 /// </summary>
 public class ProductCatalogSeederTests : IDisposable
 {

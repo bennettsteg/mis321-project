@@ -4,7 +4,7 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace CraftStore.Web.Controllers.Admin;
 
-/// <summary>The signed-in Staff member's identity for the Staff Portal shell, plus the CSRF token for its later calls.</summary>
+/// <summary>The signed-in Staff member's identity, plus the CSRF token for later calls.</summary>
 public class AdminMeController(IAntiforgery antiforgery) : AdminApiController
 {
     public record MeResponse(string Email, string Role, string AntiforgeryToken);

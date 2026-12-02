@@ -4,8 +4,8 @@ using Microsoft.AspNetCore.Mvc;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// Test-only endpoint that requires authentication under the default scheme, so tests can observe how an
-/// unauthenticated /api call is answered. Registered into the host by <see cref="CraftStoreWebApplicationFactory"/>.
+/// Test-only endpoint requiring default-scheme auth, to observe unauthenticated /api responses. Registered by
+/// <see cref="CraftStoreWebApplicationFactory"/>.
 /// </summary>
 [ApiController]
 [Route("api/test-support/protected")]

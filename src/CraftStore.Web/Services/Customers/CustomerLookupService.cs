@@ -4,12 +4,12 @@ using Microsoft.EntityFrameworkCore;
 
 namespace CraftStore.Web.Services.Customers;
 
-/// <summary>What Staff see for a Customer found by email: their name and their Orders, nothing else (ADR 0007).</summary>
+/// <summary>What Staff see for a Customer found by email: name and Orders only (ADR 0007).</summary>
 public record CustomerOrdersView(string Name, IReadOnlyList<OrderSummary> Orders);
 
 /// <summary>
-/// Staff-side Customer Lookup. Exact email match only - no name search, partial match or listing - so the Users page
-/// can't be used to browse or harvest Customers (ADR 0007).
+/// Exact email match only (no name search, partial match or listing), so Staff can't browse or harvest Customers
+/// (ADR 0007).
 /// </summary>
 public interface ICustomerLookupService
 {
@@ -21,8 +21,8 @@ public class CustomerLookupService(CraftStoreDbContext db, IOrderLookupService o
 {
     public async Task<CustomerOrdersView?> FindByEmailAsync(string? email)
     {
-        // Registration stores emails trimmed and lower-cased (AuthService), so normalizing the same way makes the
-        // match case-insensitive on every database provider.
+        // Registration stores emails trimmed and lower-cased (AuthService); matching that is case-insensitive on
+        // every provider.
         var normalized = email?.Trim().ToLowerInvariant();
         if (string.IsNullOrEmpty(normalized))
             return null;

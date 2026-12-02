@@ -1,9 +1,8 @@
 namespace CraftStore.Web.Services.Chat.Tools.Sql;
 
 /// <summary>
-/// The outcome of validating a <see cref="SqlToolCallArguments"/> against a <see cref="SqlToolContract"/>.
-/// On success, <see cref="Query"/> and <see cref="BoundParameters"/> are ready to execute; on failure,
-/// <see cref="FailureReason"/> explains why the call was rejected.
+/// Validation outcome. On success <see cref="Query"/> and <see cref="BoundParameters"/> are ready; on failure
+/// <see cref="FailureReason"/> says why.
 /// </summary>
 public sealed record SqlToolValidationResult(bool IsValid, string? FailureReason, string? Query = null, IReadOnlyDictionary<string, object?>? BoundParameters = null)
 {

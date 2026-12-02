@@ -3,8 +3,8 @@ using System.Net;
 namespace CraftStore.Tests;
 
 /// <summary>
-/// The Storefront and Staff Portal share one origin (ADR 0005): the host needs only the connection string to boot
-/// (no JWT secret, no frontend origin) and offers no cross-origin access.
+/// Storefront and Staff Portal share one origin (ADR 0005): boot needs only the connection string (no JWT secret or
+/// frontend origin), with no CORS.
 /// </summary>
 public class SingleOriginTests : IClassFixture<CraftStoreWebApplicationFactory>
 {
