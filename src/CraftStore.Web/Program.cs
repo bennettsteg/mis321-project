@@ -12,6 +12,7 @@ using CraftStore.Web.Services.Orders;
 using CraftStore.Web.Services.Policies;
 using CraftStore.Web.Services.Products;
 using CraftStore.Web.Services.Reporting;
+using CraftStore.Web.Services.Reporting.Export;
 using Microsoft.EntityFrameworkCore;
 using CraftStore.Web.Services.Chat.Providers;
 
@@ -58,6 +59,11 @@ builder.Services.AddScoped<IProductAdminService, ProductAdminService>();
 builder.Services.AddScoped<IReorderService, ReorderService>();
 builder.Services.AddSingleton<StoreCalendar>();
 builder.Services.AddScoped<IReportingService, ReportingService>();
+// Report exports: one writer per file format, all stateless; the export service picks one by ReportFormat.
+builder.Services.AddSingleton<IReportWriter, CsvReportWriter>();
+builder.Services.AddSingleton<IReportWriter, XlsxReportWriter>();
+builder.Services.AddSingleton<IReportWriter, PdfReportWriter>();
+builder.Services.AddScoped<IInventoryExportService, InventoryExportService>();
 
 builder.Services.AddScoped<IPasswordHasher, BCryptPasswordHasher>();
 builder.Services.AddScoped<IAuthService, AuthService>();

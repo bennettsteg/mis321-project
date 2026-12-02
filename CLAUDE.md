@@ -13,7 +13,7 @@ Online and in-person sales are the same `Order` entity, distinguished by a `Chan
 See `GLOSSARY.md` for the domain glossary (Order, Channel, Cart, Checkout, Staff, Role, Aisle, Order Confirmation Code, etc.) and `docs/adr/` for why key architectural decisions were made.
 
 ### Deliberately out of scope for now
-Real payment gateway integration, low-stock alert notifications and report exports are deferred — don't build these unless asked. Customer accounts/login shipped (see [issue #1](https://github.com/bennettsteg/mis321-project/issues/1)). The Staff Portal now has Reporting (sales and inventory charts, Manager only), Products (edit details and Reorder, Manager only) and Users (Customer and Order Lookup) — see [issue #24](https://github.com/bennettsteg/mis321-project/issues/24); the POS screen itself remains deferred.
+Real payment gateway integration and low-stock alert notifications are deferred — don't build these unless asked. Customer accounts/login shipped (see [issue #1](https://github.com/bennettsteg/mis321-project/issues/1)). The Staff Portal now has Reporting (sales and inventory charts with date-range, Channel and Category filters, plus an Inventory report export as Excel, PDF or CSV; Manager only), Products (edit details and Reorder, Manager only) and Users (Customer and Order Lookup) — see [issue #24](https://github.com/bennettsteg/mis321-project/issues/24); the POS screen itself remains deferred.
 
 ## Tech Stack
 
