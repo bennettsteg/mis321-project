@@ -126,14 +126,46 @@ export function getKpis() {
   return get("/api/admin/reports/kpis");
 }
 
-/** Reporting sales charts for the last `days` store days: 7, 30 or 90 (Manager only). */
-export function getSales(days) {
-  return get(`/api/admin/reports/sales?days=${encodeURIComponent(days)}`);
+/** What the Reporting filters can offer: { today, earliestOrderDate, maxRangeDays, presetDays, channels, categories }. */
+export function getReportFilters() {
+  return get("/api/admin/reports/filters");
+}
+
+/**
+ * Reporting sales charts (Manager only). `filter` is { days } for a preset range ending today, or { from, to } (store
+ * dates, "yyyy-mm-dd") for a custom one; plus optional `channel` ("Online" | "InStore") and `categoryId`.
+ */
+export function getSales(filter) {
+  return get(`/api/admin/reports/sales?${salesQuery(filter)}`);
+}
+
+/** The query string for a sales filter; pure, so it can be checked without a network. Empty values are left out. */
+export function salesQuery({ days, from, to, channel, categoryId } = {}) {
+  const query = new URLSearchParams();
+  if (from || to) {
+    if (from) query.set("from", from);
+    if (to) query.set("to", to);
+  } else if (days) {
+    query.set("days", String(days));
+  }
+  if (channel) query.set("channel", channel);
+  if (categoryId) query.set("categoryId", String(categoryId));
+  return query.toString();
 }
 
 /** Reporting inventory section: stock by Category, Low Stock list, stock value, slow movers (Manager only). */
-export function getInventory() {
-  return get("/api/admin/reports/inventory");
+export function getInventory(categoryId) {
+  return get(categoryId ? `/api/admin/reports/inventory?categoryId=${encodeURIComponent(categoryId)}` : "/api/admin/reports/inventory");
+}
+
+/**
+ * The download address of the Inventory report as a file: `format` is "xlsx", "pdf" or "csv". A plain link is enough:
+ * it is a GET, and the Staff cookie goes with it.
+ */
+export function inventoryExportUrl(format, categoryId) {
+  const query = new URLSearchParams({ format });
+  if (categoryId) query.set("categoryId", String(categoryId));
+  return `/api/admin/reports/inventory/export?${query}`;
 }
 
 /** Ends the Staff session on the server. */

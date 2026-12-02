@@ -8,6 +8,8 @@
 // `render` is pure. `actions` are the screen's event handlers: app.js calls them on a form submit with the stored
 // data, the submitted form, the api module and refresh(); they change the data and call refresh().
 
+import { pageHeader } from "./ui.js";
+
 const idle = () => ({ query: "", status: "idle", result: null, message: null });
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
@@ -20,8 +22,6 @@ export const usersScreen = {
   initialData: () => ({ customer: idle(), order: idle() }),
 
   render(container, data) {
-    const intro = document.createElement("p");
-    intro.textContent = "Look up a Customer by their exact email, or any Order (including a Guest's) by its confirmation code.";
 
     const panels = document.createElement("div");
     panels.className = "lookup-panels";
@@ -46,7 +46,12 @@ export const usersScreen = {
       })
     );
 
-    container.replaceChildren(heading("h1", "Users"), intro, panels);
+    const header = pageHeader({
+      eyebrow: "Customers and Orders",
+      title: "Users",
+      lede: "Look up a Customer by their exact email, or any Order (including a Guest's) by its confirmation code."
+    });
+    container.replaceChildren(header, panels);
   },
 
   actions: {

@@ -22,34 +22,63 @@ export function renderApp(root, state) {
   root.replaceChildren(header, main);
 }
 
+/**
+ * The top banner: the store's mark and "Staff Portal" on the left, the screens this Role may see in the middle (the
+ * active one marked), and who is signed in on the right: an initials badge, their email, a Role badge and Log out.
+ * It stays pinned to the top while the screen scrolls.
+ */
 function renderHeader(state) {
   const header = document.createElement("header");
-  header.className = "global-nav";
+  header.className = "global-nav portal-nav";
 
-  const title = document.createElement("span");
-  title.className = "global-nav__title";
-  title.textContent = "Craft Store Staff";
+  const brand = document.createElement("a");
+  brand.className = "portal-nav__brand";
+  brand.href = "#/";
+  brand.setAttribute("aria-label", "Craft Store Staff Portal, home");
+  const mark = document.createElement("span");
+  mark.className = "portal-nav__mark";
+  mark.setAttribute("aria-hidden", "true");
+  mark.textContent = "CS";
+  const name = document.createElement("span");
+  name.className = "global-nav__title portal-nav__name";
+  name.textContent = "Craft Store";
+  const tag = document.createElement("span");
+  tag.className = "portal-nav__tag";
+  tag.textContent = "Staff Portal";
+  brand.append(mark, name, tag);
 
   const nav = document.createElement("nav");
-  nav.className = "global-nav__links";
+  nav.className = "global-nav__links portal-nav__links";
   nav.setAttribute("aria-label", "Staff Portal");
   for (const screen of screensFor(state.me.role)) {
     const link = document.createElement("a");
     link.href = `#/${screen.id}`;
+    link.className = "portal-nav__link";
     link.textContent = screen.title;
     if (screen.id === state.screen.id) {
-      link.className = "portal-nav__link--active";
+      link.classList.add("portal-nav__link--active");
       link.setAttribute("aria-current", "page");
     }
     nav.append(link);
   }
 
   const account = document.createElement("div");
-  account.className = "global-nav__auth";
+  account.className = "global-nav__auth portal-nav__account";
+
+  const avatar = document.createElement("span");
+  avatar.className = "portal-nav__avatar";
+  avatar.setAttribute("aria-hidden", "true");
+  avatar.textContent = initials(state.me.email);
 
   const who = document.createElement("span");
-  who.className = "global-nav__auth-email";
-  who.textContent = `${state.me.email} (${state.me.role})`;
+  who.className = "portal-nav__who";
+  const email = document.createElement("span");
+  email.className = "global-nav__auth-email portal-nav__email";
+  email.textContent = state.me.email;
+  const role = document.createElement("span");
+  role.className = `portal-nav__role portal-nav__role--${String(state.me.role).toLowerCase()}`;
+  role.textContent = state.me.role;
+  who.append(email, role);
 
   const logout = document.createElement("button");
   logout.type = "button";
@@ -57,9 +86,16 @@ function renderHeader(state) {
   logout.dataset.action = "logout";
   logout.textContent = "Log out";
 
-  account.append(who, logout);
-  header.append(title, nav, account);
+  account.append(avatar, who, logout);
+  header.append(brand, nav, account);
   return header;
+}
+
+/** "jane.doe@example.com" -> "JD"; "sam@example.com" -> "S". */
+export function initials(email) {
+  const local = String(email || "").split("@")[0];
+  const parts = local.split(/[._\-+]+/).filter(Boolean);
+  return parts.slice(0, 2).map((part) => part[0].toUpperCase()).join("") || "?";
 }
 
 function message(text, extraClass) {

@@ -18,9 +18,194 @@
   color: var(--color-body-muted);
 }
 
-.global-nav__links a.portal-nav__link--active {
+/* {component.global-nav}, Staff Portal shell variant (the login page keeps the plain one). Flat, as DESIGN.md's
+   elevation table asks of headers, with a teal rule underneath; pinned to the top so the screens stay one click away.
+   Row one: brand, screen links, account. Under 860px the links drop to their own row and scroll sideways. */
+.portal-nav {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  gap: var(--spacing-sm) var(--spacing-lg);
+  padding: var(--spacing-xs) var(--spacing-lg);
+  border-bottom: 3px solid var(--color-primary);
+}
+
+.portal-nav__brand {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  color: var(--color-on-dark);
+  text-decoration: none;
+  border-radius: var(--rounded-md);
+}
+
+.portal-nav__mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--rounded-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-family-display);
+  font-size: var(--type-caption-strong-size);
   font-weight: var(--type-caption-strong-weight);
+  letter-spacing: 0.5px;
+}
+
+.portal-nav__name {
+  white-space: nowrap;
+}
+
+.portal-nav__tag {
+  padding: 2px var(--spacing-xs);
+  border: 1px solid var(--color-body-on-dark);
+  border-radius: var(--rounded-pill);
+  color: var(--color-body-on-dark);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  line-height: var(--type-caption-strong-line);
+  white-space: nowrap;
+}
+
+.portal-nav__links {
+  gap: var(--spacing-xxs);
+}
+
+.global-nav__links a.portal-nav__link {
+  padding: var(--spacing-xs) var(--spacing-sm);
+  color: var(--color-body-on-dark);
+  white-space: nowrap;
+}
+
+.global-nav__links a.portal-nav__link:hover {
+  color: var(--color-on-dark);
   text-decoration: underline;
+}
+
+/* The active screen: brighter text on a lifted pill with a 2px teal underline, so it never relies on color alone. */
+.global-nav__links a.portal-nav__link--active {
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--color-on-dark);
+  font-weight: var(--type-caption-strong-weight);
+  box-shadow: inset 0 -2px 0 var(--color-primary-on-dark);
+}
+
+.global-nav__links a.portal-nav__link--active:hover {
+  text-decoration: none;
+}
+
+.portal-nav__brand:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.portal-nav__avatar {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 32px;
+  height: 32px;
+  border-radius: var(--rounded-pill);
+  background: var(--color-secondary);
+  color: var(--color-on-secondary);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+}
+
+.portal-nav__who {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+}
+
+.portal-nav__email {
+  max-width: 220px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  line-height: var(--type-body-small-line);
+}
+
+.portal-nav__role {
+  padding: 0 var(--spacing-xs);
+  border-radius: var(--rounded-pill);
+  background: var(--color-blue-soft);
+  color: var(--color-blue);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  line-height: var(--type-caption-strong-line);
+}
+
+.portal-nav__role--manager {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+@media (max-width: 860px) {
+  .portal-nav__links {
+    order: 3;
+    flex: 1 0 100%;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-right: 0;
+    padding-bottom: var(--spacing-xxs);
+  }
+
+  .portal-nav__account {
+    margin-left: auto;
+  }
+}
+
+@media (max-width: 640px) {
+  .portal-nav {
+    padding: var(--spacing-xs) var(--spacing-md);
+  }
+
+  .portal-nav__tag,
+  .portal-nav__email {
+    display: none;
+  }
+}
+
+/* The banner at the top of every screen (ui.js pageHeader): eyebrow, title, lede, and actions on the right. */
+.page-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--spacing-md);
+  padding-bottom: var(--spacing-md);
+  border-bottom: 1px solid var(--color-divider);
+}
+
+.page-header__text {
+  min-width: 0;
+}
+
+.portal-main .page-header__eyebrow {
+  margin: 0 0 var(--spacing-xxs);
+  color: var(--color-primary);
+  font-size: var(--type-caption-strong-size);
+  font-weight: var(--type-caption-strong-weight);
+  line-height: var(--type-caption-strong-line);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.portal-main .page-header__lede {
+  margin: var(--spacing-xxs) 0 0;
+  font-size: var(--type-body-size);
+  line-height: var(--type-body-line);
+}
+
+.page-header__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--spacing-xs);
 }
 
 .portal-message {
@@ -555,7 +740,7 @@
   align-items: center;
   justify-content: space-between;
   gap: var(--spacing-sm);
-  margin: var(--spacing-lg) 0;
+  margin: var(--spacing-md) 0 var(--spacing-lg);
 }
 
 .report-ranges {
@@ -566,6 +751,7 @@
 }
 
 .report-range {
+  min-height: 44px;
   padding: var(--spacing-xs) var(--spacing-md);
   border: 0;
   border-left: 1px solid var(--color-border-strong);
@@ -637,6 +823,204 @@
 /* Stale numbers (a refresh failed) are dimmed so they never read as current. */
 .report-body--stale {
   opacity: 0.55;
+}
+
+/* Reporting filters: the "Border" level of DESIGN.md's elevation table, as filters use - a 1px border, no shadow. */
+.report-filters {
+  margin-top: var(--spacing-lg);
+  padding: var(--spacing-md) var(--spacing-lg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
+}
+
+.report-filters__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+}
+
+.report-filter {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-xxs);
+  min-width: 0;
+}
+
+.portal-main .report-filter__label,
+.report-filter label.report-filter__label {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: var(--type-body-strong-size);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.report-filter select {
+  min-width: 190px;
+}
+
+.portal-main .report-filters__hint {
+  margin: var(--spacing-sm) 0 0;
+  font-size: var(--type-caption-size);
+}
+
+/* {component.button-quiet} */
+.report-quiet {
+  min-height: 44px;
+  padding: var(--spacing-xs) var(--spacing-md);
+  border: 0;
+  border-radius: var(--rounded-md);
+  background: var(--color-blue-soft);
+  color: var(--color-blue);
+  font-family: var(--font-family-text);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  line-height: var(--type-button-line);
+  cursor: pointer;
+}
+
+.report-quiet:hover {
+  color: var(--color-blue-hover);
+  text-decoration: underline;
+}
+
+/* {component.button-primary} */
+.report-primary {
+  min-height: 44px;
+  padding: 12px 20px;
+  border: 0;
+  border-radius: var(--rounded-md);
+  background: var(--color-primary);
+  color: var(--color-on-primary);
+  font-family: var(--font-family-text);
+  font-size: var(--type-button-size);
+  font-weight: var(--type-button-weight);
+  line-height: var(--type-button-line);
+  cursor: pointer;
+}
+
+.report-primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.report-primary:active {
+  background: var(--color-primary-active);
+}
+
+.report-custom {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--spacing-md);
+  margin-top: var(--spacing-md);
+  padding-top: var(--spacing-md);
+  border-top: 1px solid var(--color-divider);
+}
+
+.report-custom__buttons {
+  display: flex;
+  gap: var(--spacing-xs);
+}
+
+.report-custom__buttons .report-button {
+  min-height: 44px;
+}
+
+.portal-main .report-custom__error,
+.portal-main .report-custom__hint {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.portal-main .report-custom__hint {
+  font-size: var(--type-caption-size);
+}
+
+.portal-main .report-notice {
+  flex-basis: 100%;
+  margin: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  border-radius: var(--rounded-md);
+  background: var(--color-info-soft);
+  color: var(--color-info);
+  font-weight: var(--type-body-strong-weight);
+}
+
+/* Export menu: a popover, so DESIGN.md's "Raised" elevation. */
+.report-export {
+  position: relative;
+}
+
+.report-export__toggle::after {
+  content: "\25BE";
+  margin-left: var(--spacing-xxs);
+}
+
+.report-export__menu {
+  position: absolute;
+  top: calc(100% + var(--spacing-xxs));
+  right: 0;
+  z-index: 10;
+  min-width: 270px;
+  padding: var(--spacing-xs);
+  border: 1px solid var(--color-border);
+  border-radius: var(--rounded-md);
+  background: var(--color-surface);
+  box-shadow: 0 4px 14px rgba(31, 59, 77, 0.12);
+}
+
+.portal-main .report-export__heading {
+  margin: 0;
+  padding: var(--spacing-xxs) var(--spacing-xs) var(--spacing-xs);
+  font-size: var(--type-caption-size);
+}
+
+.report-export__menu ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.report-export__item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  width: 100%;
+  padding: var(--spacing-xs);
+  border: 0;
+  border-radius: var(--rounded-sm);
+  background: transparent;
+  color: var(--color-ink);
+  font-family: var(--font-family-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.report-export__item:hover {
+  background: var(--color-canvas-soft);
+}
+
+.report-export__label {
+  font-size: var(--type-body-strong-size);
+  font-weight: var(--type-body-strong-weight);
+}
+
+.report-export__detail {
+  color: var(--color-body-muted);
+  font-size: var(--type-caption-size);
+}
+
+.report-quiet:focus-visible,
+.report-primary:focus-visible,
+.report-export__item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* New filters chosen, numbers not back yet: dimmed less than stale, and the status line says "Updating". */
+.report-body--updating {
+  opacity: 0.7;
 }
 
 .report-kpis {

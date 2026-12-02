@@ -17,6 +17,8 @@
 //
 // Filtering happens here, over the loaded list (about a hundred Products), so typing never waits on the server.
 
+import { pageHeader } from "./ui.js";
+
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const LEVEL_LABELS = { Low: "Low stock", Out: "Out of stock" };
 
@@ -45,7 +47,11 @@ export const productsScreen = {
   },
 
   render(container, data) {
-    const title = heading("h1", "Products");
+    const title = pageHeader({
+      eyebrow: "Manager",
+      title: "Products",
+      lede: "Edit Product details and Reorder stock. Low Stock and out-of-stock rows are highlighted."
+    });
 
     if (data.status === "idle" || data.status === "loading") {
       container.replaceChildren(title, note("Loading Products...", "products-note"));

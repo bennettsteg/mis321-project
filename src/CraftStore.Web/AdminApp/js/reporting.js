@@ -2,7 +2,16 @@
 // seconds while visible.
 //
 // Stored data (one copy, in state.screenData.reporting):
-//   days          the sales range: 7, 30 or 90
+//   days          the preset sales range (7, 30 or 90), or null while a custom range is applied
+//   custom        the applied custom range { from, to } (store dates, "yyyy-mm-dd"), or null
+//   draft         the custom range being typed { from, to }, and showCustom whether that form is open
+//   rangeError    why the typed custom range was refused, or null
+//   channel       "" (all), "Online" or "InStore": narrows the sales section
+//   categoryId    "" (all) or a Category id: narrows the sales and inventory sections and the inventory export
+//   filters       what the filters can offer (GET /api/admin/reports/filters), loaded once
+//   updating      true while a refresh after a filter change is in flight (the old numbers stay, marked as updating)
+//   exportOpen    whether the export menu is open
+//   notice        a one-off message shown until the next refresh, or null
 //   status        "idle" | "loading" | "ready" | "error"   ("error" only when nothing has ever loaded)
 //   kpis, sales, inventory   the last successful responses (see Contracts/Admin/ReportDtos.cs)
 //   lastUpdated   Date of the last successful refresh
@@ -16,13 +25,21 @@
 // the next animation frame, after the shell has attached the page. Each re-render destroys the previous charts.
 // Colors come from DESIGN.md tokens read off the page's CSS variables; nothing here hardcodes a color.
 
+import { pageHeader } from "./ui.js";
+
 export const POLL_INTERVAL_MS = 30_000;
 export const DAY_RANGES = [7, 30, 90];
+export const DEFAULT_DAYS = 30;
 
 const money = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const wholeMoney = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const count = new Intl.NumberFormat("en-US");
 const CHANNEL_LABELS = { Online: "Online", InStore: "In-Store" };
+const EXPORT_FORMATS = [
+  { format: "xlsx", label: "Excel workbook", detail: ".xlsx, one sheet per table" },
+  { format: "pdf", label: "PDF document", detail: ".pdf, ready to print" },
+  { format: "csv", label: "CSV file", detail: ".csv, for any spreadsheet" }
+];
 
 // Polling and chart state lives outside the stored data: it is about this browser tab, not about the numbers.
 const poller = { ctx: null, timer: null, requestId: 0 };
@@ -32,7 +49,11 @@ export const reportingScreen = {
   id: "reporting",
   title: "Reporting",
   roles: ["Manager"],
-  initialData: () => ({ days: 30, status: "idle", kpis: null, sales: null, inventory: null, lastUpdated: null, failedAt: null }),
+  initialData: () => ({
+    days: DEFAULT_DAYS, custom: null, draft: { from: "", to: "" }, showCustom: false, rangeError: null,
+    channel: "", categoryId: "", filters: null, updating: false, exportOpen: false, notice: null,
+    status: "idle", kpis: null, sales: null, inventory: null, lastUpdated: null, failedAt: null
+  }),
 
   load(ctx) {
     poller.ctx = ctx;
@@ -40,25 +61,28 @@ export const reportingScreen = {
     return refreshNow();
   },
 
-  leave() {
+  leave(data) {
     stopTimer();
     document.removeEventListener("visibilitychange", onVisibilityChange);
     poller.ctx = null;
     poller.requestId++;   // ignore any response still in flight
+    if (data) {
+      data.updating = false;
+      data.exportOpen = false;
+    }
     destroyCharts();
   },
 
   render(container, data) {
     destroyCharts();
-    const title = heading("h1", "Reporting");
 
     if (data.status === "idle" || data.status === "loading") {
-      container.replaceChildren(title, note("Loading reports...", "report-note"));
+      container.replaceChildren(banner(data, false), note("Loading reports...", "report-note"));
       return;
     }
     if (data.status === "error") {
       container.replaceChildren(
-        title,
+        banner(data, false),
         note("The reports could not be loaded.", "report-note report-note--error"),
         actionButton("Try again", "refresh-reports", "report-button"));
       return;
@@ -66,23 +90,108 @@ export const reportingScreen = {
 
     const specs = [];
     const body = document.createElement("div");
-    body.className = data.failedAt ? "report-body report-body--stale" : "report-body";
+    body.className = ["report-body", data.failedAt && "report-body--stale", data.updating && "report-body--updating"].filter(Boolean).join(" ");
+    body.setAttribute("aria-busy", String(Boolean(data.updating)));
     body.append(renderKpis(data), renderSales(data, specs), renderInventory(data, specs));
 
-    container.replaceChildren(title, renderStatus(data), body);
+    container.replaceChildren(banner(data, true), renderFilters(data), renderStatus(data), body);
     requestAnimationFrame(() => mountCharts(specs));
   },
 
   actions: {
     "set-days": ({ data, target }) => {
       const days = Number(target.dataset.days);
-      if (!DAY_RANGES.includes(days) || days === data.days) return;
-      data.days = days;
+      if (!DAY_RANGES.includes(days) || (days === data.days && !data.custom)) return;
+      Object.assign(data, { days, custom: null, showCustom: false, rangeError: null });
       return refreshNow();
+    },
+    "show-custom": ({ data, refresh }) => {
+      data.showCustom = !data.showCustom;
+      data.rangeError = null;
+      if (data.showCustom) {
+        data.draft = { from: data.custom?.from ?? data.sales?.from ?? "", to: data.custom?.to ?? data.sales?.to ?? "" };
+      }
+      refresh();
+      if (data.showCustom) document.getElementById("report-from")?.focus();
+    },
+    "range-field": ({ data, target }) => {
+      if (target.name === "from" || target.name === "to") data.draft[target.name] = target.value;
+    },
+    "apply-range": ({ data, form, refresh }) => {
+      const from = form.elements.from.value;
+      const to = form.elements.to.value;
+      data.draft = { from, to };
+      data.rangeError = validateRange(from, to, data.filters);
+      if (data.rangeError) {
+        refresh();
+        document.getElementById(data.rangeError.field === "to" ? "report-to" : "report-from")?.focus();
+        return;
+      }
+      Object.assign(data, { custom: { from, to }, days: null, showCustom: false });
+      return refreshNow();
+    },
+    "cancel-custom": ({ data, refresh }) => {
+      data.showCustom = false;
+      data.rangeError = null;
+      refresh();
+    },
+    "set-channel": ({ data, target }) => {
+      if (target.value === data.channel) return;
+      data.channel = target.value;
+      return refreshNow();
+    },
+    "set-category": ({ data, target }) => {
+      if (target.value === data.categoryId) return;
+      data.categoryId = target.value;
+      return refreshNow();
+    },
+    "reset-filters": ({ data }) => {
+      Object.assign(data, { days: DEFAULT_DAYS, custom: null, showCustom: false, rangeError: null, channel: "", categoryId: "" });
+      return refreshNow();
+    },
+    "toggle-export": ({ data, refresh }) => {
+      data.exportOpen = !data.exportOpen;
+      refresh();
+      if (data.exportOpen) document.querySelector(".report-export__item")?.focus();
+    },
+    "export-inventory": ({ data, api, target, refresh }) => {
+      const format = target.dataset.format;
+      if (!EXPORT_FORMATS.some((f) => f.format === format)) return;
+      data.exportOpen = false;
+      refresh();
+      // The response is an attachment, so the browser downloads it and stays on this page.
+      window.location.assign(api.inventoryExportUrl(format, data.categoryId));
     },
     "refresh-reports": () => refreshNow()
   }
 };
+
+/** The sales filter to ask the server for: { days } or { from, to }, plus channel and categoryId. */
+export function salesFilterOf(data) {
+  const range = data.custom ? { from: data.custom.from, to: data.custom.to } : { days: data.days ?? DEFAULT_DAYS };
+  return { ...range, channel: data.channel || undefined, categoryId: data.categoryId || undefined };
+}
+
+/** True when any filter differs from the default (last 30 days, every Channel, every Category). */
+export function hasFilters(data) {
+  return Boolean(data.custom || (data.days ?? DEFAULT_DAYS) !== DEFAULT_DAYS || data.channel || data.categoryId);
+}
+
+/**
+ * Why a custom range can't be used, as { field, message }, or null when it is fine. Mirrors the server's rules: both
+ * dates, start on or before end, end no later than today, at most `maxRangeDays` days.
+ */
+export function validateRange(from, to, filters) {
+  const isoDate = /^\d{4}-\d{2}-\d{2}$/;
+  if (!from || !isoDate.test(from)) return { field: "from", message: "Enter a start date." };
+  if (!to || !isoDate.test(to)) return { field: "to", message: "Enter an end date." };
+  if (to < from) return { field: "to", message: "The end date must be on or after the start date." };
+  if (filters?.today && to > filters.today) return { field: "to", message: "The end date can't be in the future." };
+  const max = filters?.maxRangeDays ?? 366;
+  const days = Math.round((storeDate(to) - storeDate(from)) / 86_400_000) + 1;
+  if (days > max) return { field: "from", message: `Choose a range of at most ${max} days.` };
+  return null;
+}
 
 // ---- polling ----
 
@@ -107,26 +216,43 @@ function scheduleNext() {
   }
 }
 
-/** Fetches every report once, then schedules the next refresh. A slower, older response never overwrites a newer one. */
-async function refreshNow() {
+/**
+ * Fetches every report once, then schedules the next refresh. A slower, older response never overwrites a newer one.
+ * `notice` is a message to show above the numbers until the next refresh (used when refused filters were reset).
+ */
+async function refreshNow(notice = null) {
   const ctx = poller.ctx;
   if (!ctx) return;
   const { data, api, refresh } = ctx;
   const requestId = ++poller.requestId;
   stopTimer();
+  data.notice = typeof notice === "string" ? notice : null;
 
   if (!data.kpis) {
     data.status = "loading";
-    refresh();
+  } else if (data.sales && !matchesFilters(data)) {
+    data.updating = true;   // a filter changed: keep the old numbers on screen, marked as updating
   }
+  refresh();
 
   try {
-    const [kpis, sales, inventory] = await Promise.all([api.getKpis(), api.getSales(data.days), api.getInventory()]);
+    const [kpis, sales, inventory, filters] = await Promise.all([
+      api.getKpis(),
+      api.getSales(salesFilterOf(data)),
+      api.getInventory(data.categoryId),
+      data.filters ? Promise.resolve(data.filters) : api.getReportFilters()
+    ]);
     if (requestId !== poller.requestId) return;
-    Object.assign(data, { kpis, sales, inventory, status: "ready", lastUpdated: new Date(), failedAt: null });
+    Object.assign(data, { kpis, sales, inventory, filters, status: "ready", lastUpdated: new Date(), failedAt: null, updating: false });
   } catch (err) {
     if (requestId !== poller.requestId) return;
     console.error(err);
+    data.updating = false;
+    if (err?.status === 400 && data.kpis) {
+      // The server refused the filter (e.g. a Category that was just removed): go back to the defaults.
+      Object.assign(data, { days: DEFAULT_DAYS, custom: null, showCustom: false, channel: "", categoryId: "" });
+      return refreshNow(`Those filters couldn't be used (${err.message}), so the defaults are shown.`);
+    }
     if (data.kpis) {
       data.failedAt = new Date();   // keep the old numbers, but say plainly they are old
     } else {
@@ -137,29 +263,219 @@ async function refreshNow() {
   scheduleNext();
 }
 
+/** Whether the numbers on screen are for the filters now chosen. */
+function matchesFilters(data) {
+  const { sales, inventory } = data;
+  const range = data.custom
+    ? sales.from === data.custom.from && sales.to === data.custom.to
+    : sales.days === (data.days ?? DEFAULT_DAYS) && sales.to === data.kpis?.today;
+  const category = String(sales.categoryId ?? "") === String(data.categoryId) && String(inventory?.categoryId ?? "") === String(data.categoryId);
+  return range && (sales.channel ?? "") === data.channel && category;
+}
+
+// ---- banner and filters ----
+
+/** The page header: what the numbers cover, plus the export menu and Refresh once there is something to act on. */
+function banner(data, ready) {
+  return pageHeader({
+    eyebrow: "Manager dashboard",
+    title: "Reporting",
+    lede: ready ? `Showing ${describeFilters(data)}.` : "Sales and inventory for the store, Online and In-Store.",
+    actions: ready ? [renderExport(data), actionButton("Refresh", "refresh-reports", "report-button")] : []
+  });
+}
+
+function describeFilters(data) {
+  const parts = [rangeLabel(data)];
+  parts.push(data.channel ? `${CHANNEL_LABELS[data.channel] ?? data.channel} only` : "all Channels");
+  parts.push(data.categoryId ? categoryName(data) : "all Categories");
+  return parts.join(" · ");
+}
+
+/** The range the sales on screen cover: "last 30 days" when it ends today, else "Nov 1 – Nov 30, 2026". */
+function rangeLabel(data) {
+  const { sales } = data;
+  if (!sales) return "";
+  return sales.to === data.kpis?.today ? `last ${sales.days} days` : `${shortDate(sales.from)} – ${longDateNoWeekday(sales.to)}`;
+}
+
+function categoryName(data) {
+  const id = String(data.categoryId);
+  return data.filters?.categories.find((c) => String(c.id) === id)?.name ?? "the chosen Category";
+}
+
+function renderExport(data) {
+  const wrap = document.createElement("div");
+  wrap.className = "report-export";
+
+  const toggle = actionButton("Export inventory", "toggle-export", "report-button report-export__toggle");
+  toggle.id = "report-export-toggle";
+  toggle.setAttribute("aria-expanded", String(Boolean(data.exportOpen)));
+  toggle.setAttribute("aria-controls", "report-export-menu");
+  wrap.append(toggle);
+
+  if (data.exportOpen) {
+    const menu = document.createElement("div");
+    menu.className = "report-export__menu";
+    menu.id = "report-export-menu";
+    menu.append(note(`Inventory report · ${data.categoryId ? categoryName(data) : "all Categories"}`, "report-export__heading"));
+    const list = document.createElement("ul");
+    for (const { format, label, detail } of EXPORT_FORMATS) {
+      const item = document.createElement("li");
+      const b = actionButton("", "export-inventory", "report-export__item");
+      b.dataset.format = format;
+      const strong = document.createElement("span");
+      strong.className = "report-export__label";
+      strong.textContent = label;
+      const small = document.createElement("span");
+      small.className = "report-export__detail";
+      small.textContent = detail;
+      b.append(strong, small);
+      item.append(b);
+      list.append(item);
+    }
+    menu.append(list);
+    wrap.append(menu);
+  }
+  return wrap;
+}
+
+function renderFilters(data) {
+  const bar = document.createElement("section");
+  bar.className = "report-filters";
+  bar.setAttribute("aria-label", "Report filters");
+
+  const row = document.createElement("div");
+  row.className = "report-filters__row";
+
+  const rangeField = document.createElement("div");
+  rangeField.className = "report-filter";
+  const rangeLabelEl = note("Date range", "report-filter__label");
+  rangeLabelEl.id = "report-range-label";
+  const ranges = document.createElement("div");
+  ranges.className = "report-ranges";
+  ranges.setAttribute("role", "group");
+  ranges.setAttribute("aria-labelledby", "report-range-label");
+  for (const days of DAY_RANGES) {
+    const b = actionButton(`${days} days`, "set-days", "report-range");
+    b.dataset.days = String(days);
+    b.setAttribute("aria-pressed", String(!data.custom && days === data.days));
+    ranges.append(b);
+  }
+  const custom = actionButton(data.custom ? `${shortDate(data.custom.from)} – ${shortDate(data.custom.to)}` : "Custom", "show-custom", "report-range");
+  custom.id = "report-custom-toggle";
+  custom.setAttribute("aria-pressed", String(Boolean(data.custom)));
+  custom.setAttribute("aria-expanded", String(Boolean(data.showCustom)));
+  ranges.append(custom);
+  rangeField.append(rangeLabelEl, ranges);
+
+  const channels = (data.filters?.channels ?? ["Online", "InStore"]).map((c) => [c, CHANNEL_LABELS[c] ?? c]);
+  const categories = (data.filters?.categories ?? []).map((c) => [String(c.id), c.name]);
+
+  row.append(
+    rangeField,
+    selectField("report-channel", "Channel", "set-channel", data.channel, [["", "All Channels"], ...channels]),
+    selectField("report-category", "Category", "set-category", String(data.categoryId), [["", "All Categories"], ...categories]));
+  if (hasFilters(data)) row.append(actionButton("Reset filters", "reset-filters", "report-quiet"));
+  bar.append(row);
+
+  if (data.showCustom) bar.append(renderCustomRange(data));
+  bar.append(note("The today tiles always cover the whole store. Channel applies to sales; Category to sales, inventory and the export.",
+    "report-filters__hint"));
+  return bar;
+}
+
+function renderCustomRange(data) {
+  const form = document.createElement("form");
+  form.className = "report-custom";
+  form.dataset.action = "apply-range";
+  form.noValidate = true;
+  form.setAttribute("aria-label", "Custom date range");
+
+  const error = data.rangeError;
+  const field = (id, name, label, value) => {
+    const wrap = document.createElement("div");
+    wrap.className = "form-field";
+    const l = document.createElement("label");
+    l.htmlFor = id;
+    l.textContent = label;
+    const input = document.createElement("input");
+    input.type = "date";
+    input.id = id;
+    input.name = name;
+    input.value = value;
+    input.dataset.inputAction = "range-field";
+    if (data.filters?.today) input.max = data.filters.today;
+    if (data.filters?.earliestOrderDate) input.min = data.filters.earliestOrderDate;
+    if (error?.field === name) {
+      input.setAttribute("aria-invalid", "true");
+      input.setAttribute("aria-describedby", "report-range-error");
+    }
+    wrap.append(l, input);
+    return wrap;
+  };
+
+  const buttons = document.createElement("div");
+  buttons.className = "report-custom__buttons";
+  const apply = document.createElement("button");
+  apply.type = "submit";
+  apply.className = "report-primary";
+  apply.textContent = "Apply range";
+  buttons.append(apply, actionButton("Cancel", "cancel-custom", "report-button"));
+
+  form.append(field("report-from", "from", "From", data.draft.from), field("report-to", "to", "To", data.draft.to), buttons);
+  if (error) {
+    const p = note(error.message, "form-field__error report-custom__error");
+    p.id = "report-range-error";
+    p.setAttribute("role", "alert");
+    form.append(p);
+  }
+  const max = data.filters?.maxRangeDays ?? 366;
+  form.append(note(`Up to ${max} days, ending today at the latest${data.filters?.earliestOrderDate ? `; the first Order was on ${longDateNoWeekday(data.filters.earliestOrderDate)}` : ""}.`,
+    "report-custom__hint"));
+  return form;
+}
+
+function selectField(id, label, action, value, options) {
+  const wrap = document.createElement("div");
+  wrap.className = "report-filter form-field";
+  const l = document.createElement("label");
+  l.htmlFor = id;
+  l.className = "report-filter__label";
+  l.textContent = label;
+  const select = document.createElement("select");
+  select.id = id;
+  select.dataset.inputAction = action;
+  for (const [optionValue, text] of options) {
+    const option = document.createElement("option");
+    option.value = optionValue;
+    option.textContent = text;
+    option.selected = optionValue === value;
+    select.append(option);
+  }
+  wrap.append(l, select);
+  return wrap;
+}
+
 // ---- sections ----
 
 function renderStatus(data) {
   const bar = document.createElement("div");
   bar.className = "report-status";
 
-  const ranges = document.createElement("div");
-  ranges.className = "report-ranges";
-  ranges.setAttribute("role", "group");
-  ranges.setAttribute("aria-label", "Sales range");
-  for (const days of DAY_RANGES) {
-    const b = actionButton(`${days} days`, "set-days", "report-range");
-    b.dataset.days = String(days);
-    b.setAttribute("aria-pressed", String(days === data.days));
-    ranges.append(b);
-  }
-
   const status = document.createElement("p");
   status.className = "report-updated";
   status.setAttribute("aria-live", "polite");
-  status.textContent = `Updated ${time(data.lastUpdated)} · refreshes every 30 seconds while this tab is open`;
+  status.textContent = data.updating
+    ? "Updating for the new filters..."
+    : `Updated ${time(data.lastUpdated)} · refreshes every 30 seconds while this tab is open`;
 
-  bar.append(ranges, status);
+  bar.append(status);
+  if (data.notice) {
+    const notice = note(data.notice, "report-notice");
+    notice.setAttribute("role", "status");
+    bar.append(notice);
+  }
 
   if (data.failedAt) {
     const problem = document.createElement("div");
@@ -180,9 +496,9 @@ function renderKpis(data) {
   tiles.className = "report-kpis";
   tiles.setAttribute("aria-label", "Today at a glance");
   tiles.append(
-    kpiTile("Revenue today", money.format(kpis.revenueToday), "Merchandise sales so far today"),
+    kpiTile("Revenue today", money.format(kpis.revenueToday), "Merchandise sales so far today, whole store"),
     kpiTile("Orders today", count.format(kpis.ordersToday), "Online and In-Store"),
-    kpiTile(`Average order value · ${sales.days} days`, money.format(sales.totals.averageOrderValue),
+    kpiTile(`Average order value · ${rangeLabel(data)}`, money.format(sales.totals.averageOrderValue),
       `${count.format(sales.totals.orders)} orders, ${money.format(sales.totals.revenue)} revenue`),
     kpiTile("Low Stock products", count.format(kpis.lowStockCount),
       `${data.inventory.lowStockThreshold} or fewer units · plus ${count.format(kpis.outOfStockCount)} out of stock`,
@@ -199,7 +515,7 @@ function renderInventory(data, specs) {
   const header = document.createElement("div");
   header.className = "report-section__header";
   header.append(
-    heading("h2", "Inventory · right now"),
+    heading("h2", data.categoryId ? `Inventory · right now · ${categoryName(data)}` : "Inventory · right now"),
     note("Stock value is retail value: units on hand times the current price (the store records no cost price).",
       "report-section__note"));
 
@@ -330,9 +646,11 @@ function renderSales(data, specs) {
   const header = document.createElement("div");
   header.className = "report-section__header";
   header.append(
-    heading("h2", `Sales · last ${sales.days} days`),
-    note(`${longDate(sales.from)} – ${longDate(sales.to)}. Revenue is merchandise sales before tax and shipping; ` +
-      "returned orders are left out.", "report-section__note"));
+    heading("h2", `Sales · ${rangeLabel(data)}`),
+    note(`${longDate(sales.from)} – ${longDate(sales.to)}` +
+      (sales.channel ? `, ${CHANNEL_LABELS[sales.channel] ?? sales.channel} only` : "") +
+      (sales.categoryId ? `, ${categoryName(data)} only (an Order counts its lines in that Category)` : "") +
+      ". Revenue is merchandise sales before tax and shipping; returned orders are left out.", "report-section__note"));
 
   const grid = document.createElement("div");
   grid.className = "report-grid";
@@ -614,6 +932,10 @@ function shortDate(iso) {
 
 function longDate(iso) {
   return storeDate(iso).toLocaleDateString(undefined, { weekday: "short", month: "short", day: "numeric", year: "numeric" });
+}
+
+function longDateNoWeekday(iso) {
+  return storeDate(iso).toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" });
 }
 
 function time(date) {
