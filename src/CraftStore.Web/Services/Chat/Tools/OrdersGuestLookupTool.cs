@@ -1,4 +1,5 @@
 using CraftStore.Web.Data;
+using CraftStore.Web.Models;
 using CraftStore.Web.Services.Chat.Tools.Sql;
 
 namespace CraftStore.Web.Services.Chat.Tools;
@@ -64,6 +65,23 @@ public class OrdersGuestLookupTool(CraftStoreDbContext context) : IChatTool
         if (result.Rows.Count == 0)
             return ChatToolResult.NotFound("No order matched that confirmation code.");
 
-        return ChatToolResult.Ok(new { rows = result.Rows, truncated = result.Truncated, rowCount = result.Rows.Count });
+        var rows = result.Rows.Select(TranslateStatus).ToList();
+        return ChatToolResult.Ok(new { rows, truncated = result.Truncated, rowCount = rows.Count });
+    }
+
+    /// <summary>
+    /// <see cref="Models.Order.Status"/> is stored as its underlying int (no string conversion configured in
+    /// <c>CraftStoreDbContext</c>), and this raw SQL path has no EF enum materialization to translate it back.
+    /// Without this, the model (and so the visitor) sees "0" instead of "Placed".
+    /// </summary>
+    private static Dictionary<string, object?> TranslateStatus(Dictionary<string, object?> row)
+    {
+        var statusKey = row.Keys.FirstOrDefault(k => string.Equals(k, "Status", StringComparison.OrdinalIgnoreCase));
+        if (statusKey is null || row[statusKey] is not { } rawStatus)
+            return row;
+
+        var translated = new Dictionary<string, object?>(row);
+        translated[statusKey] = ((OrderStatus)Convert.ToInt32(rawStatus)).ToString();
+        return translated;
     }
 }

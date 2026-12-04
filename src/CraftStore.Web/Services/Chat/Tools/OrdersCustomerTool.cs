@@ -1,4 +1,5 @@
 using CraftStore.Web.Data;
+using CraftStore.Web.Models;
 using CraftStore.Web.Services.Chat.Tools.Sql;
 
 namespace CraftStore.Web.Services.Chat.Tools;
@@ -72,10 +73,41 @@ public class OrdersCustomerTool(CraftStoreDbContext context) : IChatTool
                 "The query was rejected: every Orders query must filter by the signed-in Customer's own id (@customerId).");
         }
 
-        var result = await SqlToolQueryExecutor.ExecuteAsync(context, query, boundParameters, cancellationToken);
+        var result = await SqlToolQueryExecutor.ExecuteAsync(context, query, ResolveStatusParameter(boundParameters), cancellationToken);
         if (result.Rows.Count == 0)
             return ChatToolResult.NotFound("No matching Orders were found for this Customer.");
 
-        return ChatToolResult.Ok(new { rows = result.Rows, truncated = result.Truncated, rowCount = result.Rows.Count });
+        var rows = result.Rows.Select(TranslateStatus).ToList();
+        return ChatToolResult.Ok(new { rows, truncated = result.Truncated, rowCount = rows.Count });
+    }
+
+    /// <summary>
+    /// <see cref="Models.Order.Status"/> is stored as its underlying int (no string conversion configured in
+    /// <c>CraftStoreDbContext</c>), but the model is told "Placed"/"Returned" are valid <c>status</c> values
+    /// (<see cref="GetDefinition"/>) and the raw SQL path has no EF enum materialization to translate it. Without
+    /// this, `o.Status = @status` compares a status *name* against an int column and silently matches nothing (or
+    /// worse, matches 0 for any non-numeric string MySQL coerces to zero) instead of filtering correctly.
+    /// </summary>
+    private static IReadOnlyDictionary<string, object?> ResolveStatusParameter(IReadOnlyDictionary<string, object?> boundParameters)
+    {
+        if (boundParameters.GetValueOrDefault("status") is not string statusName || !Enum.TryParse<OrderStatus>(statusName, ignoreCase: true, out var status))
+            return boundParameters;
+
+        var resolved = new Dictionary<string, object?>(boundParameters, StringComparer.OrdinalIgnoreCase) { ["status"] = (int)status };
+        return resolved;
+    }
+
+    /// <summary>Converts a selected Status column back from its stored int to the enum name, for the same reason
+    /// <see cref="ResolveStatusParameter"/> exists - without this the model (and so the visitor) sees "0" instead
+    /// of "Placed".</summary>
+    private static Dictionary<string, object?> TranslateStatus(Dictionary<string, object?> row)
+    {
+        var statusKey = row.Keys.FirstOrDefault(k => string.Equals(k, "Status", StringComparison.OrdinalIgnoreCase));
+        if (statusKey is null || row[statusKey] is not { } rawStatus)
+            return row;
+
+        var translated = new Dictionary<string, object?>(row);
+        translated[statusKey] = ((OrderStatus)Convert.ToInt32(rawStatus)).ToString();
+        return translated;
     }
 }
