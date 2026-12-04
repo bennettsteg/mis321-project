@@ -65,12 +65,12 @@ The app refuses to start if any of these three are missing. `CraftStoreDb` is th
 
 7. Optional, AI Chat feature: install Ollama
 
-In order to test the AI Chat you currently need to have a running instance of qwen 2.5:7b with ollama (see AI feature section for more info)
+In order to test the AI Chat you currently need to have a running instance of qwen3:8b with ollama (see AI feature section for more info)
 
     1. Download ollama online
     2. Go to cmd and run
 
-            ollama pull qwen2.5:7b-instruct
+            ollama pull qwen3:8b
 
     3. After this qwen should be installed and running everytime ollama is running/open
 
@@ -218,8 +218,8 @@ Currently has an AI chatbot feature
 For local testing purposes runs 
 
     Location: http://localhost:11434
-    Model: qwen2.5:7b-instruct
-    Found at: /src/CraftStore.Web/appsettings.json
+    Model: qwen3:8b
+    Found at: /src/CraftStore.Web/appsettings.Development.json
 
 User never directly interacts with AI only ever the backend
 
